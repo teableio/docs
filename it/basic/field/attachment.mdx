@@ -1,6 +1,6 @@
 ---
 title: "Campo Allegato: caricare e scaricare file"
-description: "Archivia immagini, PDF, documenti e altri file nei Record, con supporto per anteprima, download e download in blocco."
+description: "Aggiungi immagini, PDF e altri file a un record, visualizzali in anteprima e scarica gli allegati singolarmente o in blocco, oppure attiva i link pubblici perché chi non ha un account apra direttamente i file."
 sidebarTitle: "Allegato"
 ---
 
@@ -65,6 +65,44 @@ Durante il download del file ZIP, puoi scegliere un prefisso per il nome degli a
 | **Nessun prefisso** | Mantiene il nome file originale, ove possibile |
 
 Se nel file ZIP sono presenti nomi file duplicati, Teable aggiunge dei suffissi affinché ogni nome rimanga univoco.
+
+## Link pubblici
+
+Quando persone senza un account Teable devono aprire direttamente dei file, per esempio immagini richiamate da un sito web, un'email o un altro sistema, attiva i link pubblici sul campo allegato.
+
+<Note>I link pubblici sono in beta e disponibili su Teable Cloud dal piano Pro in su. Il progetto deve già funzionare su V2; altrimenti l'interruttore non è disponibile e devi chiedere a un amministratore di passare a V2.</Note>
+
+Attiva **Link pubblici** nelle impostazioni del campo allegato, conferma l'avviso e salva il campo. Da quel momento:
+
+- Ogni file del campo, compresi quelli aggiunti in seguito, riceve un link pubblico che chiunque abbia il link può aprire senza accedere.
+- I file vengono copiati in background, e ciascuno si può aprire appena copiato. Le impostazioni del campo mostrano **Copia dei file in corso** e poi **Pubblico**; se la copia di alcuni file non riesce, compare il numero di errori e **Copia di nuovo** riprova.
+- Il traffico generato dall'apertura dei file viene scalato dai crediti dello spazio a 10 crediti per GB.
+- I file già scaricati non si possono richiamare.
+
+<img
+  src="/images/docs/base/2026-11-30-field-attachment-public-links.png"
+  alt="L'interruttore Link pubblici nelle impostazioni del campo allegato, con l'avviso mostrato prima dell'attivazione"
+  className="docs-screenshot"
+/>
+
+Una volta attivato, passa il puntatore su un allegato e fai clic sull'icona del link (**Copia link pubblico**) per copiare il link di quel file.
+
+Se disattivi l'interruttore e salvi, i link pubblici esistenti del campo smettono subito di funzionare. Un campo allegato ottenuto duplicando un campo, una tabella o un progetto parte come privato. Quando un campo, una tabella o un progetto finisce nel cestino, i suoi link pubblici smettono di funzionare, e dopo il ripristino devi riattivarli.
+
+| Avviso nelle impostazioni del campo | Significato e cosa fare |
+| --- | --- |
+| I link pubblici sono in pausa perché questo spazio ha esaurito i crediti. Torneranno a funzionare dopo una ricarica. | Per ora i link non si aprono. Aggiungi crediti allo spazio per ripristinare l'accesso |
+| Il piano di questo spazio non include più i file pubblici: i nuovi file non diventano pubblici e le copie pubblicate vengono eliminate alla fine del periodo di tolleranza. Il rinnovo li ripristina. | Rinnova il piano per ripristinare i file pubblici |
+
+### Usare un proprio dominio per i file
+
+I link pubblici usano per impostazione predefinita il sottodominio dello spazio. Dal piano Business in su, il proprietario dello spazio può passare a un proprio sottodominio, per esempio `files.yourdomain.com`:
+
+1. Fai clic su **Impostazioni dello spazio** nella barra laterale dello spazio, apri **File pubblici** e fai clic su **Modifica** accanto a **Dominio dei file**.
+2. Inserisci il sottodominio, salva e aggiungi presso il tuo provider DNS il record CNAME indicato nella pagina. Con Cloudflare, imposta il record su solo DNS finché il dominio non è attivo; se il dominio ha record CAA, consenti a `letsencrypt.org`, `pki.goog` e `ssl.com` di emettere certificati.
+3. Quando il record CNAME e il certificato risultano verificati, Teable copia i file pubblici dello spazio sul nuovo dominio e cambia i link al termine della copia.
+
+Se la verifica non riesce entro 7 giorni, il cambio viene annullato automaticamente e i file pubblici continuano a essere serviti dal dominio attuale.
 
 ## Utilizzo con i Campi AI
 
