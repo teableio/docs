@@ -44,7 +44,14 @@ Le centre de commande de votre application.
 - **Demandes d’identifiants** : lorsque l’application a besoin d’accéder à un compte tiers ou à un secret à l’exécution, le Créateur d’applications épingle une carte dans le panneau de chat, par exemple **Cette application a besoin de votre connexion Slack**. Cliquez sur **Connecter mon compte** pour lancer un parcours OAuth ; la nouvelle connexion est aussitôt accordée à cette application. Si vous disposez déjà d’une connexion ou d’un secret utilisable, accordez-le simplement : inutile de vous reconnecter. **Ignorer** ne fournit pas l’identifiant ; l’IA poursuit les parties qu’elle peut réaliser sans lui.
 - **Compétences** : ouvrez le menu **+** et choisissez **Compétences** pour gérer les compétences de cette conversation d’application. Une compétence ajoutée ici est disponible uniquement pour l’application actuelle ; les compétences partagées avec le Projet et l’Espace de l’application peuvent également être utilisées ici. Saisissez `/` dans le champ de saisie pour choisir une compétence activée.
 - **Gérer les fichiers** : ouvrez **+** → **Plus** → **Gérer les fichiers** pour afficher les fichiers dans le bac à sable de l’application. Utilisez cette option pour prévisualiser les fichiers pris en charge, télécharger les fichiers générés ou supprimer les fichiers et dossiers dont vous n’avez plus besoin.
+- **Discussions annexes** : pendant que la discussion principale travaille, vous pouvez ouvrir une autre discussion pour poser une question ou faire une petite modification. Cliquez sur **Ouvrir une discussion annexe** en haut du panneau de discussion : la discussion annexe s’ouvre comme un onglet après **Aperçu** et **En ligne** dans le panneau d’aperçu. Elle travaille sur la même application sans interrompre la discussion principale, et vous seul voyez ses questions et réponses ; le code qu’elle modifie est lui aussi enregistré comme version de l’application. L’application ne peut pas être publiée pendant qu’une discussion annexe répond. Chaque personne peut ouvrir jusqu’à 3 discussions annexes à la fois ; cliquez sur × dans un onglet pour la fermer, ce qui arrête aussi une réponse en cours. Les discussions fermées apparaissent sous **Récentes** dans une nouvelle discussion annexe, où vous pouvez les reprendre. Le bouton apparaît dès que l’application contient du code.
 - **Effacer la conversation** : si la conversation actuelle s’est écartée du sujet, cliquez sur le bouton **`...`** en haut du panneau de conversation, puis sélectionnez **Effacer la conversation** pour démarrer une nouvelle session. Cela efface l’historique de chat de la conversation actuelle, mais ne supprime pas l’application elle-même. Lors de la première utilisation, une confirmation s’affiche et vous pouvez choisir de ne plus l’afficher la prochaine fois.
+
+<img
+  src="/images/docs/ai/2026-11-30-app-builder-side-chat.png"
+  alt="Le bouton Ouvrir une discussion annexe en haut du panneau de discussion et un onglet de discussion annexe après Aperçu et En ligne dans le panneau d’aperçu"
+  className="docs-screenshot"
+/>
 
 ### 2. Panneau d’aperçu
 - **Aperçu et En ligne** : le panneau comporte deux onglets. **Aperçu** exécute la version que vous construisez, y compris les modifications qui ne sont pas encore publiées. **En ligne** charge l’application publiée depuis son adresse publique afin que vous puissiez comparer ce que voient vos utilisateurs avec ce sur quoi vous travaillez. Tant que l’application n’est pas publiée, **En ligne** affiche à la place une invite de publication. Le Créateur d’applications ouvre une application publiée dans **En ligne** et une application non publiée dans **Aperçu**, puis mémorise l’onglet que vous avez utilisé en dernier pour cette application.
@@ -390,14 +397,15 @@ Teable suit automatiquement chaque déploiement.
   className="docs-screenshot"
 />
 
-Le Créateur d’applications enregistre les modifications de chaque tour comme une nouvelle version. Quand l’enregistrement échoue, une carte apparaît dans la conversation.
+App Builder enregistre lui-même ses modifications comme nouvelles versions une fois le code prêt ; s’il reste des modifications non enregistrées à la fin d’un tour de discussion, Teable les enregistre automatiquement. En cas d’échec de l’enregistrement, un message s’affiche.
 
 <Warning>
-Les modifications du tour concerné ne subsistent que dans le bac à sable ; elles sont perdues quand celui-ci est recyclé, et régénérer la réponse ne les enregistre pas davantage. Traitez la carte sans tarder.
+Les modifications d’un enregistrement échoué ne restent que dans le bac à sable ; elles sont perdues quand le bac à sable est récupéré, et régénérer la réponse ne les enregistre pas à nouveau. Traitez rapidement le message comme décrit ci-dessous.
 </Warning>
 
-- **Échec de l’enregistrement de la version** : cette version n’a pas été enregistrée. Laissez le Créateur d’applications continuer : le prochain enregistrement réussi emportera aussi ces modifications.
+- **Échec de l’enregistrement de la version** : une carte dans la discussion indiquant que cette version n’a pas été enregistrée. Laissez App Builder continuer ; le prochain enregistrement réussi inclura aussi ces modifications.
 - **Modifications trop volumineuses pour être enregistrées** : ce tour dépasse la limite de taille à l’enregistrement. Cliquez sur **Envoyer à l’IA** sur la carte : le Créateur d’applications recherche les artefacts de test, fichiers de débogage ou pièces jointes trop volumineux, fait le ménage, puis enregistre de nouveau. Ces fichiers peuvent déjà figurer dans l’historique des commits non enregistrés ; les supprimer ne suffit pas toujours, laissez le Créateur d’applications nettoyer aussi cet historique.
+- **Certaines modifications n'ont pas été envoyées** : s’affiche en haut de la page de l’application lorsque l’enregistrement automatique à la fin d’un tour a échoué. Cliquez sur **Relancer la vérification finale** pour enregistrer à nouveau.
 
 ### Correction automatique
 Si vos modifications de code personnalisé provoquent une erreur de compilation, le déploiement échoue.

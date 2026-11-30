@@ -44,7 +44,14 @@ El centro de control de tu aplicación.
 - **Solicitudes de credenciales**: Cuando la aplicación necesita acceder a una cuenta externa o a un secreto al ejecutarse, App Builder fija una tarjeta en el panel de chat, por ejemplo **Esta aplicación necesita tu conexión de Slack**. Haz clic en **Conectar mi cuenta** para iniciar un flujo de OAuth; la nueva conexión se concede de inmediato a esta aplicación. Si ya tienes una conexión o un secreto que sirva, basta con concederlo: no hace falta volver a conectar. Con **Omitir** no facilitas la credencial; la IA continúa con las partes que puede completar sin ella.
 - **Habilidades**: Abre el menú **+** y elige **Habilidades** para administrar las habilidades de esta conversación de la aplicación. Las habilidades añadidas aquí solo están disponibles para la aplicación actual; también pueden usarse las que se comparten con el Proyecto y el Espacio de la aplicación. Escribe `/` en el cuadro de entrada para elegir una habilidad habilitada.
 - **Gestionar archivos**: Abre **+** → **Más** → **Gestionar archivos** para consultar los archivos del entorno aislado de la aplicación. Úsalo para obtener una vista previa de los archivos compatibles, descargar archivos generados o eliminar los archivos y carpetas que ya no necesites.
+- **Chats laterales**: mientras el chat principal trabaja, puedes abrir otro chat para hacer una pregunta o un cambio pequeño. Haz clic en **Abrir un chat lateral** en la parte superior del panel de chat, y el chat lateral se abre como una pestaña después de **Vista previa** y **En vivo** en el panel de vista previa. Trabaja en la misma app sin interrumpir el chat principal, y solo tú ves sus preguntas y respuestas; el código que cambia también se guarda como versiones de la app. La app no se puede publicar mientras un chat lateral está respondiendo. Cada persona puede tener hasta 3 chats laterales abiertos; haz clic en × en una pestaña para cerrarlo, lo que también detiene una respuesta en curso. Los chats cerrados aparecen en **Recientes** dentro de un chat lateral nuevo, donde puedes continuarlos. La opción aparece cuando la app ya tiene código.
 - **Borrar conversación**: Si la conversación actual se ha desviado, haz clic en el botón **`...`** de la parte superior del panel de chat y selecciona **Borrar chat** para iniciar una sesión nueva. Esto borra el historial del chat de la conversación actual, pero no elimina la aplicación. La primera vez se muestra una confirmación, y puedes elegir que no vuelva a aparecer.
+
+<img
+  src="/images/docs/ai/2026-11-30-app-builder-side-chat.png"
+  alt="El botón para abrir un chat lateral en la parte superior del panel de chat y una pestaña de chat lateral después de Vista previa y En vivo en el panel de vista previa"
+  className="docs-screenshot"
+/>
 
 ### 2. Panel de vista previa
 - **Vista previa y publicada**: El panel tiene dos pestañas. **Vista previa** ejecuta la versión que estás creando, incluidos los cambios que aún no se han publicado. **En vivo** carga la aplicación publicada desde su dirección pública para que puedas comparar lo que ven los usuarios con aquello en lo que estás trabajando. Hasta que se publique la aplicación, **En vivo** muestra una indicación para publicarla. App Builder abre las aplicaciones publicadas en **En vivo** y las no publicadas en **Vista previa**; después recuerda la última pestaña que usaste con cada aplicación.
@@ -390,14 +397,15 @@ Teable realiza un seguimiento automático de cada implementación.
   className="docs-screenshot"
 />
 
-App Builder guarda los cambios de cada ronda como una versión nueva. Cuando el guardado falla, aparece una tarjeta en el chat.
+App Builder guarda sus cambios como versiones nuevas por sí mismo cuando el código está listo; si al terminar una ronda del chat quedan cambios sin guardar, Teable los guarda automáticamente. Si el guardado falla, aparece un aviso.
 
 <Warning>
-Los cambios de la ronda fallida solo quedan en el sandbox; se pierden cuando el sandbox se recicla, y regenerar la respuesta tampoco los guarda. Atiende la tarjeta cuanto antes.
+Los cambios de un guardado fallido solo quedan en el sandbox; se pierden cuando el sandbox se recupera, y regenerar la respuesta no los vuelve a guardar. Actúa pronto ante el aviso como se describe a continuación.
 </Warning>
 
-- **No se pudo guardar la versión**: esta versión no se guardó. Deja que App Builder siga trabajando: el próximo guardado correcto se llevará también estos cambios.
+- **No se pudo guardar la versión**: una tarjeta en el chat que indica que esta versión no se guardó. Deja que App Builder siga trabajando; el siguiente guardado correcto incluirá también estos cambios.
 - **Cambios demasiado grandes para guardar**: esta ronda supera el límite de tamaño de guardado. Pulsa **Enviar a la IA** en la tarjeta y App Builder buscará artefactos de prueba, archivos de depuración o adjuntos demasiado grandes, los limpiará y volverá a guardar. Esos archivos pueden estar ya en el historial de confirmaciones sin guardar, así que borrarlos puede no bastar: deja que App Builder también ordene ese historial.
+- **Algunos cambios no se subieron**: aparece en la parte superior de la página de la app cuando falló el guardado automático al final de una ronda. Haz clic en **Reintentar revisión final** para guardar de nuevo.
 
 ### Corrección automática
 Si tus cambios en el código personalizado provocan un error de compilación, la implementación fallará. 
