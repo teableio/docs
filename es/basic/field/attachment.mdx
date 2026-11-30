@@ -1,6 +1,6 @@
 ---
 title: "Campo de adjuntos: archivos y vista previa"
-description: "Almacena imágenes, archivos PDF, documentos y otros archivos en los registros, con opciones de vista previa, descarga y descarga por lotes."
+description: "Añade imágenes, PDF y otros archivos a un registro, previsualízalos y descarga adjuntos de uno en uno o por lotes, o activa los enlaces públicos para que personas sin cuenta abran los archivos directamente."
 sidebarTitle: "Adjunto"
 ---
 
@@ -65,6 +65,44 @@ Al descargar el archivo ZIP, puedes elegir un prefijo para los nombres de los ad
 | **Sin prefijo** | Conserva el nombre de archivo original siempre que sea posible |
 
 Si aparecen nombres de archivo duplicados en el ZIP, Teable añade sufijos para que cada nombre siga siendo único.
+
+## Enlaces públicos
+
+Cuando personas sin cuenta de Teable necesitan abrir archivos directamente, por ejemplo imágenes referenciadas desde un sitio web, un correo u otro sistema, activa los enlaces públicos en el campo de adjuntos.
+
+<Note>Los enlaces públicos están en beta y disponibles en Teable Cloud a partir del plan Pro. El proyecto debe funcionar ya en V2; si no, el interruptor no está disponible y debes pedir a un administrador que lo cambie.</Note>
+
+Activa **Enlaces públicos** en la configuración del campo de adjuntos, confirma el aviso y guarda el campo. A partir de ahí:
+
+- Cada archivo del campo, incluidos los que se añadan después, obtiene un enlace público que cualquiera con el enlace puede abrir sin iniciar sesión.
+- Los archivos se copian en segundo plano, y cada uno se puede abrir en cuanto se copia. La configuración del campo muestra **Copiando archivos** y después **Público**; si algunos archivos no se copian, aparece el número de fallos, y **Volver a copiar** lo vuelve a intentar.
+- El tráfico generado al abrir los archivos se descuenta de los créditos del espacio a 10 créditos por GB.
+- Los archivos que ya se descargaron no se pueden recuperar.
+
+<img
+  src="/images/docs/base/2026-11-30-field-attachment-public-links.png"
+  alt="El interruptor de enlaces públicos en la configuración del campo de adjuntos, con el aviso que aparece antes de activarlo"
+  className="docs-screenshot"
+/>
+
+Una vez activado, pasa el cursor sobre un adjunto y haz clic en el icono de enlace (**Copiar enlace público**) para copiar el enlace de ese archivo.
+
+Si desactivas el interruptor y guardas, los enlaces públicos existentes del campo dejan de funcionar al instante. Un campo de adjuntos obtenido al duplicar un campo, una tabla o un proyecto empieza siendo privado. Cuando un campo, una tabla o un proyecto pasa a la papelera, sus enlaces públicos dejan de funcionar, y tras restaurarlo tienes que activarlos de nuevo.
+
+| Aviso en la configuración del campo | Qué significa y qué hacer |
+| --- | --- |
+| Los enlaces públicos están en pausa porque este espacio se quedó sin créditos. Volverán a funcionar tras una recarga. | Los enlaces no se pueden abrir por ahora. Añade créditos al espacio para recuperar el acceso |
+| El plan de este espacio ya no incluye archivos públicos: los archivos nuevos no se hacen públicos y las copias publicadas se eliminan al terminar el periodo de gracia. Al renovar vuelven a funcionar. | Renueva el plan para recuperar los archivos públicos |
+
+### Usar tu propio dominio de archivos
+
+Los enlaces públicos usan por defecto el subdominio del espacio. A partir del plan Business, el propietario del espacio puede cambiarlo por un subdominio propio, como `files.yourdomain.com`:
+
+1. Haz clic en **Configuración del espacio** en la barra lateral del espacio, abre **Archivos públicos** y haz clic en **Editar** junto a **Dominio de archivos**.
+2. Escribe el subdominio, guarda y añade en tu proveedor de DNS el registro CNAME que indica la página. En Cloudflare, deja el registro como solo DNS hasta que el dominio esté activo; si el dominio tiene registros CAA, permite que `letsencrypt.org`, `pki.goog` y `ssl.com` emitan certificados.
+3. Cuando se verifiquen el registro CNAME y el certificado, Teable copia los archivos públicos del espacio al dominio nuevo y cambia los enlaces al terminar la copia.
+
+Si la verificación no se completa en 7 días, el cambio se cancela automáticamente y los archivos públicos siguen sirviéndose desde el dominio actual.
 
 ## Usar con campos de IA
 

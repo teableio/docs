@@ -44,7 +44,14 @@ Die Kommandozentrale für Ihre App.
 - **Anfragen nach Zugangsdaten**: Braucht die App zur Laufzeit Zugriff auf ein Drittanbieter-Konto oder ein Secret, heftet der App-Builder eine Karte an den Chat-Bereich, etwa **Diese App benötigt Ihre Slack-Verbindung**. Mit **Mein Konto verbinden** starten Sie den OAuth-Vorgang; die neue Verbindung wird dieser App sofort freigegeben. Haben Sie bereits eine passende Verbindung oder ein passendes Secret, geben Sie es einfach frei – ein erneutes Verbinden entfällt. Mit **Überspringen** stellen Sie die Zugangsdaten nicht bereit; die KI fährt mit den Teilen fort, die sie auch ohne erledigen kann.
 - **Skills**: Öffnen Sie das Menü **+** und wählen Sie **Fähigkeiten**, um Skills für diese App-Unterhaltung zu verwalten. Ein hier hinzugefügter Skill ist nur für die aktuelle App verfügbar; die mit dem Projekt und dem Space der App geteilten Skills können hier ebenfalls verwendet werden. Geben Sie `/` in das Eingabefeld ein, um einen aktivierten Skill auszuwählen.
 - **Dateien verwalten**: Öffnen Sie **+** → **Mehr** → **Dateien verwalten**, um Dateien in der App-Sandbox anzuzeigen. Verwenden Sie dies, um unterstützte Dateien in der Vorschau anzuzeigen, generierte Dateien herunterzuladen oder nicht mehr benötigte Dateien und Ordner zu löschen.
+- **Nebenchats**: Während der Hauptchat arbeitet, können Sie einen weiteren Chat öffnen, um eine Frage zu stellen oder eine kleine Änderung vorzunehmen. Klicken Sie oben im Chatbereich auf **Nebenchat öffnen**; der Nebenchat öffnet sich als Tab nach **Vorschau** und **Live** im Vorschaubereich. Er arbeitet an derselben App, ohne den Hauptchat zu unterbrechen, und nur Sie sehen seine Fragen und Antworten; Code, den er ändert, wird ebenfalls als App-Version gespeichert. Solange ein Nebenchat antwortet, kann die App nicht veröffentlicht werden. Jede Person kann bis zu 3 Nebenchats gleichzeitig öffnen; ein Klick auf × im Tab schließt ihn und stoppt auch eine laufende Antwort. Geschlossene Chats erscheinen in einem neuen Nebenchat unter **Zuletzt**, wo Sie sie fortsetzen können. Der Einstieg erscheint, sobald die App Code hat.
 - **Unterhaltung löschen**: Wenn die aktuelle Unterhaltung vom Thema abgekommen ist, klicken Sie oben im Chatbereich auf die Schaltfläche **`...`** und wählen Sie **Chat leeren**, um eine neue Sitzung zu beginnen. Dadurch wird der Chatverlauf der aktuellen Unterhaltung gelöscht, nicht jedoch die App selbst. Bei der ersten Verwendung wird eine Bestätigung angezeigt, und Sie können festlegen, dass sie beim nächsten Mal nicht wieder angezeigt wird.
+
+<img
+  src="/images/docs/ai/2026-11-30-app-builder-side-chat.png"
+  alt="Die Schaltfläche Nebenchat öffnen oben im Chatbereich und ein Nebenchat-Tab nach Vorschau und Live im Vorschaubereich"
+  className="docs-screenshot"
+/>
 
 ### 2. Vorschau-Bereich
 - **Vorschau und Live**: Der Bereich hat zwei Tabs. **Vorschau** führt die Version aus, die Sie gerade erstellen, einschließlich noch nicht veröffentlichter Änderungen. **Live** lädt die veröffentlichte App über ihre öffentliche Adresse, sodass Sie vergleichen können, was Ihre Nutzer sehen und woran Sie arbeiten. Bis die App veröffentlicht ist, zeigt **Live** stattdessen eine Veröffentlichungsaufforderung an. Der App-Builder öffnet eine veröffentlichte App unter **Live** und eine unveröffentlichte unter **Vorschau** und merkt sich anschließend den Tab, den Sie zuletzt für diese App verwendet haben.
@@ -390,14 +397,15 @@ Teable verfolgt jede Bereitstellung automatisch.
   className="docs-screenshot"
 />
 
-Der App-Builder speichert die Änderungen jedes Durchlaufs als neue Version. Schlägt das Speichern fehl, erscheint im Chat eine Karte.
+App Builder speichert seine Änderungen selbst als neue Versionen, sobald der Code fertig ist; bleiben am Ende einer Chatrunde ungespeicherte Änderungen übrig, speichert Teable sie automatisch. Schlägt das Speichern fehl, erscheint ein Hinweis.
 
 <Warning>
-Die Änderungen des fehlgeschlagenen Durchlaufs liegen nur noch in der Sandbox; sie gehen verloren, sobald die Sandbox eingezogen wird, und ein erneut erzeugte Antwort speichert sie nicht nach. Reagieren Sie zügig auf die Karte.
+Änderungen aus einem fehlgeschlagenen Speichervorgang bleiben nur in der Sandbox; sie gehen verloren, wenn die Sandbox freigegeben wird, und das erneute Generieren der Antwort speichert sie nicht noch einmal. Reagieren Sie zeitnah auf den Hinweis wie unten beschrieben.
 </Warning>
 
-- **Version konnte nicht gespeichert werden**: Diese Version wurde nicht gespeichert. Lassen Sie den App-Builder weiterarbeiten; der nächste erfolgreiche Speichervorgang nimmt diese Änderungen mit.
+- **Version konnte nicht gespeichert werden**: eine Karte im Chat, die zeigt, dass diese Version nicht gespeichert wurde. Lassen Sie App Builder weiterarbeiten; beim nächsten erfolgreichen Speichern werden diese Änderungen mitgenommen.
 - **Änderungen zu groß zum Speichern**: Dieser Durchlauf überschreitet das Größenlimit fürs Speichern. Klicken Sie auf der Karte auf **An KI senden**: Der App-Builder sucht nach übergroßen Testartefakten, Debug-Dateien oder Anhängen, räumt sie weg und speichert erneut. Solche Dateien stecken womöglich schon in der noch nicht gespeicherten Commit-Historie, Löschen allein genügt dann nicht – lassen Sie den App-Builder auch das bereinigen.
+- **Einige Änderungen wurden nicht gepusht**: erscheint oben auf der App-Seite, wenn das automatische Speichern am Ende einer Runde fehlgeschlagen ist. Klicken Sie auf **Abschluss erneut versuchen**, um erneut zu speichern.
 
 ### Automatische Fehlerbehebung
 Wenn Ihre Änderungen am eigenen Code einen Build-Fehler verursachen, schlägt die Bereitstellung fehl.

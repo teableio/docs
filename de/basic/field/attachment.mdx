@@ -1,6 +1,6 @@
 ---
 title: "Anhangsfeld: Dateien und Vorschau"
-description: "Speichern Sie Bilder, PDFs, Dokumente und andere Dateien in Datensätzen – mit Unterstützung für Vorschau, Download und Stapeldownload."
+description: "Fügen Sie Datensätzen Bilder, PDFs und andere Dateien hinzu, zeigen Sie sie in der Vorschau an und laden Sie Anhänge einzeln oder als Stapel herunter, oder aktivieren Sie öffentliche Links, damit auch Personen ohne Konto die Dateien direkt öffnen können."
 sidebarTitle: "Anhang"
 ---
 
@@ -65,6 +65,44 @@ Beim Herunterladen der ZIP-Datei können Sie ein Präfix für Anhangsdateinamen 
 | **Kein Präfix** | Behält nach Möglichkeit den ursprünglichen Dateinamen bei |
 
 Wenn in der ZIP-Datei doppelte Dateinamen vorkommen, fügt Teable Suffixe hinzu, damit jeder Dateiname eindeutig bleibt.
+
+## Öffentliche Links
+
+Wenn Personen ohne Teable-Konto Dateien direkt öffnen sollen, etwa Bilder, die auf einer Website, in einer E-Mail oder in einem anderen System eingebunden sind, aktivieren Sie öffentliche Links für das Anhangsfeld.
+
+<Note>Öffentliche Links sind in der Beta und in Teable Cloud ab dem Pro-Tarif verfügbar. Das Projekt muss bereits auf V2 laufen, sonst ist der Schalter nicht verfügbar; bitten Sie dann einen Administrator, es umzustellen.</Note>
+
+Aktivieren Sie in den Einstellungen des Anhangsfelds **Öffentliche Links**, bestätigen Sie den Hinweis und speichern Sie das Feld. Danach gilt:
+
+- Jede Datei im Feld, auch später hinzugefügte, erhält einen öffentlichen Link, den jeder mit dem Link ohne Anmeldung öffnen kann.
+- Die Dateien werden im Hintergrund kopiert, und jede Datei lässt sich öffnen, sobald sie kopiert ist. Die Feldeinstellungen zeigen **Dateien werden kopiert** und danach **Öffentlich**; schlägt das Kopieren einzelner Dateien fehl, erscheint die Anzahl der Fehler, und **Erneut kopieren** versucht es erneut.
+- Der Datenverkehr beim Öffnen der Dateien wird mit 10 Credits pro GB vom Guthaben des Space abgebucht.
+- Bereits heruntergeladene Dateien lassen sich nicht zurückholen.
+
+<img
+  src="/images/docs/base/2026-11-30-field-attachment-public-links.png"
+  alt="Der Schalter Öffentliche Links in den Einstellungen des Anhangsfelds mit dem Hinweis vor dem Aktivieren"
+  className="docs-screenshot"
+/>
+
+Ist die Option aktiv, bewegen Sie den Mauszeiger über einen Anhang und klicken auf das Linksymbol (**Öffentlichen Link kopieren**), um den Link dieser Datei zu kopieren.
+
+Schalten Sie die Option aus und speichern, funktionieren die vorhandenen öffentlichen Links des Felds sofort nicht mehr. Ein Anhangsfeld, das durch Duplizieren eines Felds, einer Tabelle oder eines Projekts entsteht, ist zunächst privat. Wird ein Feld, eine Tabelle oder ein Projekt in den Papierkorb verschoben, funktionieren die öffentlichen Links nicht mehr, und nach dem Wiederherstellen müssen Sie sie erneut aktivieren.
+
+| Hinweis in den Feldeinstellungen | Bedeutung und Vorgehen |
+| --- | --- |
+| Öffentliche Links sind pausiert, weil das Guthaben dieses Space aufgebraucht ist. Nach dem Aufladen funktionieren sie wieder. | Die Links lassen sich vorübergehend nicht öffnen. Laden Sie das Guthaben des Space auf, um den Zugriff wiederherzustellen |
+| Der Plan dieses Space enthält keine öffentlichen Dateien mehr: Neue Dateien werden nicht öffentlich, und die veröffentlichten Kopien werden nach Ablauf der Kulanzfrist gelöscht. Eine Verlängerung stellt sie wieder her. | Verlängern Sie den Tarif, um die öffentlichen Dateien wiederherzustellen |
+
+### Eine eigene Datei-Domain verwenden
+
+Öffentliche Links verwenden standardmäßig die Subdomain des Space. Ab dem Business-Tarif kann der Space-Eigentümer auf eine eigene Subdomain wechseln, zum Beispiel `files.yourdomain.com`:
+
+1. Klicken Sie in der Space-Seitenleiste auf **Space Einstellungen**, öffnen Sie **Öffentliche Dateien** und klicken Sie bei **Datei-Domain** auf **Bearbeiten**.
+2. Geben Sie die Subdomain ein, speichern Sie und legen Sie bei Ihrem DNS-Anbieter den auf der Seite angezeigten CNAME-Eintrag an. Bei Cloudflare stellen Sie den Eintrag auf „Nur DNS“, bis die Domain aktiv ist; hat die Domain CAA-Einträge, erlauben Sie `letsencrypt.org`, `pki.goog` und `ssl.com` das Ausstellen von Zertifikaten.
+3. Sind CNAME-Eintrag und Zertifikat bestätigt, kopiert Teable die öffentlichen Dateien des Space auf die neue Domain und stellt die Links nach dem Kopieren automatisch um.
+
+Wird die Bestätigung nicht innerhalb von 7 Tagen erreicht, wird die Änderung automatisch abgebrochen, und die öffentlichen Dateien bleiben unter der bisherigen Domain erreichbar.
 
 ## Mit KI-Feldern verwenden
 

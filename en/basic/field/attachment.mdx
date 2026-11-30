@@ -1,6 +1,6 @@
 ---
 title: "Attachment field: upload and download files"
-description: "Add images, PDFs and other files to a record. Configure an Attachment field, preview files and download attachments individually or in a batch."
+description: "Add images, PDFs and other files to a record, preview them and download attachments individually or in a batch, or turn on public links so people without an account can open the files directly."
 sidebarTitle: "Attachment"
 ---
 
@@ -65,6 +65,44 @@ When downloading the ZIP, you can choose an attachment filename prefix:
 | **No prefix** | Keeps the original filename where possible |
 
 If duplicate filenames appear in the ZIP file, Teable adds suffixes so each filename stays unique.
+
+## Public Links
+
+When people without a Teable account need to open files directly, for example images referenced from a website, an email or another system, turn on public links for the Attachment field.
+
+<Note>Public links are in Beta and available on Teable Cloud Pro and above. The project must already run on V2; otherwise the switch is unavailable, so ask an admin to switch it.</Note>
+
+Turn on **Public links** in the Attachment field's settings, confirm the notice and save the field. After that:
+
+- Every file in the field, including files added later, gets a public link that anyone with the link can open without signing in.
+- Files are copied in the background, and each file can be opened once it is copied. The field settings show **Copying files** and then **Public**; if some files fail to copy, the number of failures appears, and **Copy again** tries again.
+- Traffic from opening the files is charged to the space's credits at 10 credits per GB.
+- Files that have already been downloaded cannot be recalled.
+
+<img
+  src="/images/docs/base/2026-11-30-field-attachment-public-links.png"
+  alt="The Public links switch in the Attachment field settings, with the notice shown before enabling"
+  className="docs-screenshot"
+/>
+
+Once it is on, hover over an attachment and click the link icon (**Copy public link**) to copy that file's link.
+
+Turning the switch off and saving makes the field's existing public links stop working at once. An Attachment field you get by duplicating a field, table or project starts out private. When a field, table or project moves to the trash, its public links stop working, and you need to turn them on again after restoring it.
+
+| Notice in the field settings | What it means and what to do |
+| --- | --- |
+| Public links are paused because this space is out of credits. They work again after a top-up. | The links cannot be opened for now. Add credits to the space to restore access |
+| This space's plan no longer includes public files: new files are not made public, and the published copies are deleted when the grace period ends. Renewing brings them back. | Renew the plan to restore public files |
+
+### Use your own file domain
+
+Public links use the space subdomain by default. On Business and above, the space owner can switch to a subdomain of their own, such as `files.yourdomain.com`:
+
+1. Click **Settings** in the space sidebar, open **Public files**, and click **Edit** next to **File domain**.
+2. Enter the subdomain, save, and add the CNAME record shown on the page at your DNS provider. On Cloudflare, set the record to DNS only until the domain is active; if the domain has CAA records, allow `letsencrypt.org`, `pki.goog` and `ssl.com` to issue certificates.
+3. Once the CNAME record and the certificate are verified, Teable copies the space's public files to the new domain and switches the links when copying finishes.
+
+If verification does not pass within 7 days, the change is canceled automatically and public files keep using the current domain.
 
 ## Use with AI Fields
 

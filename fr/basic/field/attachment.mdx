@@ -1,6 +1,6 @@
 ---
 title: "Champ Pièce jointe : fichiers et aperçus"
-description: "Stockez des images, PDF, documents et autres fichiers dans les enregistrements, avec prise en charge de l’aperçu, du téléchargement et du téléchargement par lot."
+description: "Ajoutez des images, des PDF et d’autres fichiers à un enregistrement, prévisualisez-les et téléchargez les pièces jointes une par une ou par lot, ou activez les liens publics pour que des personnes sans compte ouvrent directement les fichiers."
 sidebarTitle: "Pièce jointe"
 ---
 
@@ -65,6 +65,44 @@ Lors du téléchargement du ZIP, vous pouvez choisir un préfixe pour le nom des
 | **Aucun préfixe** | Conserve le nom de fichier d’origine lorsque cela est possible |
 
 Si des noms de fichiers en double apparaissent dans le fichier ZIP, Teable ajoute des suffixes afin que chaque nom reste unique.
+
+## Liens publics
+
+Lorsque des personnes sans compte Teable doivent ouvrir directement des fichiers, par exemple des images référencées depuis un site web, un e-mail ou un autre système, activez les liens publics sur le champ pièce jointe.
+
+<Note>Les liens publics sont en bêta et disponibles sur Teable Cloud à partir de l’offre Pro. Le projet doit déjà fonctionner en V2 ; sinon l’interrupteur est indisponible, demandez alors à un administrateur de le basculer.</Note>
+
+Activez **Liens publics** dans les paramètres du champ pièce jointe, confirmez l’avertissement et enregistrez le champ. Ensuite :
+
+- Chaque fichier du champ, y compris ceux ajoutés plus tard, reçoit un lien public que toute personne disposant du lien peut ouvrir sans se connecter.
+- Les fichiers sont copiés en arrière-plan, et chacun peut être ouvert dès qu’il est copié. Les paramètres du champ affichent **Copie des fichiers en cours**, puis **Public** ; si la copie de certains fichiers échoue, le nombre d’échecs s’affiche, et **Copier à nouveau** relance la copie.
+- Le trafic généré par l’ouverture des fichiers est déduit des crédits de l’espace, à raison de 10 crédits par Go.
+- Les fichiers déjà téléchargés ne peuvent pas être récupérés.
+
+<img
+  src="/images/docs/base/2026-11-30-field-attachment-public-links.png"
+  alt="L’interrupteur Liens publics dans les paramètres du champ pièce jointe, avec l’avertissement affiché avant l’activation"
+  className="docs-screenshot"
+/>
+
+Une fois l’option activée, survolez une pièce jointe et cliquez sur l’icône de lien (**Copier le lien public**) pour copier le lien de ce fichier.
+
+Si vous désactivez l’interrupteur et enregistrez, les liens publics existants du champ cessent aussitôt de fonctionner. Un champ pièce jointe obtenu en dupliquant un champ, une table ou un projet est privé au départ. Lorsqu’un champ, une table ou un projet passe à la corbeille, ses liens publics cessent de fonctionner, et vous devez les réactiver après la restauration.
+
+| Message dans les paramètres du champ | Signification et action |
+| --- | --- |
+| Les liens publics sont en pause, car cet espace n'a plus de crédits. Ils fonctionneront à nouveau après une recharge. | Les liens ne peuvent pas être ouverts pour le moment. Ajoutez des crédits à l’espace pour rétablir l’accès |
+| L'offre de cet espace n'inclut plus les fichiers publics : les nouveaux fichiers ne deviennent pas publics et les copies publiées sont supprimées à la fin de la période de grâce. Un renouvellement les rétablit. | Renouvelez l’offre pour rétablir les fichiers publics |
+
+### Utiliser votre propre domaine de fichiers
+
+Les liens publics utilisent par défaut le sous-domaine de l’espace. À partir de l’offre Business, le propriétaire de l’espace peut passer à son propre sous-domaine, par exemple `files.yourdomain.com` :
+
+1. Cliquez sur **Paramètres de l'espace** dans la barre latérale de l’espace, ouvrez **Fichiers publics** et cliquez sur **Modifier** à côté de **Domaine des fichiers**.
+2. Saisissez le sous-domaine, enregistrez, puis ajoutez chez votre fournisseur DNS l’enregistrement CNAME indiqué sur la page. Avec Cloudflare, laissez l’enregistrement en DNS uniquement jusqu’à ce que le domaine soit actif ; si le domaine a des enregistrements CAA, autorisez `letsencrypt.org`, `pki.goog` et `ssl.com` à émettre des certificats.
+3. Une fois l’enregistrement CNAME et le certificat vérifiés, Teable copie les fichiers publics de l’espace vers le nouveau domaine et bascule les liens à la fin de la copie.
+
+Si la vérification n’aboutit pas sous 7 jours, le changement est annulé automatiquement et les fichiers publics restent servis depuis le domaine actuel.
 
 ## Utilisation avec les champs IA
 

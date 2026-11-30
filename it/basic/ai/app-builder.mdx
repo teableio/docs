@@ -44,7 +44,14 @@ Il centro di comando della tua app.
 - **Richieste di credenziali**: quando l'app ha bisogno di accedere a un account di terze parti o a un segreto durante l'esecuzione, App Builder fissa una scheda nel pannello della chat, per esempio **Questa app ha bisogno della tua connessione Slack**. Fai clic su **Collega il mio account** per avviare un flusso OAuth; la nuova connessione viene concessa subito a questa app. Se possiedi già una connessione o un segreto utilizzabile, ti basta concederlo: non serve collegarsi di nuovo. Con **Salta** non fornisci la credenziale e l'IA continua con le parti che può completare senza di essa.
 - **Competenze**: apri il menu **+** e scegli **Competenze** per gestire le skill della conversazione di questa app. Una skill aggiunta qui è disponibile soltanto per l'app corrente; qui è inoltre possibile utilizzare le skill condivise con il Progetto e lo Spazio dell'app. Digita `/` nella casella di input per scegliere una skill abilitata.
 - **Gestisci i file**: apri **+** → **Altro** → **Gestisci i file** per visualizzare i file nella sandbox dell'app. Usalo per visualizzare in anteprima i file supportati, scaricare i file generati oppure eliminare file e cartelle non più necessari.
+- **Chat laterali**: mentre la chat principale lavora, puoi aprire un'altra chat per fare una domanda o una piccola modifica. Fai clic su **Apri una chat laterale** in cima al pannello della chat: la chat laterale si apre come scheda dopo **Anteprima** e **Live** nel pannello di anteprima. Lavora sulla stessa app senza interrompere la chat principale, e solo tu vedi le sue domande e risposte; anche il codice che modifica viene salvato come versione dell'app. L'app non si può pubblicare mentre una chat laterale sta rispondendo. Ogni persona può tenere aperte fino a 3 chat laterali; fai clic su × in una scheda per chiuderla, il che interrompe anche una risposta in corso. Le chat chiuse compaiono in **Recenti** in una nuova chat laterale, dove puoi riprenderle. Il pulsante compare quando l'app ha già del codice.
 - **Cancella conversazione**: se la conversazione corrente ha perso il filo, fai clic sul pulsante **`...`** nella parte superiore del pannello della chat e seleziona **Cancella chat** per avviare una nuova sessione. In questo modo viene cancellata la cronologia della chat per la conversazione corrente, ma l'app non viene eliminata. Al primo utilizzo viene mostrata una conferma e puoi scegliere di non visualizzarla più in futuro.
+
+<img
+  src="/images/docs/ai/2026-11-30-app-builder-side-chat.png"
+  alt="Il pulsante Apri una chat laterale in cima al pannello della chat e una scheda di chat laterale dopo Anteprima e Live nel pannello di anteprima"
+  className="docs-screenshot"
+/>
 
 ### 2. Pannello di anteprima
 - **Anteprima e Live**: il pannello contiene due schede. **Anteprima** esegue la versione in fase di creazione, incluse le modifiche non ancora pubblicate. **Live** carica l'app pubblicata dal relativo indirizzo pubblico, consentendoti di confrontare ciò che vedono gli utenti con ciò su cui stai lavorando. Finché l'app non è pubblicata, **Live** mostra invece una richiesta di pubblicazione. App Builder apre un'app pubblicata su **Live** e una non pubblicata su **Anteprima**, quindi ricorda l'ultima scheda utilizzata per tale app.
@@ -390,14 +397,15 @@ Teable tiene automaticamente traccia di ogni distribuzione.
   className="docs-screenshot"
 />
 
-App Builder salva le modifiche di ogni giro come una nuova versione. Quando il salvataggio non riesce, nella chat compare una scheda.
+App Builder salva da solo le modifiche come nuove versioni quando il codice è pronto; se alla fine di un turno della chat restano modifiche non salvate, Teable le salva automaticamente. Se il salvataggio non riesce, compare un avviso.
 
 <Warning>
-Le modifiche del giro non riuscito restano solo nella sandbox: vanno perse quando la sandbox viene rilasciata e non vengono salvate nemmeno rigenerando la risposta. Intervieni sulla scheda per tempo.
+Le modifiche di un salvataggio non riuscito restano solo nella sandbox; vanno perse quando la sandbox viene recuperata, e rigenerare la risposta non le salva di nuovo. Intervieni subito sull'avviso come descritto di seguito.
 </Warning>
 
-- **Salvataggio della versione non riuscito**: questa versione non è stata salvata. Lascia proseguire App Builder: il primo salvataggio riuscito porterà con sé anche queste modifiche.
+- **Salvataggio della versione non riuscito**: una scheda nella chat indica che questa versione non è stata salvata. Lascia che App Builder continui a lavorare; il prossimo salvataggio riuscito includerà anche queste modifiche.
 - **Modifiche troppo grandi per il salvataggio**: questo giro supera il limite di dimensione per il salvataggio. Fai clic su **Invia all’IA** nella scheda: App Builder cerca artefatti di test, file di debug o allegati troppo grandi, li ripulisce e salva di nuovo. Quei file possono essere già finiti nella cronologia dei commit non salvati, quindi cancellarli può non bastare: lascia che sia App Builder a sistemare anche quella.
+- **Alcune modifiche non sono state inviate**: compare in cima alla pagina dell'app quando il salvataggio automatico alla fine di un turno non è riuscito. Fai clic su **Riprova il controllo finale** per salvare di nuovo.
 
 ### Correzione automatica
 Se le modifiche al codice personalizzato causano un errore di build, la distribuzione non riesce.
