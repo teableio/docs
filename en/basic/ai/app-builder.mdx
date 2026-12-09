@@ -229,6 +229,8 @@ Generate the app at least once first. Until the app has code, **GitHub sync** in
   <Step title="Create and link">Click **Create repository & link**. For a personal account, GitHub asks you to authorize the creation in one more popup.</Step>
 </Steps>
 
+If old versions of the app were cleaned up, linking first asks **Reorganize version history and link?**. After you click **Reorganize and link**, the code and version numbers stay the same, but Git commit IDs change, and local copies you already pulled need to be pulled again.
+
 Teable creates a new private repository and commits the current app code to the `main` branch, along with a README that points back to the app and explains how the two stay in sync. You cannot link an app to a repository that already exists.
 
 By default a connection belongs to whoever created it. To let collaborators build on the same organization account, select the connection and turn on **Allow other members to use this connection**. Other members with app editing access can then create repositories for their own apps under that organization. Personal connections cannot be shared, because GitHub requires the account owner's own authorization to create a repository.
@@ -430,6 +432,7 @@ Changes from a failed save stay in the sandbox only; they are lost when the sand
 
 - **Version save failed**: a card in the chat saying this version was not saved. Let App Builder keep working, and the next successful save carries these changes along.
 - **Changes too large to save**: this round exceeds the save size limit. Click **Send to AI** on the card and App Builder looks for oversized test artifacts, debug files, or attachments, cleans them up, and saves again. Such files may already be in the unsaved commit history, so deleting them may not be enough; let App Builder tidy that up as well.
+- **Version history is full**: the app's version history is stored in a Git repository. Once the repository exceeds its size limit, new changes can't be saved or published. Let App Builder keep working, or click **Auto fix** on the failed-publish notice, and App Builder cleans up older versions while keeping the current version and the live published version. Versions that are cleaned up can't be restored or rolled back to.
 - **Some changes were not pushed**: shown at the top of the app page when the automatic save at the end of a round failed. Click **Retry wrap-up** to save again.
 
 ### Auto-fix
