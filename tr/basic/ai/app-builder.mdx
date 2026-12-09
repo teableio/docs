@@ -386,6 +386,31 @@ Bir kullanıcıya tıklayarak **Genel bakış**, **Giriş kimlikleri**, **Oturum
 
 Bu girişi yalnızca **Sahip** ve **Oluşturucu** rolleri görür. Doğrulanmış e-posta, kimlik adı ve avatar gibi giriş kimliği ayrıntıları yalnızca **Sahip** rolüne gösterilir.
 
+### Uygulama İçi Ödemeler
+
+<Note>Uygulama içi ödemeler şu anda yalnızca Teable Cloud’da kullanılabilir.</Note>
+
+Müşterilerin uygulamada çevrim içi ödeme yapabilmesi için Stripe tarafından işlenen ödemeler ekleyin. Uygulamayı düzenleyebilen üyeler uygulamanın üst kısmında **Ödeme ekle** düğmesini görür; ödemeler eklendikten sonra düğme **Ödeme ayarları** olur.
+
+<Steps>
+  <Step title="Ödeme ekleyin">**Ödeme ekle** seçeneğine tıklayın, bir **İletişim e-postası** girin, **İşletmenin kayıtlı olduğu ülke** alanını seçin ve **Ödeme ekle** seçeneğine tıklayın. İşletmenin gerçekten kayıtlı olduğu ülkeyi seçin: daha sonra değiştirilemez ve Çin anakarası henüz desteklenmiyor. Ardından App Builder ödeme akışını uygulamaya otomatik olarak ekler.</Step>
+  <Step title="Ödemeyi önizlemede test edin">Ödemeler şu anda test modunda çalışır ve hiçbir ücret alınmaz. Test ödemesi yapmak için önizlemede `4242 4242 4242 4242` kart numarasını kullanın.</Step>
+  <Step title="Stripe hesabınızı bağlayın">**Stripe hesabını bağla** seçeneğine tıklayın ve bir Stripe hesabı oluşturun ya da oturum açın. Ardından paneli izleyin: işletme ve banka hesabı bilgilerini eklemek için **Stripe’ta bilgileri doldur** seçeneğine, Teable’ın bu uygulama için ödemeleri kurmasına izin vermek için de **Stripe’ta yetki ver** seçeneğine tıklayın. Hesabı panelde gösterilen gün sayısı içinde bağlayın; bu süre geçince test ortamının süresi dolar ve baştan başlamak için **Ödemeleri yeniden kur** seçeneğine tıklamanız gerekir.</Step>
+  <Step title="Yayımlayın ve ödemeleri etkinleştirin">Panel **Ödemeler etkinleştirilebilir** durumunu gösterdiğinde **Yayınla ve ödemeleri etkinleştir** seçeneğine tıklayın. Bu işlem geçerli sürümü yayımlar; tamamlandığında müşteriler yayımlanan uygulamada gerçek ödeme yapabilir, önizlemedeki ödemelerden ise yine ücret alınmaz.</Step>
+</Steps>
+
+AI yanıt üretirken ödeme ayarları değiştirilemez; geçerli yanıtın bitmesini bekleyin. Panel aşağıdaki durumlardan birini gösterdiğinde şunları yapın:
+
+| Durum | Yapılacaklar |
+|------|------|
+| **Stripe'ta işlem gerekiyor** | Stripe bu hesap için henüz ödeme kabul edemiyor. **Stripe Dashboard'u aç** seçeneğine tıklayıp gerekli adımları tamamlayın. |
+| **Yayınlama tamamlanamadı** | Ödemeler bu yayımlamayla etkinleşmedi veya canlı sürüm güncellenmedi. **Yeniden yayınla** seçeneğine tıklayın. |
+| **Bağlantı kesildi** | Teable artık Stripe hesabınıza erişemiyor. Ödemeyi kaldırın, ardından yeniden ekleyin. |
+| **Kaldırma tamamlanmadı** | Son kaldırma işlemi tamamlanmadı. **Ödemeyi kaldır** seçeneğine yeniden tıklayın. |
+| **Ödeme kurulumu kullanılamıyor** | Ödeme kurulumu şu anda tamamlanamıyor. Teable desteğiyle iletişime geçin. |
+
+Ödeme almayı durdurmak için **Ödeme ayarları** içinde **Ödemeyi kaldır** seçeneğine tıklayın. Uygulama artık Stripe üzerinden ödeme alamaz; Stripe hesabınız ve mevcut işlemler korunur. Mevcut abonelikler ücretlendirilmeye devam eder; bunları Stripe Dashboard’da iptal edin.
+
 ### Sürüm Geçmişi ve Geri Alma
 Teable her dağıtımı otomatik olarak izler.
 - Dağıtılan tüm sürümlerin listesini görüntülemek için uygulama üstbilgisindeki **Ayarlar** düğmesine tıklayıp **Sürüm geçmişi**'ni seçin.

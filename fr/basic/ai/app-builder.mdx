@@ -386,6 +386,31 @@ Cliquez sur un utilisateur pour voir, sous **Vue d’ensemble**, **Identités de
 
 Seuls les rôles **Propriétaire** et **Créateur** voient cette entrée. Les détails de l’identité de connexion, comme l’e-mail vérifié, le nom de l’identité et l’avatar, ne sont visibles que pour le rôle **Propriétaire**.
 
+### Paiements dans l’application
+
+<Note>Les paiements dans l’application ne sont actuellement disponibles que sur Teable Cloud.</Note>
+
+Pour permettre à vos clients de payer en ligne dans l’application, ajoutez des paiements traités par Stripe. Les membres autorisés à modifier l’application voient le bouton **Ajouter les paiements** en haut de l’application ; une fois les paiements ajoutés, il devient **Paramètres de paiement**.
+
+<Steps>
+  <Step title="Ajouter les paiements">Cliquez sur **Ajouter les paiements**, saisissez un **E-mail de contact**, choisissez le **Pays d’enregistrement de l’entreprise**, puis cliquez sur **Ajouter les paiements**. Choisissez le pays où l’entreprise est réellement enregistrée : il ne peut plus être modifié ensuite, et la Chine continentale n’est pas encore prise en charge. Le Créateur d’applications intègre ensuite automatiquement le parcours de paiement dans l’application.</Step>
+  <Step title="Tester les paiements dans l’aperçu">Les paiements fonctionnent maintenant en mode test et rien n’est débité. Dans l’aperçu, utilisez le numéro de carte `4242 4242 4242 4242` pour effectuer un paiement test.</Step>
+  <Step title="Connecter votre compte Stripe">Cliquez sur **Connecter un compte Stripe** et créez un compte Stripe ou connectez-vous. Suivez ensuite le panneau : cliquez sur **Renseigner les informations** pour compléter les informations de l’entreprise et du compte bancaire, puis sur **Autoriser dans Stripe** pour permettre à Teable de configurer les paiements de cette application. Connectez le compte dans le nombre de jours indiqué par le panneau ; passé ce délai, l’environnement de test expire et vous devez cliquer sur **Reconfigurer les paiements** pour tout recommencer.</Step>
+  <Step title="Publier et activer les paiements">Lorsque le panneau affiche **Prêt à activer les paiements**, cliquez sur **Publier et activer les paiements**. La version actuelle est alors publiée ; ensuite, les clients peuvent effectuer de vrais paiements dans l’application publiée, tandis que les paiements dans l’aperçu ne sont toujours pas débités.</Step>
+</Steps>
+
+Les paramètres de paiement ne peuvent pas être modifiés pendant que l’IA génère ; attendez la fin de la réponse en cours. Lorsque le panneau affiche l’un de ces états, procédez ainsi :
+
+| État | Que faire |
+|------|------|
+| **Action requise dans Stripe** | Stripe ne peut pas encore accepter de paiements pour ce compte. Cliquez sur **Ouvrir le Dashboard Stripe** et effectuez les étapes demandées. |
+| **Publication incomplète** | Les paiements n’ont pas été activés avec cette publication, ou la version en ligne n’a pas été mise à jour. Cliquez sur **Publier à nouveau**. |
+| **Déconnecté** | Teable ne peut plus accéder à votre compte Stripe. Retirez les paiements, puis ajoutez-les à nouveau. |
+| **Retrait incomplet** | Le dernier retrait n’a pas abouti. Cliquez à nouveau sur **Retirer les paiements**. |
+| **Configuration indisponible** | La configuration des paiements ne peut pas être finalisée pour le moment. Contactez le support Teable. |
+
+Pour arrêter d’encaisser des paiements, cliquez sur **Retirer les paiements** dans **Paramètres de paiement**. L’application ne peut plus encaisser de paiements via Stripe ; votre compte Stripe et les transactions existantes sont conservés. Les abonnements existants continuent d’être prélevés ; annulez-les dans le Dashboard Stripe.
+
 ### Historique des versions et restauration
 Teable suit automatiquement chaque déploiement.
 - Cliquez sur le bouton **Paramètres** dans l’en-tête de l’application, puis sélectionnez **Historique des versions** pour afficher la liste de toutes les versions déployées.

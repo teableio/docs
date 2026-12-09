@@ -386,6 +386,31 @@ Klicken Sie auf einen Benutzer, um unter **Übersicht**, **Login-Identitäten**,
 
 Nur die Rollen **Eigentümer** und **Ersteller** sehen diesen Eintrag. Details der Login-Identität wie die bestätigte E-Mail-Adresse, der Identitätsname und das Avatarbild sind nur für die Rolle **Eigentümer** sichtbar.
 
+### App-Zahlungen
+
+<Note>App-Zahlungen sind derzeit nur in Teable Cloud verfügbar.</Note>
+
+Damit Kunden in Ihrer App online bezahlen können, fügen Sie Zahlungen hinzu, die Stripe abwickelt. Mitglieder, die die App bearbeiten dürfen, sehen oben in der App die Schaltfläche **Zahlungen hinzufügen**; danach heißt sie **Zahlungseinstellungen**.
+
+<Steps>
+  <Step title="Zahlungen hinzufügen">Klicken Sie auf **Zahlungen hinzufügen**, geben Sie eine **Kontakt-E-Mail** ein, wählen Sie das **Registrierungsland des Unternehmens** und klicken Sie auf **Zahlungen hinzufügen**. Wählen Sie das tatsächliche Registrierungsland: Es lässt sich später nicht ändern, und das chinesische Festland wird noch nicht unterstützt. Der App-Builder bindet den Zahlungsablauf anschließend automatisch in die App ein.</Step>
+  <Step title="Zahlungen in der Vorschau testen">Zahlungen laufen jetzt im Testmodus, es wird nichts abgebucht. Verwenden Sie in der Vorschau die Kartennummer `4242 4242 4242 4242` für eine Testzahlung.</Step>
+  <Step title="Stripe-Konto verbinden">Klicken Sie auf **Stripe-Konto verbinden** und erstellen Sie ein Stripe-Konto oder melden Sie sich an. Folgen Sie dann dem Panel: Klicken Sie auf **Angaben in Stripe ergänzen**, um Unternehmens- und Bankdaten einzutragen, und auf **In Stripe autorisieren**, damit Teable Zahlungen für diese App einrichten darf. Verbinden Sie das Konto innerhalb der im Panel angezeigten Tage; danach läuft die Testumgebung ab, und Sie müssen mit **Zahlungen erneut einrichten** von vorn beginnen.</Step>
+  <Step title="Veröffentlichen und Zahlungen aktivieren">Zeigt das Panel **Bereit zur Aktivierung**, klicken Sie auf **Veröffentlichen und Zahlungen aktivieren**. Dadurch wird die aktuelle Version veröffentlicht; danach können Kunden in der veröffentlichten App echte Zahlungen leisten, während Zahlungen in der Vorschau weiterhin nicht abgebucht werden.</Step>
+</Steps>
+
+Solange die KI generiert, lassen sich die Zahlungseinstellungen nicht ändern; warten Sie, bis die aktuelle Antwort fertig ist. Zeigt das Panel einen dieser Status, handeln Sie wie folgt:
+
+| Status | Vorgehen |
+|------|------|
+| **Aktion in Stripe erforderlich** | Stripe kann für dieses Konto noch keine Zahlungen annehmen. Klicken Sie auf **Stripe-Dashboard öffnen** und schließen Sie die erforderlichen Schritte ab. |
+| **Veröffentlichung unvollständig** | Zahlungen wurden mit dieser Veröffentlichung nicht aktiviert, oder die Live-Version wurde nicht aktualisiert. Klicken Sie auf **Erneut veröffentlichen**. |
+| **Getrennt** | Teable kann nicht mehr auf Ihr Stripe-Konto zugreifen. Entfernen Sie die Zahlungen und fügen Sie sie erneut hinzu. |
+| **Entfernen unvollständig** | Das letzte Entfernen wurde nicht abgeschlossen. Klicken Sie erneut auf **Zahlungen entfernen**. |
+| **Einrichtung nicht verfügbar** | Die Einrichtung kann gerade nicht abgeschlossen werden. Wenden Sie sich an den Teable-Support. |
+
+Um keine Zahlungen mehr anzunehmen, klicken Sie in den **Zahlungseinstellungen** auf **Zahlungen entfernen**. Die App kann dann keine Zahlungen über Stripe mehr annehmen; Ihr Stripe-Konto und bestehende Transaktionen bleiben erhalten. Bestehende Abonnements werden weiter abgerechnet; kündigen Sie sie im Stripe-Dashboard.
+
 ### Versionsverlauf und Rollback
 Teable verfolgt jede Bereitstellung automatisch.
 - Klicken Sie in der Kopfzeile der App auf die Schaltfläche **Einstellungen** und wählen Sie **Versionsverlauf**, um eine Liste aller bereitgestellten Versionen anzuzeigen.

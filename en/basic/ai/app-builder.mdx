@@ -1,6 +1,6 @@
 ---
 title: "App Builder: create and publish AI-built apps"
-description: "Turn project tables into a web app with prompts. Edit and preview the app, configure login and a custom domain, then publish or roll back a version."
+description: "Turn project tables into a web app with prompts. Edit and preview the app, configure login, a custom domain, and Stripe payments, then publish or roll back a version."
 sidebarTitle: "App Builder"
 ---
 
@@ -385,6 +385,31 @@ In the **Settings** menu at the top of the app, choose **Users and identities** 
 Click a user to see their sign-in methods, whether their sessions are valid, and why a session is currently rejected, under **Overview**, **Login identities**, **Sessions**, and **Diagnostics**. **Last sign-in** is when a session was last issued, not whether the user is online now. This view is read-only: you can't disable users or revoke sessions here.
 
 Only the **Owner** and **Creator** roles see this entry. Login identity details such as the verified email, identity name, and avatar are shown only to the **Owner** role.
+
+### App Payments
+
+<Note>App payments are currently available on Teable Cloud only.</Note>
+
+To let customers pay online in your app, add payments processed by Stripe. Members who can edit the app see an **Add payments** button at the top of the app; once payments are added, it becomes **Payment settings**.
+
+<Steps>
+  <Step title="Add payments">Click **Add payments**, enter a **Contact email**, choose the **Business registration country**, and click **Add payments**. Choose the country where the business is actually registered: it can't be changed later, and mainland China is not supported yet. App Builder then adds the payment flow to the app automatically.</Step>
+  <Step title="Test payments in preview">Payments now run in test mode and nothing is charged. In the preview, use card number `4242 4242 4242 4242` to make a test payment.</Step>
+  <Step title="Connect your Stripe account">Click **Connect Stripe account** and create or sign in to a Stripe account. Then follow the panel: click **Add details in Stripe** to add your business and bank account details, and click **Authorize in Stripe** to let Teable set up payments for this app. Connect the account within the number of days the panel shows; after that the test environment expires, and you need to click **Set up payments again** to start over.</Step>
+  <Step title="Publish and enable payments">When the panel shows **Ready to enable payments**, click **Publish and enable payments**. This publishes the current version; once it finishes, customers can make real payments in the published app, while payments in the preview are still not charged.</Step>
+</Steps>
+
+Payment settings can't be changed while the AI is generating; wait until the current reply finishes. When the panel shows one of these states, act on it:
+
+| State | What to do |
+|------|------|
+| **Action needed in Stripe** | Stripe can't accept payments for this account yet. Click **Open Stripe Dashboard** and complete the required steps. |
+| **Publish incomplete** | Payments were not enabled with this publish, or the live version was not updated. Click **Publish again**. |
+| **Disconnected** | Teable can no longer access your Stripe account. Remove payments, then add them again. |
+| **Removal incomplete** | The last removal did not finish. Click **Remove payments** again. |
+| **Payment setup unavailable** | Payment setup can't be completed right now. Contact Teable support. |
+
+To stop taking payments, click **Remove payments** in **Payment settings**. The app can no longer take payments through Stripe, and your Stripe account and existing transactions are kept. Existing subscriptions keep charging; cancel them in the Stripe Dashboard.
 
 ### Version History & Rollback
 Teable automatically tracks every deployment.
