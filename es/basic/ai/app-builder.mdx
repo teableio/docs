@@ -229,6 +229,8 @@ Primero, genera la aplicación al menos una vez. Mientras la aplicación no teng
   <Step title="Crear y vincular">Haz clic en **Crear repositorio y vincular**. En las cuentas personales, GitHub te pide que autorices la creación en otra ventana emergente.</Step>
 </Steps>
 
+Si se limpiaron versiones antiguas de la aplicación, antes de vincular se muestra **¿Reorganizar el historial de versiones y vincular?**. Al hacer clic en **Reorganizar y vincular**, el código y los números de versión no cambian, pero sí los ID de commit de Git, y las copias locales que ya descargaste deben descargarse de nuevo.
+
 Teable crea un repositorio privado nuevo y confirma el código actual de la aplicación en la rama `main`, junto con un archivo README que enlaza con la aplicación y explica cómo se mantienen sincronizados ambos elementos. No puedes vincular una aplicación con un repositorio que ya exista.
 
 De forma predeterminada, las conexiones pertenecen a quien las creó. Para permitir que los colaboradores creen aplicaciones en la misma cuenta de organización, selecciona la conexión y activa **Permitir que otros miembros usen esta conexión**. Los demás miembros con acceso de edición a la aplicación podrán crear repositorios para sus propias aplicaciones en esa organización. Las conexiones personales no se pueden compartir porque GitHub exige la autorización del propietario de la cuenta para crear un repositorio.
@@ -292,6 +294,8 @@ Cuando la aplicación esté lista, haz clic en el botón **Publicar** (icono de 
 - **Abrir la aplicación publicada**: Una vez publicada la aplicación, cambia el panel de vista previa a la pestaña **En vivo** y haz clic en el icono **Abrir la aplicación publicada** junto a la barra de direcciones para abrir la página actual de la aplicación publicada en una pestaña nueva.
 
 <Info>Ocultar el distintivo **Creado con Teable** requiere el plan Business o uno superior.</Info>
+
+<Note>En Teable Cloud, a partir del 1 de enero de 2027, las aplicaciones publicadas consumen créditos del Espacio según las visitas y la ejecución en el servidor; las aplicaciones inactivas no generan cargos. Haz clic en **Uso** en el menú **Publicar** para ver el uso del periodo de facturación actual y los créditos consumidos. Si el Espacio se queda sin créditos, la aplicación puede pausarse al terminar un periodo de gracia y se reanuda automáticamente al añadir créditos, sin volver a publicarla. Consulta [Uso de ejecución de las aplicaciones publicadas](/es/basic/space/billing#app-runtime-usage).</Note>
 
 <img
   src="/images/docs/ai/2026-11-17-app-builder-publish-app.png"
@@ -386,6 +390,31 @@ Haz clic en un usuario para ver, en **Resumen**, **Identidades de inicio de sesi
 
 Solo los roles **Propietario** y **Creador** ven esta opción. Los detalles de la identidad de inicio de sesión, como el correo verificado, el nombre de la identidad y el avatar, solo se muestran al rol **Propietario**.
 
+### Pagos en la aplicación
+
+<Note>Los pagos en la aplicación solo están disponibles por ahora en Teable Cloud.</Note>
+
+Para que tus clientes paguen en línea dentro de la aplicación, añade pagos procesados por Stripe. Los miembros que pueden editar la aplicación ven el botón **Añadir pagos** en la parte superior; una vez añadidos, el botón pasa a **Configuración de pagos**.
+
+<Steps>
+  <Step title="Añadir pagos">Haz clic en **Añadir pagos**, escribe un **Correo de contacto**, elige el **País de registro del negocio** y haz clic en **Añadir pagos**. Elige el país donde está registrado realmente el negocio: no se puede cambiar después y China continental aún no es compatible. Después, App Builder integra automáticamente el flujo de pago en la aplicación.</Step>
+  <Step title="Probar pagos en la vista previa">Los pagos funcionan ahora en modo de prueba y no se cobra nada. En la vista previa, usa el número de tarjeta `4242 4242 4242 4242` para hacer un pago de prueba.</Step>
+  <Step title="Conectar tu cuenta de Stripe">Haz clic en **Conectar cuenta de Stripe** y crea una cuenta de Stripe o inicia sesión. Después sigue el panel: haz clic en **Añadir datos en Stripe** para completar los datos del negocio y de la cuenta bancaria, y en **Autorizar en Stripe** para que Teable configure los pagos de esta aplicación. Conecta la cuenta dentro de los días que indica el panel; pasado ese plazo, el entorno de prueba caduca y tendrás que hacer clic en **Volver a configurar pagos** para empezar de nuevo.</Step>
+  <Step title="Publicar y activar pagos">Cuando el panel muestre **Listo para activar pagos**, haz clic en **Publicar y activar pagos**. Esto publica la versión actual; al terminar, los clientes pueden pagar de verdad en la aplicación publicada, mientras que los pagos en la vista previa siguen sin cobrarse.</Step>
+</Steps>
+
+No puedes cambiar la configuración de pagos mientras la IA está generando; espera a que termine la respuesta actual. Si el panel muestra uno de estos estados, actúa así:
+
+| Estado | Qué hacer |
+|------|------|
+| **Acción necesaria en Stripe** | Stripe aún no puede aceptar pagos para esta cuenta. Haz clic en **Abrir el Dashboard de Stripe** y completa los pasos necesarios. |
+| **Publicación incompleta** | Los pagos no se activaron con esta publicación o la versión en vivo no se actualizó. Haz clic en **Volver a publicar**. |
+| **Desconectado** | Teable ya no puede acceder a tu cuenta de Stripe. Quita los pagos y vuelve a añadirlos. |
+| **Eliminación incompleta** | La última eliminación no terminó. Vuelve a hacer clic en **Quitar pagos**. |
+| **Configuración no disponible** | Ahora mismo no se puede completar la configuración de pagos. Contacta con el soporte de Teable. |
+
+Para dejar de cobrar, haz clic en **Quitar pagos** en **Configuración de pagos**. La aplicación ya no podrá cobrar mediante Stripe; tu cuenta de Stripe y las transacciones existentes se conservan. Las suscripciones existentes siguen cobrándose; cancélalas en el Dashboard de Stripe.
+
 ### Historial de versiones y reversión
 Teable realiza un seguimiento automático de cada implementación.
 - Haz clic en el botón **Configuración** del encabezado de la aplicación y selecciona **Historial de versiones** para consultar una lista de todas las versiones implementadas.
@@ -405,6 +434,7 @@ Los cambios de un guardado fallido solo quedan en el sandbox; se pierden cuando 
 
 - **No se pudo guardar la versión**: una tarjeta en el chat que indica que esta versión no se guardó. Deja que App Builder siga trabajando; el siguiente guardado correcto incluirá también estos cambios.
 - **Cambios demasiado grandes para guardar**: esta ronda supera el límite de tamaño de guardado. Pulsa **Enviar a la IA** en la tarjeta y App Builder buscará artefactos de prueba, archivos de depuración o adjuntos demasiado grandes, los limpiará y volverá a guardar. Esos archivos pueden estar ya en el historial de confirmaciones sin guardar, así que borrarlos puede no bastar: deja que App Builder también ordene ese historial.
+- **El historial de versiones está lleno**: el historial de versiones de la aplicación se guarda en un repositorio Git. Cuando el repositorio supera su límite de tamaño, los cambios nuevos no se pueden guardar ni publicar. Deja que App Builder siga trabajando o haz clic en **Corrección automática** en el aviso de publicación fallida, y App Builder limpiará las versiones más antiguas, conservando la versión actual y la versión publicada en vivo. Las versiones eliminadas no se pueden restaurar ni usar para revertir.
 - **Algunos cambios no se subieron**: aparece en la parte superior de la página de la app cuando falló el guardado automático al final de una ronda. Haz clic en **Reintentar revisión final** para guardar de nuevo.
 
 ### Corrección automática

@@ -229,6 +229,8 @@ Kodu pull request'lerde incelemek, bir kopyasını Teable dışında tutmak veya
   <Step title="Oluşturun ve bağlayın">**Depo oluştur ve bağla**'ya tıklayın. Kişisel hesaplarda GitHub, bir açılır pencerede depo oluşturma işlemini yeniden yetkilendirmenizi ister.</Step>
 </Steps>
 
+Uygulamanın eski sürümleri temizlendiyse, bağlamadan önce **Sürüm geçmişi yeniden düzenlenip bağlansın mı?** sorusu gösterilir. **Düzenle ve bağla** seçeneğine tıkladığınızda kod ve sürüm numaraları aynı kalır, ancak Git commit kimlikleri değişir ve daha önce yerele çektiğiniz kopyaların yeniden çekilmesi gerekir.
+
 Teable yeni bir özel depo oluşturup mevcut uygulama kodunu `main` dalına commit eder; ayrıca uygulamaya geri bağlantı veren ve iki tarafın nasıl eşitleneceğini açıklayan bir README ekler. Bir uygulamayı mevcut bir depoya bağlayamazsınız.
 
 Bağlantı varsayılan olarak onu oluşturan kişiye aittir. İşbirlikçilerin aynı kuruluş hesabında geliştirme yapmasına izin vermek için bağlantıyı seçip **Diğer üyelerin bu bağlantıyı kullanmasına izin ver** seçeneğini etkinleştirin. Uygulama düzenleme erişimi olan diğer üyeler daha sonra bu kuruluş altında kendi uygulamaları için depo oluşturabilir. GitHub, depo oluşturmak için hesap sahibinin bizzat yetkilendirme yapmasını gerektirdiğinden kişisel bağlantılar paylaşılamaz.
@@ -292,6 +294,8 @@ Uygulamanız hazır olduğunda sağ üst köşedeki **Yayınla** düğmesine (ok
 - **Yayındaki uygulamayı aç**: Uygulama yayımlandıktan sonra önizleme panelinde **Canlı** sekmesine geçin ve adres çubuğunun yanındaki **Yayındaki uygulamayı aç** simgesine tıklayarak canlı uygulamanın geçerli sayfasını yeni bir sekmede açın.
 
 <Info>**Teable ile Oluşturuldu** rozetini gizlemek için Business veya üzeri bir plan gerekir.</Info>
+
+<Note>Teable Cloud’da 1 Ocak 2027’den itibaren yayımlanan uygulamalar, ziyaretlere ve sunucu tarafı çalışmaya göre alan kredisi kullanır; boşta duran uygulamalar ücretlendirilmez. Geçerli fatura dönemindeki kullanımı ve harcanan kredileri görmek için **Yayınla** menüsünde **Kullanım** seçeneğine tıklayın. Alanın kredisi biterse uygulama bir ek süre sonunda duraklatılabilir; kredi eklendiğinde yeniden yayımlamaya gerek kalmadan otomatik olarak devam eder. Ayrıntılar için [Yayımlanan uygulamaların çalışma kullanımı](/tr/basic/space/billing#app-runtime-usage) bölümüne bakın.</Note>
 
 <img
   src="/images/docs/ai/2026-11-17-app-builder-publish-app.png"
@@ -386,6 +390,31 @@ Bir kullanıcıya tıklayarak **Genel bakış**, **Giriş kimlikleri**, **Oturum
 
 Bu girişi yalnızca **Sahip** ve **Oluşturucu** rolleri görür. Doğrulanmış e-posta, kimlik adı ve avatar gibi giriş kimliği ayrıntıları yalnızca **Sahip** rolüne gösterilir.
 
+### Uygulama İçi Ödemeler
+
+<Note>Uygulama içi ödemeler şu anda yalnızca Teable Cloud’da kullanılabilir.</Note>
+
+Müşterilerin uygulamada çevrim içi ödeme yapabilmesi için Stripe tarafından işlenen ödemeler ekleyin. Uygulamayı düzenleyebilen üyeler uygulamanın üst kısmında **Ödeme ekle** düğmesini görür; ödemeler eklendikten sonra düğme **Ödeme ayarları** olur.
+
+<Steps>
+  <Step title="Ödeme ekleyin">**Ödeme ekle** seçeneğine tıklayın, bir **İletişim e-postası** girin, **İşletmenin kayıtlı olduğu ülke** alanını seçin ve **Ödeme ekle** seçeneğine tıklayın. İşletmenin gerçekten kayıtlı olduğu ülkeyi seçin: daha sonra değiştirilemez ve Çin anakarası henüz desteklenmiyor. Ardından App Builder ödeme akışını uygulamaya otomatik olarak ekler.</Step>
+  <Step title="Ödemeyi önizlemede test edin">Ödemeler şu anda test modunda çalışır ve hiçbir ücret alınmaz. Test ödemesi yapmak için önizlemede `4242 4242 4242 4242` kart numarasını kullanın.</Step>
+  <Step title="Stripe hesabınızı bağlayın">**Stripe hesabını bağla** seçeneğine tıklayın ve bir Stripe hesabı oluşturun ya da oturum açın. Ardından paneli izleyin: işletme ve banka hesabı bilgilerini eklemek için **Stripe’ta bilgileri doldur** seçeneğine, Teable’ın bu uygulama için ödemeleri kurmasına izin vermek için de **Stripe’ta yetki ver** seçeneğine tıklayın. Hesabı panelde gösterilen gün sayısı içinde bağlayın; bu süre geçince test ortamının süresi dolar ve baştan başlamak için **Ödemeleri yeniden kur** seçeneğine tıklamanız gerekir.</Step>
+  <Step title="Yayımlayın ve ödemeleri etkinleştirin">Panel **Ödemeler etkinleştirilebilir** durumunu gösterdiğinde **Yayınla ve ödemeleri etkinleştir** seçeneğine tıklayın. Bu işlem geçerli sürümü yayımlar; tamamlandığında müşteriler yayımlanan uygulamada gerçek ödeme yapabilir, önizlemedeki ödemelerden ise yine ücret alınmaz.</Step>
+</Steps>
+
+AI yanıt üretirken ödeme ayarları değiştirilemez; geçerli yanıtın bitmesini bekleyin. Panel aşağıdaki durumlardan birini gösterdiğinde şunları yapın:
+
+| Durum | Yapılacaklar |
+|------|------|
+| **Stripe'ta işlem gerekiyor** | Stripe bu hesap için henüz ödeme kabul edemiyor. **Stripe Dashboard'u aç** seçeneğine tıklayıp gerekli adımları tamamlayın. |
+| **Yayınlama tamamlanamadı** | Ödemeler bu yayımlamayla etkinleşmedi veya canlı sürüm güncellenmedi. **Yeniden yayınla** seçeneğine tıklayın. |
+| **Bağlantı kesildi** | Teable artık Stripe hesabınıza erişemiyor. Ödemeyi kaldırın, ardından yeniden ekleyin. |
+| **Kaldırma tamamlanmadı** | Son kaldırma işlemi tamamlanmadı. **Ödemeyi kaldır** seçeneğine yeniden tıklayın. |
+| **Ödeme kurulumu kullanılamıyor** | Ödeme kurulumu şu anda tamamlanamıyor. Teable desteğiyle iletişime geçin. |
+
+Ödeme almayı durdurmak için **Ödeme ayarları** içinde **Ödemeyi kaldır** seçeneğine tıklayın. Uygulama artık Stripe üzerinden ödeme alamaz; Stripe hesabınız ve mevcut işlemler korunur. Mevcut abonelikler ücretlendirilmeye devam eder; bunları Stripe Dashboard’da iptal edin.
+
 ### Sürüm Geçmişi ve Geri Alma
 Teable her dağıtımı otomatik olarak izler.
 - Dağıtılan tüm sürümlerin listesini görüntülemek için uygulama üstbilgisindeki **Ayarlar** düğmesine tıklayıp **Sürüm geçmişi**'ni seçin.
@@ -405,6 +434,7 @@ Başarısız bir kaydetmeden kalan değişiklikler yalnızca sandbox'ta durur; s
 
 - **Sürüm kaydedilemedi**: sohbette bu sürümün kaydedilmediğini belirten bir kart. App Builder'ın çalışmaya devam etmesine izin verin; bir sonraki başarılı kaydetme bu değişiklikleri de kapsar.
 - **Değişiklikler kaydedilemeyecek kadar büyük**: bu tur, kayıt boyutu sınırını aşıyor. Karttaki **Yapay zekaya gönder** düğmesine tıklayın; App Builder aşırı büyük test çıktılarını, hata ayıklama dosyalarını veya ekleri arar, temizler ve yeniden kaydeder. Bu dosyalar kaydedilmemiş commit geçmişine girmiş olabileceğinden yalnızca silmek yetmeyebilir; geçmişi de App Builder'a toparlatın.
+- **Sürüm geçmişi dolu**: Uygulamanın sürüm geçmişi bir Git deposunda saklanır. Depo boyut sınırını aştığında yeni değişiklikler kaydedilemez ve yayımlanamaz. App Builder’ın çalışmaya devam etmesine izin verin veya başarısız yayımlama bildirimindeki **Otomatik düzelt** seçeneğine tıklayın; App Builder geçerli sürümü ve canlıda yayımlanan sürümü koruyarak daha eski sürümleri temizler. Temizlenen sürümler geri yüklenemez ve bu sürümlere geri dönülemez.
 - **Bazı değişiklikler gönderilmedi**: bir turun sonundaki otomatik kaydetme başarısız olduğunda uygulama sayfasının üstünde görünür. Yeniden kaydetmek için **Son kontrolü yeniden dene** düğmesine tıklayın.
 
 ### Otomatik düzeltme

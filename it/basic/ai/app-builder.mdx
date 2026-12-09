@@ -229,6 +229,8 @@ Prima genera l'app almeno una volta. Finché l'app non contiene codice, **Sincro
   <Step title="Crea e collega">Fai clic su **Crea repository e collega**. Per un account personale, GitHub richiede di autorizzare la creazione in un'ulteriore finestra popup.</Step>
 </Steps>
 
+Se le versioni precedenti dell’app sono state ripulite, prima del collegamento compare **Riorganizzare la cronologia delle versioni e collegare?**. Dopo aver fatto clic su **Riorganizza e collega**, il codice e i numeri di versione restano invariati, ma gli ID dei commit Git cambiano e le copie locali già scaricate devono essere scaricate di nuovo.
+
 Teable crea un nuovo repository privato ed esegue il commit del codice corrente dell'app nel ramo `main`, insieme a un file README che rimanda all'app e spiega come i due elementi rimangono sincronizzati. Non puoi collegare un'app a un repository già esistente.
 
 Per impostazione predefinita, una connessione appartiene a chi l'ha creata. Per consentire ai collaboratori di creare app sullo stesso account dell'organizzazione, seleziona la connessione e attiva **Consenti ad altri membri di usare questa connessione**. Gli altri membri con accesso in modifica all'app possono quindi creare repository per le proprie app in tale organizzazione. Le connessioni personali non possono essere condivise, perché GitHub richiede l'autorizzazione del titolare dell'account per creare un repository.
@@ -292,6 +294,8 @@ Quando l'app è pronta, fai clic sul pulsante **Pubblica** (icona a forma di fre
 - **Apri l'app pubblicata**: dopo la pubblicazione di un'app, passa alla scheda **Live** del pannello di anteprima e fai clic sull'icona **Apri l'app pubblicata** accanto alla barra degli indirizzi per aprire la pagina corrente dell'app live in una nuova scheda.
 
 <Info>Per nascondere il badge **Creato con Teable** è richiesto il piano Business o superiore.</Info>
+
+<Note>Su Teable Cloud, dal 1° gennaio 2027, le app pubblicate consumano i crediti dello Spazio in base alle visite e all’esecuzione lato server; le app inattive non vengono addebitate. Fai clic su **Utilizzo** nel menu **Pubblica** per vedere l’utilizzo del periodo di fatturazione corrente e i crediti consumati. Se lo Spazio esaurisce i crediti, l’app può essere sospesa al termine di un periodo di tolleranza e torna disponibile automaticamente quando aggiungi crediti, senza ripubblicarla. Vedi [Utilizzo in esecuzione delle app pubblicate](/it/basic/space/billing#app-runtime-usage).</Note>
 
 <img
   src="/images/docs/ai/2026-11-17-app-builder-publish-app.png"
@@ -386,6 +390,31 @@ Fai clic su un utente per vedere, in **Panoramica**, **Identità di accesso**, *
 
 Solo i ruoli **Proprietario** e **Creatore** vedono questa voce. I dettagli dell'identità di accesso, come l'email verificata, il nome dell'identità e l'avatar, sono visibili solo al ruolo **Proprietario**.
 
+### Pagamenti nell’app
+
+<Note>I pagamenti nell’app sono al momento disponibili solo su Teable Cloud.</Note>
+
+Per permettere ai clienti di pagare online nell’app, aggiungi pagamenti gestiti da Stripe. I membri che possono modificare l’app vedono il pulsante **Aggiungi pagamenti** in alto; dopo l’aggiunta, il pulsante diventa **Impostazioni di pagamento**.
+
+<Steps>
+  <Step title="Aggiungi pagamenti">Fai clic su **Aggiungi pagamenti**, inserisci un’**E-mail di contatto**, scegli il **Paese di registrazione dell’attività** e fai clic su **Aggiungi pagamenti**. Scegli il paese in cui l’attività è effettivamente registrata: non potrà essere modificato in seguito e la Cina continentale non è ancora supportata. App Builder integra poi automaticamente il flusso di pagamento nell’app.</Step>
+  <Step title="Prova i pagamenti in anteprima">Ora i pagamenti sono in modalità di test e non viene addebitato nulla. In anteprima, usa il numero di carta `4242 4242 4242 4242` per un pagamento di prova.</Step>
+  <Step title="Collega il tuo account Stripe">Fai clic su **Collega account Stripe** e crea un account Stripe o accedi. Poi segui il pannello: fai clic su **Inserisci i dati in Stripe** per completare i dati dell’attività e del conto bancario, e su **Autorizza in Stripe** per consentire a Teable di configurare i pagamenti per questa app. Collega l’account entro i giorni indicati dal pannello; scaduto il termine, l’ambiente di test scade e devi fare clic su **Riconfigura i pagamenti** per ricominciare.</Step>
+  <Step title="Pubblica e attiva i pagamenti">Quando il pannello mostra **Pronto per attivare i pagamenti**, fai clic su **Pubblica e attiva i pagamenti**. Viene pubblicata la versione corrente; al termine, i clienti possono effettuare pagamenti reali nell’app pubblicata, mentre i pagamenti in anteprima continuano a non essere addebitati.</Step>
+</Steps>
+
+Mentre l’IA sta generando non puoi modificare le impostazioni di pagamento; attendi la fine della risposta in corso. Quando il pannello mostra uno di questi stati, procedi così:
+
+| Stato | Cosa fare |
+|------|------|
+| **Azione richiesta in Stripe** | Stripe non può ancora accettare pagamenti per questo account. Fai clic su **Apri la Dashboard di Stripe** e completa i passaggi richiesti. |
+| **Pubblicazione incompleta** | I pagamenti non sono stati attivati con questa pubblicazione oppure la versione live non è stata aggiornata. Fai clic su **Pubblica di nuovo**. |
+| **Disconnesso** | Teable non può più accedere al tuo account Stripe. Rimuovi i pagamenti e aggiungili di nuovo. |
+| **Rimozione incompleta** | L’ultima rimozione non è stata completata. Fai di nuovo clic su **Rimuovi pagamenti**. |
+| **Configurazione non disponibile** | Al momento non è possibile completare la configurazione dei pagamenti. Contatta il supporto Teable. |
+
+Per smettere di ricevere pagamenti, fai clic su **Rimuovi pagamenti** in **Impostazioni di pagamento**. L’app non potrà più ricevere pagamenti tramite Stripe; il tuo account Stripe e le transazioni esistenti vengono mantenuti. Gli abbonamenti esistenti continuano a essere addebitati; annullali nella Dashboard di Stripe.
+
 ### Cronologia delle versioni e ripristino
 Teable tiene automaticamente traccia di ogni distribuzione.
 - Fai clic sul pulsante **Impostazioni** nell'intestazione dell'app e seleziona **Cronologia delle versioni** per visualizzare un elenco di tutte le versioni distribuite.
@@ -405,6 +434,7 @@ Le modifiche di un salvataggio non riuscito restano solo nella sandbox; vanno pe
 
 - **Salvataggio della versione non riuscito**: una scheda nella chat indica che questa versione non è stata salvata. Lascia che App Builder continui a lavorare; il prossimo salvataggio riuscito includerà anche queste modifiche.
 - **Modifiche troppo grandi per il salvataggio**: questo giro supera il limite di dimensione per il salvataggio. Fai clic su **Invia all’IA** nella scheda: App Builder cerca artefatti di test, file di debug o allegati troppo grandi, li ripulisce e salva di nuovo. Quei file possono essere già finiti nella cronologia dei commit non salvati, quindi cancellarli può non bastare: lascia che sia App Builder a sistemare anche quella.
+- **La cronologia delle versioni è piena**: la cronologia delle versioni dell’app è salvata in un repository Git. Quando il repository supera il limite di dimensione, le nuove modifiche non possono essere salvate né pubblicate. Lascia che App Builder continui a lavorare oppure fai clic su **Correzione automatica** nell’avviso di pubblicazione non riuscita: App Builder ripulisce le versioni più vecchie, mantenendo la versione corrente e quella pubblicata live. Le versioni ripulite non possono essere ripristinate né usate per un rollback.
 - **Alcune modifiche non sono state inviate**: compare in cima alla pagina dell'app quando il salvataggio automatico alla fine di un turno non è riuscito. Fai clic su **Riprova il controllo finale** per salvare di nuovo.
 
 ### Correzione automatica

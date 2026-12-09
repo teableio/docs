@@ -229,6 +229,8 @@ Generieren Sie die App zunächst mindestens einmal. Solange die App keinen Code 
   <Step title="Erstellen und verknüpfen">Klicken Sie auf **Repository erstellen & verknüpfen**. Bei einem persönlichen Konto fordert GitHub Sie in einem weiteren Pop-up zur Autorisierung der Erstellung auf.</Step>
 </Steps>
 
+Wurden alte Versionen der App bereinigt, fragt Teable vor dem Verknüpfen **Versionsverlauf neu ordnen und verknüpfen?**. Nachdem Sie auf **Neu ordnen und verknüpfen** geklickt haben, bleiben Code und Versionsnummern gleich, die Git-Commit-IDs ändern sich jedoch, und bereits lokal abgerufene Kopien müssen neu abgerufen werden.
+
 Teable erstellt ein neues privates Repository und committet den aktuellen App-Code in den Branch `main`, zusammen mit einer README, die auf die App zurückverweist und erklärt, wie beide synchron bleiben. Sie können eine App nicht mit einem bereits vorhandenen Repository verknüpfen.
 
 Standardmäßig gehört eine Verbindung der Person, die sie erstellt hat. Damit Mitarbeitende auf demselben Organisationskonto aufbauen können, wählen Sie die Verbindung aus und aktivieren Sie **Anderen Mitgliedern die Nutzung dieser Verbindung erlauben**. Andere Mitglieder mit Bearbeitungszugriff auf Apps können dann für ihre eigenen Apps unter dieser Organisation Repositories erstellen. Persönliche Verbindungen können nicht geteilt werden, da GitHub die Autorisierung des Kontoinhabers selbst erfordert, um ein Repository zu erstellen.
@@ -292,6 +294,8 @@ Wenn Ihre App bereit ist, klicken Sie oben rechts auf die Schaltfläche **Veröf
 - **Veröffentlichte App öffnen**: Sobald eine App veröffentlicht ist, wechseln Sie im Vorschaubereich zum Tab **Live** und klicken neben der Adressleiste auf das Symbol **Veröffentlichte App öffnen**, um die aktuelle Seite der Live-App in einem neuen Tab zu öffnen.
 
 <Info>Das Ausblenden des Abzeichens **Build with Teable** erfordert den Business-Plan oder höher.</Info>
+
+<Note>In Teable Cloud verbrauchen veröffentlichte Apps ab dem 1. Januar 2027 Space-Credits nach Zugriffen und serverseitiger Laufzeit; ungenutzte Apps kosten nichts. Klicken Sie im Menü **Veröffentlichen** auf **Nutzung**, um die Nutzung und die verbrauchten Credits des aktuellen Abrechnungszeitraums zu sehen. Gehen dem Space die Credits aus, kann die App nach einer Kulanzfrist pausiert werden; sobald Credits nachgeladen sind, ist sie automatisch wieder erreichbar, ohne erneute Veröffentlichung. Siehe [Laufzeitnutzung veröffentlichter Apps](/de/basic/space/billing#app-runtime-usage).</Note>
 
 <img
   src="/images/docs/ai/2026-11-17-app-builder-publish-app.png"
@@ -386,6 +390,31 @@ Klicken Sie auf einen Benutzer, um unter **Übersicht**, **Login-Identitäten**,
 
 Nur die Rollen **Eigentümer** und **Ersteller** sehen diesen Eintrag. Details der Login-Identität wie die bestätigte E-Mail-Adresse, der Identitätsname und das Avatarbild sind nur für die Rolle **Eigentümer** sichtbar.
 
+### App-Zahlungen
+
+<Note>App-Zahlungen sind derzeit nur in Teable Cloud verfügbar.</Note>
+
+Damit Kunden in Ihrer App online bezahlen können, fügen Sie Zahlungen hinzu, die Stripe abwickelt. Mitglieder, die die App bearbeiten dürfen, sehen oben in der App die Schaltfläche **Zahlungen hinzufügen**; danach heißt sie **Zahlungseinstellungen**.
+
+<Steps>
+  <Step title="Zahlungen hinzufügen">Klicken Sie auf **Zahlungen hinzufügen**, geben Sie eine **Kontakt-E-Mail** ein, wählen Sie das **Registrierungsland des Unternehmens** und klicken Sie auf **Zahlungen hinzufügen**. Wählen Sie das tatsächliche Registrierungsland: Es lässt sich später nicht ändern, und das chinesische Festland wird noch nicht unterstützt. Der App-Builder bindet den Zahlungsablauf anschließend automatisch in die App ein.</Step>
+  <Step title="Zahlungen in der Vorschau testen">Zahlungen laufen jetzt im Testmodus, es wird nichts abgebucht. Verwenden Sie in der Vorschau die Kartennummer `4242 4242 4242 4242` für eine Testzahlung.</Step>
+  <Step title="Stripe-Konto verbinden">Klicken Sie auf **Stripe-Konto verbinden** und erstellen Sie ein Stripe-Konto oder melden Sie sich an. Folgen Sie dann dem Panel: Klicken Sie auf **Angaben in Stripe ergänzen**, um Unternehmens- und Bankdaten einzutragen, und auf **In Stripe autorisieren**, damit Teable Zahlungen für diese App einrichten darf. Verbinden Sie das Konto innerhalb der im Panel angezeigten Tage; danach läuft die Testumgebung ab, und Sie müssen mit **Zahlungen erneut einrichten** von vorn beginnen.</Step>
+  <Step title="Veröffentlichen und Zahlungen aktivieren">Zeigt das Panel **Bereit zur Aktivierung**, klicken Sie auf **Veröffentlichen und Zahlungen aktivieren**. Dadurch wird die aktuelle Version veröffentlicht; danach können Kunden in der veröffentlichten App echte Zahlungen leisten, während Zahlungen in der Vorschau weiterhin nicht abgebucht werden.</Step>
+</Steps>
+
+Solange die KI generiert, lassen sich die Zahlungseinstellungen nicht ändern; warten Sie, bis die aktuelle Antwort fertig ist. Zeigt das Panel einen dieser Status, handeln Sie wie folgt:
+
+| Status | Vorgehen |
+|------|------|
+| **Aktion in Stripe erforderlich** | Stripe kann für dieses Konto noch keine Zahlungen annehmen. Klicken Sie auf **Stripe-Dashboard öffnen** und schließen Sie die erforderlichen Schritte ab. |
+| **Veröffentlichung unvollständig** | Zahlungen wurden mit dieser Veröffentlichung nicht aktiviert, oder die Live-Version wurde nicht aktualisiert. Klicken Sie auf **Erneut veröffentlichen**. |
+| **Getrennt** | Teable kann nicht mehr auf Ihr Stripe-Konto zugreifen. Entfernen Sie die Zahlungen und fügen Sie sie erneut hinzu. |
+| **Entfernen unvollständig** | Das letzte Entfernen wurde nicht abgeschlossen. Klicken Sie erneut auf **Zahlungen entfernen**. |
+| **Einrichtung nicht verfügbar** | Die Einrichtung kann gerade nicht abgeschlossen werden. Wenden Sie sich an den Teable-Support. |
+
+Um keine Zahlungen mehr anzunehmen, klicken Sie in den **Zahlungseinstellungen** auf **Zahlungen entfernen**. Die App kann dann keine Zahlungen über Stripe mehr annehmen; Ihr Stripe-Konto und bestehende Transaktionen bleiben erhalten. Bestehende Abonnements werden weiter abgerechnet; kündigen Sie sie im Stripe-Dashboard.
+
 ### Versionsverlauf und Rollback
 Teable verfolgt jede Bereitstellung automatisch.
 - Klicken Sie in der Kopfzeile der App auf die Schaltfläche **Einstellungen** und wählen Sie **Versionsverlauf**, um eine Liste aller bereitgestellten Versionen anzuzeigen.
@@ -405,6 +434,7 @@ App Builder speichert seine Änderungen selbst als neue Versionen, sobald der Co
 
 - **Version konnte nicht gespeichert werden**: eine Karte im Chat, die zeigt, dass diese Version nicht gespeichert wurde. Lassen Sie App Builder weiterarbeiten; beim nächsten erfolgreichen Speichern werden diese Änderungen mitgenommen.
 - **Änderungen zu groß zum Speichern**: Dieser Durchlauf überschreitet das Größenlimit fürs Speichern. Klicken Sie auf der Karte auf **An KI senden**: Der App-Builder sucht nach übergroßen Testartefakten, Debug-Dateien oder Anhängen, räumt sie weg und speichert erneut. Solche Dateien stecken womöglich schon in der noch nicht gespeicherten Commit-Historie, Löschen allein genügt dann nicht – lassen Sie den App-Builder auch das bereinigen.
+- **Versionsverlauf ist voll**: Der Versionsverlauf der App liegt in einem Git-Repository. Überschreitet das Repository seine Größenbegrenzung, lassen sich neue Änderungen weder speichern noch veröffentlichen. Lassen Sie den App-Builder weiterarbeiten oder klicken Sie im Hinweis zur fehlgeschlagenen Veröffentlichung auf **Automatisch beheben**; der App-Builder bereinigt dann ältere Versionen und behält die aktuelle sowie die live veröffentlichte Version. Bereinigte Versionen können weder wiederhergestellt noch per Rollback zurückgeholt werden.
 - **Einige Änderungen wurden nicht gepusht**: erscheint oben auf der App-Seite, wenn das automatische Speichern am Ende einer Runde fehlgeschlagen ist. Klicken Sie auf **Abschluss erneut versuchen**, um erneut zu speichern.
 
 ### Automatische Fehlerbehebung

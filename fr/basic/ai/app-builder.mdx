@@ -229,6 +229,8 @@ Générez d’abord l’application au moins une fois. Tant que l’application 
   <Step title="Créer et lier">Cliquez sur **Créer le dépôt et lier**. Pour un compte personnel, GitHub vous demande d’autoriser la création dans une fenêtre contextuelle supplémentaire.</Step>
 </Steps>
 
+Si d’anciennes versions de l’application ont été nettoyées, Teable affiche **Réorganiser l'historique des versions et lier ?** avant la liaison. Après un clic sur **Réorganiser et lier**, le code et les numéros de version restent identiques, mais les identifiants de commit Git changent, et les copies locales déjà récupérées doivent être récupérées à nouveau.
+
 Teable crée un nouveau dépôt privé et valide le code actuel de l’application dans la branche `main`, accompagné d’un README qui renvoie vers l’application et explique comment les deux restent synchronisés. Vous ne pouvez pas lier une application à un dépôt qui existe déjà.
 
 Par défaut, une connexion appartient à la personne qui l’a créée. Pour permettre aux collaborateurs de s’appuyer sur le même compte d’organisation, sélectionnez la connexion et activez **Autoriser les autres membres à utiliser cette connexion**. Les autres membres disposant d’un accès de modification à l’application peuvent alors créer des dépôts pour leurs propres applications sous cette organisation. Les connexions personnelles ne peuvent pas être partagées, car GitHub exige l’autorisation du propriétaire du compte pour créer un dépôt.
@@ -292,6 +294,8 @@ Lorsque votre application est prête, cliquez sur le bouton **Publier** (icône 
 - **Ouvrir l’application publiée** : une fois l’application publiée, passez à l’onglet **En ligne** du panneau d’aperçu et cliquez sur l’icône **Ouvrir l’application publiée** à côté de la barre d’adresse pour ouvrir la page actuelle de l’application en direct dans un nouvel onglet.
 
 <Info>Masquer le badge **Build with Teable** nécessite l’offre Business ou une offre supérieure.</Info>
+
+<Note>Sur Teable Cloud, à partir du 1er janvier 2027, les applications publiées consomment des crédits de l’Espace selon les visites et l’exécution côté serveur ; une application inactive n’est pas facturée. Cliquez sur **Utilisation** dans le menu **Publier** pour voir l’utilisation de la période de facturation en cours et les crédits consommés. Si l’Espace n’a plus de crédits, l’application peut être suspendue à la fin d’un délai de grâce ; elle redevient accessible automatiquement dès que des crédits sont ajoutés, sans republication. Voir [Utilisation à l’exécution des applications publiées](/fr/basic/space/billing#app-runtime-usage).</Note>
 
 <img
   src="/images/docs/ai/2026-11-17-app-builder-publish-app.png"
@@ -386,6 +390,31 @@ Cliquez sur un utilisateur pour voir, sous **Vue d’ensemble**, **Identités de
 
 Seuls les rôles **Propriétaire** et **Créateur** voient cette entrée. Les détails de l’identité de connexion, comme l’e-mail vérifié, le nom de l’identité et l’avatar, ne sont visibles que pour le rôle **Propriétaire**.
 
+### Paiements dans l’application
+
+<Note>Les paiements dans l’application ne sont actuellement disponibles que sur Teable Cloud.</Note>
+
+Pour permettre à vos clients de payer en ligne dans l’application, ajoutez des paiements traités par Stripe. Les membres autorisés à modifier l’application voient le bouton **Ajouter les paiements** en haut de l’application ; une fois les paiements ajoutés, il devient **Paramètres de paiement**.
+
+<Steps>
+  <Step title="Ajouter les paiements">Cliquez sur **Ajouter les paiements**, saisissez un **E-mail de contact**, choisissez le **Pays d’enregistrement de l’entreprise**, puis cliquez sur **Ajouter les paiements**. Choisissez le pays où l’entreprise est réellement enregistrée : il ne peut plus être modifié ensuite, et la Chine continentale n’est pas encore prise en charge. Le Créateur d’applications intègre ensuite automatiquement le parcours de paiement dans l’application.</Step>
+  <Step title="Tester les paiements dans l’aperçu">Les paiements fonctionnent maintenant en mode test et rien n’est débité. Dans l’aperçu, utilisez le numéro de carte `4242 4242 4242 4242` pour effectuer un paiement test.</Step>
+  <Step title="Connecter votre compte Stripe">Cliquez sur **Connecter un compte Stripe** et créez un compte Stripe ou connectez-vous. Suivez ensuite le panneau : cliquez sur **Renseigner les informations** pour compléter les informations de l’entreprise et du compte bancaire, puis sur **Autoriser dans Stripe** pour permettre à Teable de configurer les paiements de cette application. Connectez le compte dans le nombre de jours indiqué par le panneau ; passé ce délai, l’environnement de test expire et vous devez cliquer sur **Reconfigurer les paiements** pour tout recommencer.</Step>
+  <Step title="Publier et activer les paiements">Lorsque le panneau affiche **Prêt à activer les paiements**, cliquez sur **Publier et activer les paiements**. La version actuelle est alors publiée ; ensuite, les clients peuvent effectuer de vrais paiements dans l’application publiée, tandis que les paiements dans l’aperçu ne sont toujours pas débités.</Step>
+</Steps>
+
+Les paramètres de paiement ne peuvent pas être modifiés pendant que l’IA génère ; attendez la fin de la réponse en cours. Lorsque le panneau affiche l’un de ces états, procédez ainsi :
+
+| État | Que faire |
+|------|------|
+| **Action requise dans Stripe** | Stripe ne peut pas encore accepter de paiements pour ce compte. Cliquez sur **Ouvrir le Dashboard Stripe** et effectuez les étapes demandées. |
+| **Publication incomplète** | Les paiements n’ont pas été activés avec cette publication, ou la version en ligne n’a pas été mise à jour. Cliquez sur **Publier à nouveau**. |
+| **Déconnecté** | Teable ne peut plus accéder à votre compte Stripe. Retirez les paiements, puis ajoutez-les à nouveau. |
+| **Retrait incomplet** | Le dernier retrait n’a pas abouti. Cliquez à nouveau sur **Retirer les paiements**. |
+| **Configuration indisponible** | La configuration des paiements ne peut pas être finalisée pour le moment. Contactez le support Teable. |
+
+Pour arrêter d’encaisser des paiements, cliquez sur **Retirer les paiements** dans **Paramètres de paiement**. L’application ne peut plus encaisser de paiements via Stripe ; votre compte Stripe et les transactions existantes sont conservés. Les abonnements existants continuent d’être prélevés ; annulez-les dans le Dashboard Stripe.
+
 ### Historique des versions et restauration
 Teable suit automatiquement chaque déploiement.
 - Cliquez sur le bouton **Paramètres** dans l’en-tête de l’application, puis sélectionnez **Historique des versions** pour afficher la liste de toutes les versions déployées.
@@ -405,6 +434,7 @@ Les modifications d’un enregistrement échoué ne restent que dans le bac à s
 
 - **Échec de l’enregistrement de la version** : une carte dans la discussion indiquant que cette version n’a pas été enregistrée. Laissez App Builder continuer ; le prochain enregistrement réussi inclura aussi ces modifications.
 - **Modifications trop volumineuses pour être enregistrées** : ce tour dépasse la limite de taille à l’enregistrement. Cliquez sur **Envoyer à l’IA** sur la carte : le Créateur d’applications recherche les artefacts de test, fichiers de débogage ou pièces jointes trop volumineux, fait le ménage, puis enregistre de nouveau. Ces fichiers peuvent déjà figurer dans l’historique des commits non enregistrés ; les supprimer ne suffit pas toujours, laissez le Créateur d’applications nettoyer aussi cet historique.
+- **L’historique des versions est plein** : l’historique des versions de l’application est stocké dans un dépôt Git. Lorsque le dépôt dépasse sa limite de taille, les nouvelles modifications ne peuvent plus être enregistrées ni publiées. Laissez le Créateur d’applications poursuivre, ou cliquez sur **Correction automatique** dans l’avis d’échec de publication : il nettoie les versions les plus anciennes en conservant la version actuelle et la version publiée en ligne. Les versions nettoyées ne peuvent être ni restaurées ni utilisées pour une restauration.
 - **Certaines modifications n'ont pas été envoyées** : s’affiche en haut de la page de l’application lorsque l’enregistrement automatique à la fin d’un tour a échoué. Cliquez sur **Relancer la vérification finale** pour enregistrer à nouveau.
 
 ### Correction automatique
