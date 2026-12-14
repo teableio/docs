@@ -1,0 +1,534 @@
+---
+title: "Registro delle modifiche 2026-11"
+sidebarTitle: "2026-11"
+description: "Versioni di Teable, miglioramenti e correzioni di 2026-11."
+rss: true
+---
+
+<Update label="30 novembre 2026" rss={{ date: "2026-11-30" }} id="30-novembre-2026">
+
+## Modelli, importazione e miglioramenti alla stabilità {#2026-11-30-templates-import-and-stability-improvements}
+
+### Correzioni e miglioramenti {#2026-11-30-bug-fixes-improvements}
+
+* **La condivisione dei modelli** non mostra più il testo relativo alla ricompensa automatica in risorse di calcolo. I post su X rispettano il limite di 280 caratteri e menzionano @teableai. Le ricompense già ottenute con @teableio restano valide.
+* **La pulizia delle versioni dei modelli** sposta nel cestino le vecchie versioni e le istantanee dei modelli eliminati. La scadenza resta quella prevista e i nuovi tentativi non prolungano mai il periodo di conservazione.
+* **La pubblicazione dei modelli** mantiene sincronizzati gli stati delle schede nel catalogo. Le pubblicazioni simultanee non sovrascrivono le versioni più recenti e non eliminano le istantanee attive.
+* **La finestra di condivisione dei modelli** mostra anche i progetti senza nome e gli accessi recenti. I link non disponibili restituiscono errori chiari e quelli dei modelli rimossi restano utilizzabili.
+* **L'eliminazione in blocco delle viste** non modifica più lo stato dell'interfaccia utente (UI) e non aggiunge voci alla cronologia delle operazioni annullabili in caso di errore.
+* **Le importazioni da Excel e Google Sheets e quelle in modalità di aggiunta** lasciano vuoti i campi data facoltativi con valori non validi, saltano le righe con valori obbligatori non validi e proseguono con le righe valide.
+* **I resoconti degli errori di importazione** includono i conteggi, i numeri delle righe nel file di origine, i motivi nella lingua dell'utente e fino a 100 esempi per facilitare le correzioni.
+* **Le esportazioni incomplete durante l'eliminazione definitiva di uno spazio** generano un'e-mail con i progetti e le tabelle interessati, i relativi stati e le istruzioni nella lingua dell'utente per recuperare i dati e riprovare.
+* **La rimozione e il recupero delle app** tengono conto dello stato del progetto o dello spazio. Quando lo sposti nel cestino, la pubblicazione delle app viene annullata e compare il numero di app interessate. Dopo il recupero, ripubblica le app per renderle accessibili.
+* **L'esportazione dei progetti di grandi dimensioni** consuma meno risorse, riutilizza le attività già avviate per richieste identiche, segnala i conflitti, rimuove i contenuti incompleti e mostra con precisione l'esito dell'operazione.
+* **Le pagine Markdown statiche su iPhone o in Safari** non mostrano più il falso avviso «Script error.». Gli errori effettivi restano visibili.
+* **La sincronizzazione della configurazione di App Builder** conserva le personalizzazioni di Next.js per intestazioni, reindirizzamenti, immagini e plugin durante l'importazione, il salvataggio e la pubblicazione. Gli aggiornamenti vengono applicati anche all'anteprima.
+* **I calcoli dei campi Link** gestiscono correttamente i campi Lookup quando si eliminano record o campi Link. I collegamenti non validi non bloccano più i calcoli degli altri campi.
+* **L'eliminazione delle tabelle** ora invita a riprovare dopo una breve attesa in caso di conflitti temporanei nella struttura. Le modifiche completate non vengono più segnalate per errore come non riuscite.
+
+</Update>
+
+<Update label="27 novembre 2026" rss={{ date: "2026-11-27" }} id="27-novembre-2026">
+
+## Spostamento in blocco nel cestino, importazione e aggiornamenti di stabilità {#2026-11-27-bulk-recycle-import-and-stability-updates}
+
+### Nuove funzionalità {#2026-11-27-feature-updates}
+
+* **Lo spostamento in blocco nel cestino** permette di rimuovere cartelle, sottocartelle e risorse dopo una richiesta di conferma che riduce il rischio di eliminazioni accidentali.
+* **L'anteprima dell'importazione dei file `.tea`** mostra i nomi dei progetti, il numero di elementi e la struttura delle cartelle, che puoi espandere o comprimere prima di procedere.
+* **Le importazioni da Airtable e Google Sheets tramite CLI** vengono eseguite in background. Puoi seguirne l'avanzamento e, in caso di richieste duplicate, viene riutilizzata l'attività già avviata.
+* **La sincronizzazione dello schema dell'app** avviene tramite il comando `teable app schema`, che aggiorna gli schemi e il file `teable.md`. Con `--check` puoi verificare se ci sono modifiche.
+* **L'accesso locale alle app** permette di eseguire test in locale con `teable app signin`, in sessioni di un'ora che rispettano le regole di accesso dell'app.
+
+### Correzioni e miglioramenti {#2026-11-27-fixes-improvements}
+
+* **Le nuove miniature degli allegati** usano il formato WebP e dimensioni adatte alla vista, riducendo la quantità di dati da scaricare e migliorando la visualizzazione delle immagini ultralarghe.
+* **L'annullamento delle operazioni di grandi dimensioni** è più affidabile quando si annullano più azioni insieme. Le voci della cronologia che consentono ancora di annullare azioni precedenti vengono conservate.
+* **L'accesso ai progetti per i membri dei reparti** ora rispetta i permessi ereditati dal reparto, anche per gli aggiornamenti in tempo reale.
+* **I reindirizzamenti dopo l'accesso locale tramite CLI** riportano correttamente all'app locale dopo l'autenticazione con Teable, Google o SSO.
+* **L'incollaggio nella griglia** è più affidabile. Gli aggiornamenti della griglia, le righe temporanee e l'incollaggio tramite ID rispettano meglio le regole e i permessi dei campi.
+* **La visualizzazione e la copia dei dati** usano una formattazione uniforme per date, fusi orari, numeri, formule, campi Lookup e valori vuoti.
+* **Gli errori dell'API di sincronizzazione in tempo reale** indicano con precisione quando il parametro `ids` ha un formato errato. Il valore di `ids` deve essere un array.
+* **Lo spostamento di tabelle tra progetti** risolve i conflitti di nome e conserva i record, le relazioni, i metadati e i dati già presenti nella destinazione.
+* **Dopo lo spostamento di una tabella** gli errori durante l'aggiornamento, l'eliminazione o la conversione dei campi non si ripercuotono più sulle altre tabelle.
+* **Il recupero dopo un'operazione non riuscita** è più affidabile. Messaggi di errore più chiari e una migliore gestione del ripristino e dei nuovi tentativi riducono le incoerenze nei dati dopo un'interruzione.
+* **I promemoria per le integrazioni dopo l'importazione di file `.tea`** sono di nuovo visibili per le integrazioni disponibili ma non ancora collegate. Le connessioni non disponibili o non supportate sono escluse.
+* **La protezione delle impostazioni delle integrazioni e degli aggiornamenti delle credenziali** è stata rafforzata per prevenire modifiche indebite o la divulgazione dei dati.
+* **Le tabelle delle versioni precedenti prive di campi disponibili** non bloccano più il caricamento dei progetti, degli elenchi di tabelle o delle tabelle valide.
+* **La navigazione nei progetti** salta le tabelle predefinite non valide o inaccessibili mantenendo l'ordine delle tabelle e i controlli di accesso.
+* **I collegamenti tra i nodi dei flussi di lavoro** restano intatti quando si eliminano gruppi di condizioni annidati o gruppi duplicati.
+* **Le finestre di dialogo del cestino** restano aperte durante le operazioni e mostrano più chiaramente l'avanzamento, i recuperi parziali e gli errori. Anche i nomi lunghi e la disposizione dei contenuti sui dispositivi mobili sono più leggibili.
+
+</Update>
+
+<Update label="26 novembre 2026" rss={{ date: "2026-11-26" }} id="26-novembre-2026">
+
+## Aggiornamenti delle app, delle query strutturate e della stabilità {#2026-11-26-app-structured-query-and-stability-updates}
+
+### Nuove funzionalità {#2026-11-26-feature-updates}
+
+* **Le impostazioni di accesso dell'app** sono sempre disponibili per chi ha permessi di modifica tramite «Aggiungi accesso» nella barra superiore dell'app.
+* **La modalità Live** consente di aprire le app pubblicate direttamente dalla barra degli indirizzi dell'anteprima Live.
+* **I controlli sui contenuti dei modelli** rilevano eventuali dati sensibili negli esempi al momento dell'invio. Gli autori possono contrassegnare come esempi i contenuti approvati per la pubblicazione.
+* **La deduplicazione nelle query strutturate** elimina i duplicati tra i valori selezionati per il risultato, mantenendo corretti i totali e la paginazione.
+* **I filtri per verificare la presenza di record collegati** consentono di usare `any` e `none` al livello principale delle query strutturate tramite API, MCP, client e CLI.
+* **I test di lunga durata delle automazioni** proseguono in background, mostrano automaticamente i risultati e riutilizzano le attività già in corso.
+
+### Correzioni e miglioramenti {#2026-11-26-fixes-improvements}
+
+* **Prima di trasferire un'app tra progetti** vengono arrestati gli Agent Computers di App Builder in esecuzione e le attività associate. In caso di errore, un messaggio ne chiarisce la causa.
+* **L'eliminazione di un progetto modello** ne annulla la pubblicazione, ritira le richieste di pubblicazione in sospeso e rimuove le relative copie di prova.
+* **L'ordinamento delle query strutturate** si applica solo ai risultati selezionati, lasciando invariati i record originali e i dati di origine.
+* **Il monitoraggio dei primi passi con i modelli** esclude ora i dati di esempio e gli utenti che installano i modelli dal conteggio dei progressi nelle fasi di creazione dei record e di invito degli utenti.
+* **La generazione di Artifact con l'AI** produce report e grafici leggeri. L'AI usa App Builder solo quando servono app o aggiornamenti in tempo reale.
+* **I filtri dei record collegati nei moduli condivisi** mantengono visibili le opzioni valide anche in presenza di valori incompleti, campi eliminati o condizioni che fanno riferimento ad altri campi.
+* **La ricerca di tabelle e risorse** non azzera più i risultati in presenza di campi nascosti esterni all'ambito di ricerca. Quando una ricerca per ruolo non trova corrispondenze, le cartelle e le tabelle non pertinenti restano nascoste.
+* **Lo scorrimento dei menu e degli elenchi a discesa nelle finestre di dialogo** ora funziona correttamente e consente di raggiungere tutte le opzioni dei campi a selezione singola quando aggiungi un record.
+* **La creazione di record su desktop** apre i record nei pannelli laterali. Il tasto `Esc` conserva le bozze e i pannelli attivi rimangono visibili.
+* **Le connessioni delle automazioni** sono più facili da configurare. L'AI identifica gli account necessari, i modelli mostrano i requisiti e le automazioni restano disattivate finché non sono state stabilite tutte le connessioni.
+* **Gli aggiornamenti in tempo reale** sono più affidabili sulle reti lente. È migliorata anche la gestione del completamento delle attività, degli errori e delle disconnessioni.
+* **La sicurezza delle app e dei dati** è stata rafforzata con controlli di accesso più rigorosi e una maggiore protezione delle sessioni per ridurre il rischio di accessi non autorizzati ai dati.
+* **La chat di App Builder** si apre sulla conversazione associata all'app e cambia automaticamente quando passi a un'altra app. Sui dispositivi mobili puoi chiudere la chat.
+* **Il calcolo delle statistiche da CLI** è disponibile anche per i ruoli con permessi limitati. Nei calcoli basati sulle viste, i campi nascosti sono contrassegnati come non calcolati.
+* **Gli indicatori della guida introduttiva** si spostano quando i controlli dell'editor li coprono, restando visibili senza alterare la disposizione della pagina.
+* **Le build delle app in Cina** sono più affidabili per le anteprime e le distribuzioni di App Builder che usano `onnxruntime-node`.
+* **Le protezioni per l'esportazione dei dati e l'eliminazione degli spazi** bloccano l'archiviazione e impediscono l'eliminazione definitiva se l'esportazione è incompleta o non riesce.
+
+</Update>
+
+<Update label="25 novembre 2026" rss={{ date: "2026-11-25" }} id="25-novembre-2026">
+
+## Ricerca in più campi, anteprime delle app e miglioramenti all'analisi dei dati {#2026-11-25-multi-field-search-app-previews-and-analytics-upgrades}
+
+### Nuove funzionalità {#2026-11-25-feature-updates}
+
+* **La ricerca di record in più campi** permette di cercare una frase, tutte le parole chiave o il testo esatto tramite CLI, MCP o AI.
+* **L'anteprima dal punto di vista di un utente dell'app** consente a chi ha permessi di modifica di provare l'app senza codici di verifica, in sessioni sicure della durata massima di un'ora.
+* **Le guide interattive dei modelli** ti accompagnano passo dopo passo, tengono traccia dei progressi, verificano il completamento dei passaggi, aprono le risorse e offrono l'assistenza dell'AI.
+* **Le nuove query e statistiche della CLI** permettono di monitorare le attività dei campi AI e di analizzare i record o i dati dei campi in base alle viste o ai filtri.
+* **Le statistiche avanzate delle query strutturate** consentono di calcolare metriche tramite formule, applicare filtri specifici a ciascuna metrica e filtrare i risultati aggregati, mantenendo la compatibilità con le versioni precedenti.
+
+### Correzioni e miglioramenti {#2026-11-25-bug-fixes-improvements}
+
+* **La nuova organizzazione dei comandi della CLI** raggruppa le operazioni sui campi AI sotto `field` e le importazioni sotto `import`. I comandi autonomi esistenti restano disponibili.
+* **La ricerca dei record** conserva i filtri della vista e risulta più rapida nelle tabelle con molte colonne. Le ricerche per testo esatto o per tutte le parole chiave vengono rifiutate se il testo da cercare è vuoto.
+* **Le query di aggregazione** gestiscono in modo uniforme i totali, la paginazione e i valori nulli. Se nessun record soddisfa il filtro, il calcolo delle percentuali per le caselle di controllo restituisce `0`.
+* **L'accesso alle app e le anteprime** sono più stabili. Le sessioni non valide riportano alla schermata di accesso e le anteprime si avviano in modo più affidabile dopo la ripubblicazione.
+* **I messaggi di convalida delle query delle app** indicano i campi e i filtri interessati dagli errori. Gli avvisi evidenziano le modifiche strutturali e le query non valide restano bloccate.
+* **L'anteprima dell'impatto delle modifiche ai campi** consente di verificare in anticipo quali app, query, campi, origini dati e versioni saranno interessati e di consultare lo stato delle query.
+* **L'editor delle app** conserva le modifiche non salvate in caso di errore e consente di riprovare. Le richieste di salvataggio consecutive vengono elaborate una alla volta, nell'ordine di invio.
+* **Gli avvisi di modifica alla configurazione delle app** non si attivano più per errore alla rotazione delle chiavi. Una nuova cifratura conserva la data e l'ora dell'ultima modifica delle variabili d'ambiente.
+* **La sicurezza delle automazioni e dei webhook** è stata rafforzata. Una migliore protezione delle credenziali e un'autenticazione più affidabile dei webhook riducono gli errori di autorizzazione e le richieste non riuscite.
+* **Il limite predefinito di attività ricorrenti simultanee per spazio di lavoro** scende da `10` a `5`. Le attività in eccesso vengono messe automaticamente in coda e le elaborazioni più estese potrebbero richiedere più tempo.
+* **La creazione di tabelle con campi collegati** risolve i conflitti temporanei tra viste con nuovi tentativi, mantenendo le impostazioni correnti ed evitando di duplicare i campi collegati.
+* **La visualizzazione dei contenuti e le interazioni in chat** sono più fluide. I menu si chiudono correttamente, le barre di scorrimento non coprono i contenuti e le tabelle larghe nelle risposte scorrono in orizzontale.
+* **Lo svuotamento in blocco dei campi** cancella solo i valori dei campi specificati nei record di destinazione, rispettando i permessi e mantenendo coerenti i comandi Annulla e Ripeti.
+* **Le impostazioni e le chat archiviate** sono più facili da consultare. Le impostazioni hanno un layout centrato che si adatta allo schermo e la funzione di ricerca incompleta nelle chat archiviate è stata rimossa.
+* **I filtri, la vista Kanban e la chat AI** sono più stabili. I filtri di valutazione si azzerano correttamente, il trascinamento in Kanban è più fluido e le chat si ripristinano dopo problemi di rete.
+* **La convalida dei campi obbligatori nei moduli condivisi** richiede la compilazione dei campi obbligatori visibili, mentre quelli nascosti possono restare vuoti.
+* **La localizzazione** presenta miglioramenti alla terminologia, alle traduzioni, alla grammatica e ai messaggi di stato nelle impostazioni, nella navigazione, nelle notifiche, nelle formule, nei permessi e nelle funzionalità AI.
+
+</Update>
+
+<Update label="24 novembre 2026" rss={{ date: "2026-11-24" }} id="24-novembre-2026">
+
+## Condivisione degli Artifact, MCP e aggiornamenti di stabilità {#2026-11-24-artifact-sharing-mcp-and-stability-updates}
+
+### Nuove funzionalità {#2026-11-24-feature-updates}
+
+* **La condivisione degli Artifact tramite CLI o API** consente di concedere l'accesso ai membri dello spazio di lavoro o a chiunque, impostare password e date di scadenza e revocare l'accesso.
+* **La sezione «Credenziali e impostazioni dell'app»** è accessibile direttamente dal menu in alto a destra nell'app.
+* **Il supporto per il corpo delle e-mail in HTML** si attiva impostando `bodyType` su `html` negli script di automazione. Markdown resta il formato predefinito.
+* **Il supporto degli strumenti MCP in Cuppy** consente di usare i servizi MCP abilitati in Teable tramite OAuth, chiavi API o connessioni senza autenticazione.
+
+### Correzioni e miglioramenti {#2026-11-24-fixes-improvements}
+
+* **L'aggiornamento delle credenziali delle app** garantisce che le app distribuite usino le credenziali più recenti e la versione pubblicata corretta, evitando ripristini imprevisti di versioni precedenti.
+* **L'incollaggio tramite ID del record** allinea correttamente i campi aggiunti in automatico, anche quando annulli o ripeti l'operazione.
+* **L'importazione di file `.tea`** segnala più chiaramente i file non validi. Gli errori temporanei dell'anteprima non bloccano più le importazioni valide.
+* **La chat di App Builder sui dispositivi mobili** è più stabile. Sono stati risolti gli errori di contesto e di sessione, i blocchi delle risposte, la perdita della posizione nella chat e i reindirizzamenti errati dalle notifiche.
+* **Il cambio di spazio di lavoro sui dispositivi mobili** avvia una nuova chat nel primo progetto accessibile senza ripristinare le sessioni precedenti.
+* **La copia di una tabella senza indicare una vista** ignora le impostazioni della vista predefinita e conserva i formati personalizzati di data e ora.
+* **Le connessioni MCP** mostrano messaggi più chiari in caso di errori di autorizzazione o connessione. Le impostazioni sono più leggibili nei vari temi e sugli schermi dei dispositivi mobili.
+* **Nei campi di testo lungo in Markdown** posizionare il cursore nel campo senza modificarne il contenuto non altera più la formattazione né cambia l'utente indicato come autore dell'ultima modifica.
+
+</Update>
+
+<Update label="23 novembre 2026" rss={{ date: "2026-11-23" }} id="23-novembre-2026">
+
+## Miglioramenti all'esperienza su dispositivi mobili, alla sicurezza e alla stabilità {#2026-11-23-improved-mobile-experience-security-and-stability}
+
+### Correzioni e miglioramenti {#2026-11-23-fixes-improvements}
+
+* **Il comando «Apri nell'app»** apre il contenuto selezionato anche dopo la chiusura del processo su Android. Se hai aperto un record in modalità espansa nel browser mobile, puoi continuare a consultarlo nell'app.
+* **All'avvio sui dispositivi mobili** si apre la sessione accessibile usata più di recente se quella precedente è stata eliminata altrove.
+* **I messaggi per la modifica della password** forniscono indicazioni chiare a chi richiede il cambio della password per un account che ne è privo.
+* **I campi Link** restano operativi quando elimini campi creati in passato. I campi già interessati dal problema e i dati mancanti non verranno ripristinati automaticamente.
+* **La sicurezza dell'autenticazione** è stata rafforzata con controlli più rigorosi sull'identità del titolare dell'account per ridurre i potenziali rischi.
+* **I menu della cronologia delle versioni** non causano più arresti anomali quando si consultano le note di rilascio oltre l'area visibile.
+* **I link a tabelle inaccessibili o eliminate** reindirizzano a una sezione accessibile del progetto e mostrano un'unica notifica chiara.
+
+</Update>
+
+<Update label="20 novembre 2026" rss={{ date: "2026-11-20" }} id="20-novembre-2026">
+
+## Condividi i tuoi progetti come modelli {#release-2026-11-20-template-sharing}
+
+Trasforma le tabelle, le app e le automazioni che hai creato in Teable in modelli riutilizzabili. Gli altri possono visualizzarli in anteprima, installarli e personalizzarli. Condividi il tuo lavoro per guadagnare crediti e, tramite il Creator Program, una **commissione del 30%** sui referral idonei.
+
+<video controls playsInline preload="auto" poster="https://dxshyegpql0u3hra.public.blob.vercel-storage.com/349776e14615a342ba9b77aee3923b01.png" className="w-full aspect-video" aria-label="Condividi i tuoi progetti come modelli" src="https://media-static.teable.ai/video/e80e523cf3fa3a32.mp4" />
+
+### Crea un modello dal tuo progetto {#template-sharing-make-a-template-from-your-project}
+
+Scegli le tabelle, le app e le automazioni da includere. Teable crea un progetto modello separato senza copiare i record originali. Aggiungi dati di esempio, una descrizione e una copertina. Prova il modello, poi pubblicalo.
+
+### Condividi il tuo modello, con l'AI che ti aiuta a scrivere {#template-sharing-share-your-template-with-ai-helping-you-write}
+
+**I modelli pubblicati sono immediatamente disponibili per l'anteprima e l'installazione tramite un link.** La revisione determina se un modello compare nel Centro modelli; non impedisce la condivisione tramite link.
+
+L'AI può preparare post per **X e LinkedIn** a partire dal tuo modello. Modifica il testo, poi apri la piattaforma per pubblicarlo. I link condivisi includono il nome, la descrizione e l'anteprima della copertina del modello.
+
+### Guadagna fino a 1.000 crediti a settimana {#template-sharing-earn-up-to-1000-credits-a-week}
+
+Pubblica un link a un tuo modello su X o LinkedIn, poi invia l'URL del post in Teable per la verifica. Ogni post idoneo vale **500 crediti**, fino a **1.000 crediti a settimana**.
+
+Il tuo account social deve avere almeno 10 follower. Invia la richiesta entro 6 ore dalla pubblicazione. Ogni account su ciascuna piattaforma può ottenere una ricompensa a settimana, con un limite complessivo di due ricompense per utente Teable.
+
+### Guadagna una commissione del 30% {#template-sharing-earn-a-30-percent-commission}
+
+Tramite il **Creator Program**, guadagna il **30% dei pagamenti ricevuti da Teable** dai nuovi spazi a pagamento idonei acquisiti attraverso i tuoi modelli, per **12 mesi dal loro primo pagamento**.
+
+La commissione spetta al creatore del primo modello installato nello spazio nei 60 giorni precedenti quel pagamento. Consulta le regole complete e i tuoi guadagni nel Creator Center.
+
+</Update>
+
+<Update label="19 novembre 2026" rss={{ date: "2026-11-19" }} id="19-novembre-2026">
+
+## Aggiornamenti in blocco, query AI e miglioramenti alla sicurezza {#2026-11-19-bulk-updates-ai-queries-and-security-improvements}
+
+### Nuove funzionalità {#2026-11-19-feature-updates}
+
+- **Aggiornamenti in blocco basati sui filtri**: Imposta i campi tramite CLI, MCP o AI usando filtri valutati al momento dell'esecuzione; le relazioni non supportate richiedono record espliciti.
+- **Aggiornamento rapido delle app pubblicate**: Dopo la rotazione delle credenziali, ripubblica il codice e le impostazioni di accesso precedenti senza rilasciare modifiche incompiute.
+- **Query strutturate con l'AI**: Le istanze abilitate supportano ricerca di record, aggregazioni, raggruppamenti temporali, modifiche nelle conversazioni successive e avvisi chiari per le richieste non supportate.
+
+### Correzioni e miglioramenti {#2026-11-19-fixes-improvements}
+
+- **Cambio password più sicuro**: Le nuove password uguali a quella attuale vengono rifiutate, evitando falsi messaggi di successo e disconnessioni inutili.
+- **Permessi delle viste bloccate**: Le viste Griglia bloccate impediscono di trascinare, ridimensionare o fissare colonne; le viste personali restano modificabili.
+- **Trigger di automazione più affidabili**: Le automazioni installate da un modello attivano correttamente i trigger pianificati e quelli per le e-mail in arrivo.
+- **Correzione dell'incollaggio di testo**: I prefissi «rec» minuscoli vengono salvati correttamente nei campi di testo a riga singola durante incollaggi in blocco o in streaming; i dati già danneggiati non vengono ripristinati.
+- **Sicurezza e stabilità delle operazioni sensibili**: Protezioni rafforzate per segreti, credenziali, configurazioni, app, automazioni, condivisione, eliminazione permanente e accesso amministrativo.
+- **Gestione delle viste migliorata**: Conteggi più chiari per filtri, ordinamenti, gruppi e campi nascosti; controlli semplificati per vista corrente, preferiti, blocco e riordino tramite trascinamento.
+- **Vista corretta per condivisione ed esportazioni CSV**: Le azioni usano sempre la vista selezionata, anche dalle schede delle viste classiche.
+- **Impostazioni delle app e menu di integrazione**: Impostazioni consolidate e interazioni migliorate per accesso, integrazione GitHub e cronologia delle versioni.
+- **Coerenza dei campi collegati**: Visibilità e ordine vengono mantenuti durante creazione, conversione, modifica della destinazione o rimozione del collegamento; migliorati autocollegamenti, annulla e ripeti.
+- **Riordino dei campi più stabile**: Risolti arresti anomali ed errori di salvataggio quando si riordinano campi nascosti o visibili nelle viste Griglia e Kanban.
+
+</Update>
+
+<Update label="18 novembre 2026" rss={{ date: "2026-11-18" }} id="18-novembre-2026">
+
+## GPT-6.2 Astra e Sol sono ora disponibili in Teable {#release-2026-11-18-gpt-6-2-astra-and-sol}
+
+<img src="https://dxshyegpql0u3hra.public.blob.vercel-storage.com/46b76af608b6b327753c5be6deeb5e7d.png" alt="GPT-6.2 Astra e Sol sono ora disponibili in Teable" />
+
+GPT-6.2 Astra e Sol offrono un ragionamento più solido, migliori capacità di programmazione e documenti più curati. Nelle attività professionali complesse di GDPval v2, Astra supera GPT-6 Astra di **6,2 punti percentuali**, mentre Sol migliora di **5,3 punti percentuali** rispetto a GPT-6.1 Sol. Questi miglioramenti si accompagnano anche a **un minore consumo di Credits in Teable**.
+
+GPT-6.2 Astra sostituisce GPT-6 Astra in **Ultra**, mentre GPT-6.2 Sol sostituisce GPT-6.1 Sol in **Smart**. Usali per **analizzare dati aziendali, creare report, sviluppare app ed eseguire flussi di lavoro in più passaggi** con Teable AI.
+
+Puoi provare GPT-6.2 Astra e Sol in Teable già da ora.
+
+</Update>
+
+<Update label="17 nov 2026" rss={{ date: "2026-11-17" }} id="17-nov-2026">
+
+## Query intelligenti, ricerca e miglioramenti alla sicurezza {#release-2026-11-17-section-1}
+
+### Nuove funzionalità {#release-2026-11-17-section-2}
+
+* **Nuovo strumento MCP query-data**: nelle istanze con query strutturate abilitate, consente di interrogare, filtrare, paginare, aggregare e raggruppare i record, anche per intervalli, senza SQL. Restano invariati i permessi esistenti e gli strumenti sql-query e get-records.
+* **Nuova ricerca nelle chat su mobile**: cerca nei titoli e nei messaggi, visualizza estratti ordinati per attività recente e raggiungi le corrispondenze evidenziate, anche nei messaggi meno recenti.
+
+### Correzioni e miglioramenti {#release-2026-11-17-section-3}
+
+* **Migliorati i calcoli DATETIME\_DIFF**: day/days restituisce giorni interi corretti secondo il fuso orario della formula, anche durante i cambi dell’ora legale. Imposta il quarto parametro su TRUE per ottenere frazioni di giorno.
+* **Rafforzata la sicurezza di chiavi e operazioni amministrative**: maggiore protezione per segreti, credenziali, configurazioni, app, automazioni e accesso amministrativo.
+* **Migliorata la copia tra fusi orari**: la copia verso un fuso di destinazione conserva date e orari locali. I valori restano invariati se manca un fuso di origine valido o se gli alias sono equivalenti. I fusi impostati direttamente nel codice delle app richiedono un aggiornamento manuale.
+* **Corretta la pubblicazione delle versioni delle app**: le versioni salvate che usano query con nome possono di nuovo essere pubblicate in modo affidabile dopo gli aggiornamenti.
+
+</Update>
+
+<Update label="16 nov 2026" rss={{ date: "2026-11-16" }} id="16-nov-2026">
+
+## Riconoscimento intelligente delle formule e ottimizzazione delle prestazioni {#release-2026-11-16-section-1}
+
+### Nuove funzionalità {#release-2026-11-16-section-2}
+
+* **Aggiunto il rilevamento automatico del fuso orario delle formule**: le formule create tramite CLI o IA usano il fuso comune dei campi data referenziati, rispettano le impostazioni esplicite e segnalano i conflitti.
+* **Aggiunto il riconoscimento intelligente dei campi lookup e rollup**: CLI e IA identificano tabelle collegate e campi di destinazione per nome, abbinano i tipi e segnalano i campi di destinazione mancanti prima della creazione.
+
+### Correzioni e miglioramenti {#release-2026-11-16-section-3}
+
+* **Migliorata la stabilità di anteprima e distribuzione dei modelli**: corrette le anteprime bloccate su «Thinking deeply…» e chiariti gli errori di distribuzione per facilitare diagnosi e nuovi tentativi.
+* **Ottimizzate le prestazioni di ricerca nelle tabelle ampie**: il conteggio dei risultati è più rapido, mantenendo corretti risultati, filtri, permessi, campi nascosti e ambiti di ricerca per campo.
+* **Corretta la creazione dei campi numerici**: risolti gli errori di CLI e IA nella creazione di campi formula, rollup e rollup condizionale con formato decimale, percentuale o valuta.
+* **Ripristinate le automazioni tra progetti**: gli aggiornamenti dei collegamenti bidirezionali tra record di progetti diversi funzionano di nuovo. I flussi interessati riprendono senza ripubblicazione o riavvio manuale.
+* **Migliorate le prestazioni di caricamento di chat e tabelle**: tempi di caricamento iniziale ridotti per un accesso e un utilizzo più fluidi.
+* **Migliorata la stabilità della verifica dei domini personalizzati**: evitati gli errori quando i risultati della verifica sono temporaneamente indisponibili, riducendo i problemi di configurazione.
+
+</Update>
+
+<Update label="13 nov 2026" rss={{ date: "2026-11-13" }} id="13-nov-2026">
+
+## Permessi dei token, accesso alle app e aggiornamenti di stabilità {#release-2026-11-13-section-1}
+
+### Nuove funzionalità {#release-2026-11-13-section-2}
+
+* **Aggiunti permessi predefiniti per i token di accesso personali**: quattro profili, permessi raggruppati, ricerca e ambiti più chiari semplificano la configurazione. I token si possono ordinare per scadenza e ultimo utilizzo, con evidenziazione di quelli scaduti o prossimi alla scadenza.
+* **Aggiunti domini personalizzati per le app pubblicate**: le istanze self-hosted possono associare domini, mostrare istruzioni di configurazione e reindirizzare gli utenti al dominio configurato dopo l’accesso.
+* **Aggiunto SSO OIDC per le app App Builder**: dopo aver configurato OIDC nell’istanza, è possibile abilitare SSO nell’app per accedere rapidamente tramite «Continua con SSO».
+
+### Correzioni e miglioramenti {#release-2026-11-13-section-3}
+
+* **Migliorata la configurazione Kanban**: gli avvisi si chiudono automaticamente dopo la configurazione e i record creati in una colonna ereditano il valore di selezione singola corrispondente.
+* **Migliorata la visualizzazione delle origini di importazione dei progetti**: nomi più chiari, icone coerenti e testi uniformi facilitano l’identificazione delle origini.
+* **Migliorata la stabilità dell’autenticazione**: indicazioni di accesso più chiare per client MCP e CLI preservano le credenziali valide in caso di errori temporanei e mostrano quando riprovare in caso di limiti alle richieste.
+* **Migliorate la creazione delle chat e la conservazione delle bozze**: le chat vengono create al primo messaggio e le bozze non inviate restano disponibili dopo l’aggiornamento della pagina.
+* **Migliorate le prestazioni degli aggiornamenti in blocco**: minore uso di memoria e maggiore efficienza quando si modificano pochi campi in tabelle ampie.
+* **Migliorata la stabilità delle query dopo la conversione del tipo di campo**: le query paginate tornano a funzionare correttamente dopo una conversione non riuscita.
+* **Migliorato il rinnovo delle sessioni App Builder**: le app attive e incorporate prolungano automaticamente le sessioni nel rispetto dei permessi e delle impostazioni di accesso esistenti.
+* **Migliorate le pagine condivise modificabili**: ripristinati gli indicatori di avanzamento delle importazioni e rafforzate privacy e sicurezza dei link di condivisione.
+* **Migliorate sicurezza e affidabilità delle importazioni da URL**: l’elaborazione dei contenuti è stata affinata per ridurre errori di importazione e rischi di sicurezza.
+* **Migliorata la pubblicazione delle app con file grandi**: le app che contengono file di testo, query generate o file GeoJSON di grandi dimensioni ora si pubblicano in modo affidabile.
+* **Migliorate le interazioni su Android e touchscreen**: ripristinata la navigazione indietro tramite scorrimento su Android e migliorato lo scorrimento della galleria per evitare trascinamenti accidentali delle schede.
+
+</Update>
+
+<Update label="11 nov 2026" rss={{ date: "2026-11-11" }} id="11-nov-2026">
+
+## Miglioramenti ai permessi delle routine, alle prestazioni e all’esperienza d’uso {#release-2026-11-11-section-1}
+
+### Nuove funzionalità {#release-2026-11-11-section-2}
+
+* **Aggiunta la proprietà delle routine**: esecuzioni, risultati e conversazioni delle routine appartengono ora ai proprietari in fase di esecuzione; la proprietà può essere trasferita senza modificare risorse collegate, credenziali o quote.
+* **Aggiunti controlli di accesso alle routine**: i lettori possono consultare la cronologia delle esecuzioni; solo i proprietari delle esecuzioni accedono alle conversazioni e i trasferimenti di proprietà generano notifiche.
+
+### Correzioni e miglioramenti {#release-2026-11-11-section-3}
+
+* **Migliorata la pagina dei token di accesso personali**: intestazioni e azioni restano fisse durante lo scorrimento, con una migliore spaziatura delle schede e uno scorrimento mobile più fluido.
+* **Migliorato il comportamento del sottomenu Scraper**: scorrere l’elenco delle piattaforme ora chiude il sottomenu, evitando disallineamenti e migliorando la stabilità.
+* **Migliorate le schede dei risultati**: uniformati i segnaposto di caricamento e affinati metadati, menu e indicatori di condivisione per informazioni e azioni più chiare.
+* **Corretti problemi di proprietà dei risultati delle routine**: corretti gli errori di proprietà che impedivano ai proprietari in fase di esecuzione di aprire alcuni risultati delle routine.
+* **Migliorate le prestazioni degli aggiornamenti massivi dei record**: accelerati gli aggiornamenti estesi con molti campi, mantenendo risultati completi, ordine stabile, permessi, annullamento, rollback e API.
+* **Corrette le importazioni GitHub di App Builder**: i file obsoleti delle query denominate vengono aggiornati e sincronizzati automaticamente; i client di query generati e poi modificati restano protetti.
+* **Corretto lo scollegamento dei domini personalizzati delle app**: i vecchi domini vengono liberati dopo le modifiche, consentendo ad altre app di associarli e utilizzarli.
+
+</Update>
+
+<Update label="10 nov 2026" rss={{ date: "2026-11-10" }} id="10-nov-2026">
+
+## Miglioramenti ad anteprime, prestazioni e sicurezza {#release-2026-11-10-section-1}
+
+### Nuove funzionalità {#release-2026-11-10-section-2}
+
+* **Anteprime dell’impatto delle operazioni**: visualizza gli effetti tramite API HTTP, CLI e strumenti IA autenticati; impedimenti o errori bloccano l’invio.
+
+### Correzioni e miglioramenti {#release-2026-11-10-section-3}
+
+* **Migliorate le anteprime Word e PDF**: quando gli allegati non si caricano, vengono mostrati errori chiari per evitare stati di caricamento indefiniti.
+* **Migliorati gli avvisi di aggiornamento della CLI**: ridotti gli avvisi duplicati e i tempi di attesa del registro; le CLI meno recenti consigliano un aggiornamento dopo errori di compatibilità.
+* **Corretti i download delle versioni degli Artifact**: `teable artifact get --version <n>` scarica la versione specificata dell’Artifact invece di mostrare la versione della CLI.
+* **Migliorati i campi utente e le notifiche ai collaboratori**: un’analisi dei valori e notifiche più affidabili riducono l’impatto di dati non validi e mancata consegna.
+* **Migliorate le prestazioni della creazione massiva**: la creazione più rapida di record e campi rende più fluido il lavoro con tabelle larghe e grandi lotti.
+* **Migliorata la condivisione degli Artifact**: utilizza gli URL originali mantenendo i link brevi, reindirizza i vecchi link e consente di riprovare subito la password.
+* **Migliorato lo stato degli Artifact incorporati**: i proprietari vedono chiaramente uno stato non disponibile quando aprono Artifact non condivisi in incorporamenti di terze parti.
+* **Migliorate le prestazioni di caricamento delle pagine**: i bundle iniziali di progetti, spazi, viste condivise, accesso e impostazioni sono più piccoli di circa il 16 %–44 %.
+* **Migliorati i campi di selezione generati dall’IA**: l’IA crea etichette concise, rispetta i limiti delle opzioni e usa valori esistenti quando le nuove opzioni sono disabilitate.
+* **Migliorati i suggerimenti di riparazione delle query delle app**: i suggerimenti di CLI e API rilevano meglio le modifiche allo schema e segnalano i rischi semantici per la revisione manuale.
+* **Migliorata la sicurezza delle credenziali delle app**: una protezione rafforzata durante download, duplicazione di progetti e condivisione riduce l’esposizione accidentale e gli usi impropri.
+* **Corretta la visualizzazione Markdown nei testi lunghi**: i campi di testo lungo con Markdown ora mantengono la numerazione degli elenchi e le interruzioni di riga nelle viste griglia.
+* **Migliorate le prestazioni dei calcoli su larga scala**: scritture frequenti e carichi di lavoro ottimizzati riducono elaborazioni duplicate e ritardi, migliorando la stabilità degli aggiornamenti.
+
+</Update>
+
+<Update label="9 nov 2026" rss={{ date: "2026-11-09" }} id="9-nov-2026">
+
+## Miglioramenti alle prestazioni dei filtri e alla stabilità {#release-2026-11-09-section-1}
+
+### Nuove funzionalità {#release-2026-11-09-section-2}
+
+* **Aggiunti filtri flessibili per i campi collegati**: lookup e rollup condizionali ora confrontano i titoli dei record collegati con campi di testo o formule testuali a valore singolo tramite «è».
+
+### Correzioni e miglioramenti {#release-2026-11-09-section-3}
+
+* **Migliorata la compatibilità dei modelli di immagini**: corretti problemi di validazione e invocazione collegando modelli di immagini tramite OpenRouter e altri fornitori compatibili con OpenAI.
+* **Migliorata la precisione delle query complesse**: migliorati rilevamento delle dipendenze, coerenza dei risultati e spiegazioni, anche quando non è possibile identificare completamente le fonti delle query.
+* **Migliorato il ripristino dei record**: i collegamenti vuoti tra progetti non attivano più controlli dei permessi inutili; quelli non vuoti seguono ancora le regole esistenti.
+* **Migliorata la validazione dei nomi delle opzioni**: le opzioni di selezione singola e multipla applicano un limite di 1.000 caratteri, mantenendo i valori originali e le modifiche.
+* **Corretto il ritorno a capo dei riferimenti ai record**: le etichette dei riferimenti ai record vengono visualizzate e vanno a capo correttamente quando incollate in campi di chat stretti.
+* **Migliorata la stabilità delle automazioni**: ottimizzata la temporizzazione delle attività durante avvio e riavvio dei servizi per ridurre gli errori dovuti a dipendenze non disponibili.
+* **Chiariti i ruoli amministrativi**: migliorate etichette e descrizioni degli amministratori di sistema, organizzazione, spazio e progetto senza modificare i permessi.
+* **Migliorata la verifica e-mail**: «Invia di nuovo l’e-mail di verifica» è stato spostato accanto al campo del codice; corretti numeri localizzati, etichette e terminologia dei grafici.
+* **Migliorate le prestazioni dei record in batch**: accelerate creazione massiva, importazione, operazioni di incolla e copia, soprattutto nelle tabelle con molti campi.
+* **Corretto l’ordine di sovrapposizione**: i controlli di generazione IA e i dialoghi del calendario non coprono più i pannelli dei dettagli dei record aperti nelle viste tabella.
+* **Migliorata la compatibilità delle app meno recenti**: corretti errori di anteprima, compilazione e pubblicazione dovuti a dipendenze mancanti, preservando le impostazioni personalizzate delle dipendenze.
+* **Migliorati i messaggi di errore delle anteprime**: i vecchi log di compilazione non nascondono più anteprime valide; gli errori attuali restano visibili senza riproporre ripetutamente quelli chiusi.
+* **Corrette le query dopo la duplicazione di progetti meno recenti**: le query SQL corrispondono correttamente ai nomi delle tabelle rinominate dopo la copia di alcuni progetti più vecchi.
+* **Migliorata l’affidabilità dell’eliminazione definitiva**: migliore gestione della cronologia delle esecuzioni scritta continuamente durante l’eliminazione di automazioni o progetti, riducendo gli errori e mantenendo la coerenza del database.
+* **Corretto l’invio dei prompt precompilati**: i prompt forniti dal sito vengono inviati correttamente; in caso di errore, il contenuto viene conservato per riprovare.
+
+</Update>
+
+<Update label="6 nov 2026" rss={{ date: "2026-11-06" }} id="6-nov-2026">
+
+## Miglioramenti al pannello laterale dei record e alle relazioni {#release-2026-11-06-section-1}
+
+### Nuove funzionalità {#release-2026-11-06-section-2}
+
+* Su desktop, i dettagli dei record si aprono in un pannello laterale interno alla tabella, lasciando la griglia utilizzabile. Larghezza ed evidenziazione delle righe vengono mantenute.
+* I record collegati si aprono nello stesso pannello, con un percorso di navigazione in alto per tornare ai record visualizzati in precedenza.
+* L’area dei commenti si adatta automaticamente alla larghezza disponibile, migliorando la leggibilità nei pannelli stretti.
+* Le viste Kanban, Galleria e Calendario consentono di aprire i dettagli dei record tramite URL e navigare tra i record attualmente caricati.
+
+### Correzioni e ottimizzazioni {#release-2026-11-06-section-3}
+
+* Corretti gli aggiornamenti massivi che sovrascrivevano l’appartenenza nei collegamenti uno-a-molti tra progetti. La riassegnazione scollega le relazioni precedenti; in caso di conflitto, i collegamenti vengono preservati e vengono restituiti errori.
+* Migliorata la coerenza dei dati collegati durante gli aggiornamenti dei record, correggendo sincronizzazione ritardata, valori lookup mancanti e gestione incoerente di null. Le incoerenze storiche rimangono.
+* Rafforzate la protezione dei segreti di app e automazioni, l’autorizzazione dei plugin e la sicurezza dell’archiviazione degli allegati; dipendenze aggiornate. Le automazioni tra proprietari diversi possono richiedere una riconfigurazione delle credenziali.
+* Corretti i riferimenti obsoleti a tabelle e campi dopo la copia di progetti o app e migliorata la coerenza di salvataggio ed esportazione delle versioni. Le copie già interessate rimangono invariate.
+* Le pianificazioni usano array `rrules`, anche per una sola regola. Le integrazioni API devono migrare `rrule`; le pianificazioni esistenti migrano automaticamente e le importazioni `.tea` meno recenti funzionano.
+* Corretto il calcolo dell’utilizzo degli allegati BYODB che includeva record eliminati definitivamente dopo lo svuotamento del cestino della tabella. Il ricalcolo considera solo gli allegati validi rimanenti.
+
+</Update>
+
+<Update label="5 nov 2026" rss={{ date: "2026-11-05" }} id="5-nov-2026">
+
+## Ricerca globale, navigazione dei collegamenti e ottimizzazione delle prestazioni {#release-2026-11-05-section-1}
+
+### Nuove funzionalità {#release-2026-11-05-section-2}
+
+* **Aggiunte evidenziazione e navigazione dei risultati nella ricerca globale**: evidenzia le corrispondenze visibili, mostra il numero dei risultati e consente di navigare con Invio rispettando filtri e permessi.
+* **Aggiunta la conferma rapida dell’incolla**: premi Invio nel dialogo di conferma dell’incolla per confermare e semplificare le modifiche massive.
+* **Aggiunta la navigazione alla fonte dei record collegati**: gli utenti di progetti condivisi possono aprire le tabelle sorgente e visualizzare le relazioni tramite linee di collegamento.
+* **Aggiunte barre di scorrimento sovrapposte**: appaiono durante lo scorrimento, si possono trascinare, sfumano quando inattive e preservano lo spazio del layout.
+
+### Correzioni e miglioramenti {#release-2026-11-05-section-3}
+
+* **Migliorato l’ordine del menu delle skill**: «Collega tutto» e «Creatore di skill» compaiono per primi, con un ordine coerente in tutti i punti di accesso.
+* **Migliorata l’assegnazione dei nomi ai progetti nelle conversazioni IA**: i nomi esistenti restano invariati e i progetti senza nome rimangono tali fino all’assegnazione manuale o automatica.
+* **Migliorate visualizzazione ed esportazione dei progetti senza nome**: i segnaposto localizzati sono coerenti tra piattaforme, ricerca ed esportazioni, senza caricamenti infiniti.
+* **Migliorate le prestazioni degli elenchi di spazi e chat**: caricamento più rapido degli spazi con molti progetti, regole di autorizzazione o record di esecuzione delle routine.
+* **Migliorata la visualizzazione multilingue**: migliorate traduzioni e forme plurali in App Builder, Chat e pubblicazione dei progetti.
+* **Migliorata l’affidabilità della duplicazione delle app**: corretti errori durante la duplicazione di app da sorgenti Git.
+* **Corretta la duplicazione dei campi collegati**: i campi duplicati preservano correttamente i record e modificare le copie non influisce più sui campi sorgente o sulle tabelle collegate.
+* **Corretta la numerazione degli elenchi Markdown annidati**: portare il primo elemento annidato al livello superiore con Backspace aggiorna correttamente la numerazione.
+* **Migliorate le impostazioni non valide dei campi collegati**: aprire le impostazioni non mostra più «Errore sconosciuto» quando le tabelle collegate sono eliminate o inaccessibili.
+* **Corretta la validazione dei filtri delle query IA**: le query generate dall’IA con «è vuoto» o «non è vuoto» vengono validate ed eseguite correttamente.
+* **Migliorati caricamento delle pagine e navigazione**: ridotti ritardi di caricamento ed errori di navigazione nelle interfacce non inglesi e nelle WebView mobili.
+
+</Update>
+
+<Update label="4 nov 2026" rss={{ date: "2026-11-04" }} id="4-nov-2026">
+
+## Collaborazione, promemoria delle attività e aggiornamenti di stabilità {#release-2026-11-04-section-1}
+
+### Nuove funzionalità {#release-2026-11-04-section-2}
+
+* **Gestione dei commenti dei progetti**: i creatori dei progetti possono eliminare qualsiasi commento; solo gli autori possono modificare i propri commenti.
+* **Avvisi e-mail per attività lunghe**: in base alle preferenze, gli avvisi rimandano ad attività di 10 minuti non visualizzate per 30 minuti, attività non riuscite e crediti IA esauriti.
+* **Vista degli artifact «Condivisi con me»**: Impostazioni, Chat e Artifact Manager eliminano i duplicati degli artifact condivisi consultati, rispettando i permessi di condivisione attuali.
+* **Più regole di pianificazione**: le routine pianificate supportano fino a 10 regole raggruppate per frequenza, senza esecuzioni duplicate quando gli orari si sovrappongono.
+* **Esecuzione delle risposte comprimibile**: le risposte completate comprimono i passaggi intermedi, mantenendo risposte, piani, modifiche alle risorse, risorse generate, tempi e stato.
+* **Strumenti Teable MCP**: le API separano le operazioni di lettura e scrittura con SQL in sola lettura; sostituisci `call-api` con `call-api-read` o `call-api-write`.
+
+### Correzioni e miglioramenti {#release-2026-11-04-section-3}
+
+* **Indicazioni sui filtri tra campi**: vengono identificati i campi incompatibili; senza una preferenza impostata, gli errori di collaborazione usano la lingua della pagina o del browser.
+* **Navigazione dell’avanzamento in App Builder**: «Visualizza avanzamento» apre la scheda corretta, mantenendo il contesto della conversazione e della compilazione.
+* **Permessi di importazione Excel**: gli amministratori della matrice dei permessi possono importare Excel e controllare l’avanzamento, anche con i ruoli di base Visualizzatore o Commentatore.
+* **Flusso di condivisione web**: la condivisione mostra rapidamente caricamento e dettagli; i menu della Base riutilizzano il pannello, con le opzioni avanzate compresse.
+* **Prestazioni della chat**: ridotte le richieste ridondanti; i campi IA e Chat vengono disabilitati quando la configurazione IA è vuota.
+* **Avvisi di archiviazione di Agent Computer**: gli avvisi in prossimità del limite sono più affidabili e lo stato di utilizzo persiste dopo la fine delle sessioni.
+* **Utilizzo dell’archiviazione di Agent Computer**: tutte le directory condividono un limite di 10 GiB con utilizzo per directory; i computer esistenti possono raggiungere i limiti prima.
+* **Formattazione del testo lungo**: mantenuto il grassetto che termina con punteggiatura CJK ed eliminati i brevi lampeggiamenti di contenuto fuori dai bordi quando si esce dalle celle Markdown modificate.
+* **Dipendenze delle query collegate**: i client di query generati ordinano correttamente le relazioni per query dipendenti e multilivello senza compromettere la compatibilità con tabelle singole.
+* **Selettore degli account collegati**: la selezione delle app non è più nascosta da «Aggiungi segreto» alle diverse dimensioni della finestra e posizioni di scorrimento.
+* **Esportazioni CSV di grandi dimensioni**: sono più rapide, complete, ordinate correttamente e si interrompono prontamente quando annullate.
+* **Stati dei trigger dei connettori**: i trigger disabilitati appaiono scollegati e rimuovere trigger inesistenti non causa più errori inutili.
+* **Sostituzione delle credenziali scadute**: web e mobile sostituiscono esattamente le credenziali scadute interessate, aggiornano le anteprime delle app, chiariscono lo stato e consentono di riprovare le attività.
+* **Sicurezza dell’accesso ai dati**: rafforzati importazioni tramite URL, collegamenti tra Basi e collaborazione in tempo reale contro accessi involontari e rischi per i dati.
+* **Pulizia degli allegati**: i campi eliminati definitivamente rimuovono i riferimenti agli allegati inutilizzati dal calcolo dell’utilizzo e dalle esportazioni, preservando gli allegati usati altrove.
+* **Localizzazione dell’introduzione**: prompt di esempio ed etichette degli allegati seguono la lingua dell’interfaccia; file e nomi propri restano invariati.
+* **Pubblicazione delle app**: mostra l’avanzamento in tempo reale, evita timeout e duplicati, limita le app in fase di copia e fornisce diagnosi più chiare degli errori di compilazione.
+* **Pagamenti degli abbonamenti**: le fatture pagate aggiornano l’abbonamento corretto, mantenendo allineati stato del pagamento e diritti associati.
+* **Skill delle app collegate**: le skill delle app collegate, incluso Gmail, vengono caricate e attivate correttamente nella conversazione corrente.
+* **Ripristino IA**: le risposte si ripristinano in modo affidabile dopo le disconnessioni, senza rollback, duplicazioni o perdite; risposte e risorse generate rimangono visibili quando i passaggi sono compressi.
+* **Palette dei comandi dei progetti dello spazio**: i progetti sono ordinati per attività recente, si aprono con un clic e includono solo i progetti accessibili nello spazio corrente.
+* **Azione «Aggiungi alla chat» dei record**: nascosta quando AI Chat è disabilitato; altrimenti i record selezionati vengono referenziati senza invio automatico.
+* **Condivisione delle app su mobile**: le azioni di condivisione e apertura nel browser usano solo link pubblicati e non sono disponibili per app non pubblicate.
+* **Svuotamento dei campi collegati**: i campi collegati facoltativi a valore singolo o multiplo accettano elenchi vuoti; quelli obbligatori restituiscono errori di validazione chiari.
+* **Importazioni `.tea`**: le esportazioni con allegati Office o ZIP vengono importate completamente, senza errori o tabelle vuote; non serve una nuova esportazione.
+* **Stato degli artifact**: gli artifact funzionanti evitano falsi errori di esecuzione e richieste di correzione IA; vengono gestiti i caricamenti di immagini annullati durante lo scorrimento.
+* **Collaborazione su tabelle e viste**: chiudere tabelle o viste eliminate gestisce lo stato di collaborazione in modo più affidabile, riducendo gli errori di pagina.
+* **Ripristino degli script di automazione**: le esecuzioni idonee riprendono senza duplicare gli script; il ripristino si interrompe con spiegazioni quando i risultati sono incerti o le configurazioni sono cambiate.
+* **Moduli condivisi incorporati**: le pagine incorporate sopprimono i banner di consenso ai cookie e gestiscono il blocco di cookie, archiviazione locale o accesso all’archiviazione degli iframe.
+
+</Update>
+
+<Update label="3 nov 2026" rss={{ date: "2026-11-03" }} id="3-nov-2026">
+
+## Report collegati, gestione degli artifact e maggiore stabilità {#release-2026-11-03-section-1}
+
+### Nuove funzionalità {#release-2026-11-03-section-2}
+
+* **Paginazione e filtri dell’elenco dei progetti**: MCP e la CLI `list-bases` filtrano per nome del progetto o spazio; prosegui tramite `nextOffset` quando indicato da `hasMore`.
+* **Gestione degli artifact**: esplora i tuoi artifact per progetto con paginazione, visualizza lo stato di condivisione, scarica file o aprili nel visualizzatore.
+* **Report tra tabelle collegate**: le query strutturate aggregano relazioni multilivello all’interno dei progetti, supportando filtri, raggruppamento, ordinamento, fusi orari, totali e permessi delle sorgenti.
+* **API Upsert dei record**: trova una corrispondenza su un campo univoco di testo, numero o data, quindi crea, restituisci un errore, ignora o aggiorna, con risultati per ogni record.
+
+### Correzioni e miglioramenti {#release-2026-11-03-section-3}
+
+* **Organizzazione delle impostazioni personali**: le impostazioni sono raggruppate in Account, Preferenze e Strumenti per sviluppatori, che ora usa schede; i link esistenti restano validi.
+* **Correzioni IA degli artifact**: «Correggi con l’IA» avvia una conversazione contestualizzata nel progetto dell’artifact, riducendo le ripetizioni durante la risoluzione dei problemi e le modifiche.
+* **Accesso e condivisione affidabili degli artifact**: migliorati permessi di progetto, errori di download, password di condivisione e navigazione dal dialogo all’IA per stabilizzare visualizzazione, download e condivisione.
+* **Controlli delle query SQL**: le checklist ora segnalano le definizioni SQL; in modalità rigorosa questi controlli falliscono, mentre il fallback SQL esistente rimane invariato.
+* **Compatibilità dei file di query**: i file meno recenti non bloccano più salvataggio, rollback, importazione o copia; le importazioni preservano altre sorgenti e risorse binarie.
+* **Errori di validazione delle query**: gli utenti autorizzati vedono campi pertinenti, tipi, operatori non supportati e versioni del generatore di query per una risoluzione dei problemi più rapida.
+* **Rilevamento del consenso ai cookie su mobile**: le pagine nell’app riconoscono il consenso dato all’accesso, evitando banner duplicati o richieste di impostazioni; il comportamento del browser esterno resta invariato.
+* **Errori delle azioni multilingue**: dodici lingue spiegano più chiaramente i nomi di campo non validi o duplicati e gli errori di verifica o rimozione dei domini personalizzati.
+* **Viste e operazioni sui dati affidabili**: corretti conflitti nel salvataggio delle impostazioni, rollback dei filtri, ordinamento della galleria, avvisi di importazione, fusi orari dei campi e ridenominazione nella barra laterale.
+* **Schede delle attività IA**: gli aggiornamenti di avanzamento mantengono i titoli originali e cambiano contenuto solo quando sono pronte le domande successive, mantenendo visibili le schede.
+* **Precisione e stabilità delle query strutturate**: migliorati report, medie ponderate, percorsi di relazione, filtri, fusi orari, paginazione, totali e validazione dei parametri.
+* **Scritture di record con conversione del tipo**: gli aggiornamenti concorrenti sono più rapidi, con meno timeout, dati delle opzioni coerenti e migliore coordinamento con modifiche simultanee ai campi.
+* **Corrispondenza dei record collegati incollati**: i valori incollati vengono confrontati con il campo di visualizzazione corrente; i valori senza corrispondenza restano invariati invece di creare record.
+* **Aggiornamenti di calcoli complessi**: migliorati calcoli a cascata su larga scala e ricalcoli retroattivi durante aggiornamenti concorrenti prolungati, riducendo lunghe attese e risultati incompleti.
+* **Sicurezza della piattaforma**: rafforzati i controlli dei permessi per autenticazione, invio di moduli e operazioni Upsert dei record; dipendenze aggiornate per impedire accessi non autorizzati.
+
+</Update>
+
+<Update label="2 nov 2026" rss={{ date: "2026-11-02" }} id="2-nov-2026">
+
+## Precompilazione dei moduli, attività IA e aggiornamenti di stabilità {#release-2026-11-02-section-1}
+
+### Nuove funzionalità {#release-2026-11-02-section-2}
+
+* **Aggiunta la precompilazione dei moduli tramite URL**: i moduli interni e condivisi supportano campi modificabili di testo, numero e selezione singola precompilati tramite URL; i campi nascosti non sono supportati.
+* **Aggiunto l’accesso al cestino**: le barre laterali incentrate sulla chat offrono un accesso rapido per trovare e ripristinare progetti eliminati.
+* **Aggiunta la creazione di attività di routine con IA**: descrivi le attività nella chat IA o usa cinque modelli predefiniti, quindi perfeziona manualmente le configurazioni dopo la creazione.
+
+### Correzioni e miglioramenti {#release-2026-11-02-section-3}
+
+* **Stabilità della chat IA**: annullamento, gestione delle attività lunghe e pulizia delle risposte consentono annullamenti tempestivi, messaggi consecutivi e meno interruzioni o rifiuti.
+* **Migliorata l’inizializzazione della chat**: ridotte le richieste inutili prima del primo messaggio per un avvio della conversazione più fluido.
+* **Migliorata la creazione dei campi**: aggiunti stati di caricamento e blocco degli invii duplicati fino al completamento del salvataggio, evitando campi duplicati.
+* **Corretti i valori predefiniti dei record**: lasciare vuoti i campi nel dialogo di aggiunta del record preserva i valori predefiniti; gli utenti possono comunque svuotare intenzionalmente i campi compilati.
+* **Migliorata l’affidabilità della condivisione**: le modifiche si applicano subito e gli aggiornamenti rapidi dei permessi mantengono l’ultima selezione per risultati coerenti.
+* **Migliorata la sincronizzazione della barra laterale**: le barre laterali incentrate sulla chat si aggiornano dopo spostamento, copia, importazione, creazione da modelli o ripristino dei progetti.
+* **Runtime degli script di automazione**: i nodi script ora usano Node.js 24; gli script che dipendono dal comportamento o dalla compatibilità di Node.js 22 possono richiedere aggiornamenti.
+
+</Update>
+
+<span id="changelog-labels" data-date-picker-label="Vai alla data" hidden />
+
+[Ultime versioni](/it/changelog)

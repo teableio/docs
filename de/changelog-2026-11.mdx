@@ -1,0 +1,534 @@
+---
+title: "Änderungsprotokoll 2026-11"
+sidebarTitle: "2026-11"
+description: "Teable-Versionen, Verbesserungen und Fehlerbehebungen für 2026-11."
+rss: true
+---
+
+<Update label="30. November 2026" rss={{ date: "2026-11-30" }} id="30-november-2026">
+
+## Verbesserungen bei Vorlagen, Import und Stabilität {#2026-11-30-templates-import-and-stability-improvements}
+
+### Fehlerbehebungen und Verbesserungen {#2026-11-30-bug-fixes-improvements}
+
+* **Beim Teilen von Vorlagen** entfällt der Hinweis auf eine automatische Gutschrift von Rechenkontingent. Beiträge auf X bleiben innerhalb von 280 Zeichen und erwähnen @teableai. Bestehende Prämien für Erwähnungen von @teableio bleiben gültig.
+* **Alte Vorlagenversionen und Snapshots gelöschter Vorlagen** landen im Papierkorb und verfallen zum vorgesehenen Zeitpunkt. Erneute Versuche verlängern die Aufbewahrungsfrist nicht.
+* **Beim Veröffentlichen von Vorlagen** bleibt der Veröffentlichungsstatus im Vorlagenverzeichnis synchron. Gleichzeitige Veröffentlichungen überschreiben keine neueren Versionen und löschen keine aktiven Snapshots mehr.
+* **Bei der Vorlagenfreigabe** werden auch unbenannte Projekte und die letzten Zugriffe angezeigt. Nicht verfügbare Links liefern klare Fehlermeldungen. Links zu entfernten Vorlagen bleiben nutzbar.
+* **Wenn das Löschen mehrerer Ansichten fehlschlägt**, bleibt die Benutzeroberfläche unverändert und es entsteht kein Eintrag zum Rückgängigmachen.
+* **Beim Import aus Excel oder Google Sheets und beim Anhängen von Daten** bleiben optionale Datumsfelder mit ungültigen Werten leer. Teable überspringt Zeilen mit ungültigen Pflichtangaben und setzt den Import mit den gültigen Zeilen fort.
+* **Die Fehlerübersicht nach dem Import** enthält die Anzahl der betroffenen Zeilen, die Zeilennummern aus der Quelle, Fehlergründe in deiner Sprache und bis zu 100 Beispiele. So kannst du Fehler schneller beheben.
+* **Bei einem unvollständigen Export vor dem endgültigen Löschen eines Spaces** erhältst du eine E-Mail mit den betroffenen Projekten und Tabellen sowie ihrem Status. Die E-Mail erklärt in deiner Sprache, wie du Daten wiederherstellst und den Export erneut startest.
+* **Beim Verschieben von Projekten oder Spaces in den Papierkorb** hebt Teable die Veröffentlichung der zugehörigen Apps auf und zeigt die Anzahl der betroffenen Apps an. Veröffentliche die Apps nach der Wiederherstellung erneut, um sie wieder zugänglich zu machen.
+* **Beim Export großer Projekte** verbraucht Teable weniger Ressourcen und nutzt bei identischen Anfragen bestehende Aufgaben. Teable meldet Konflikte, entfernt unvollständige Inhalte und zeigt das tatsächliche Ergebnis an.
+* **Statische Markdown-Seiten** zeigen auf dem iPhone oder in Safari nicht mehr fälschlich „Script error.“ an. Tatsächliche Fehler bleiben sichtbar.
+* **Beim Abgleich der App-Builder-Konfiguration** bleiben benutzerdefinierte Next.js-Einstellungen für Header, Weiterleitungen, Bilder und Plugins beim Importieren, Speichern und Veröffentlichen erhalten. Änderungen werden auch in der Vorschau wirksam.
+* **Bei Berechnungen mit Verknüpfungsfeldern** verarbeitet Teable Lookups auch dann korrekt, wenn Datensätze oder Verknüpfungsfelder gelöscht werden. Ungültige Verknüpfungen blockieren keine Berechnungen anderer Felder mehr.
+* **Beim Löschen einer Tabelle** fordert Teable dich bei vorübergehenden Konflikten in der Tabellenstruktur nach kurzer Wartezeit zu einem neuen Versuch auf. Abgeschlossene Änderungen werden nicht mehr fälschlich als fehlgeschlagen gemeldet.
+
+</Update>
+
+<Update label="27. November 2026" rss={{ date: "2026-11-27" }} id="27-november-2026">
+
+## Papierkorb für ganze Ordnerstrukturen, Importe und Stabilitätsverbesserungen {#2026-11-27-bulk-recycle-import-and-stability-updates}
+
+### Neue Funktionen {#2026-11-27-feature-updates}
+
+* **Mehrere Ordner samt Unterordnern und Ressourcen** kannst du gemeinsam in den Papierkorb verschieben. Eine Bestätigung schützt vor versehentlichem Löschen.
+* **In der Importvorschau für `.tea`-Dateien** kannst du vor dem Import die Projektnamen und die Anzahl der enthaltenen Elemente prüfen sowie die Ordnerstruktur auf- und zuklappen.
+* **CLI-Importe aus Airtable und Google Sheets** laufen im Hintergrund. Du kannst den Fortschritt der Aufgaben verfolgen. Bei identischen Anfragen verwendet Teable die bestehende Aufgabe weiter.
+* **Beim Abgleich des App-Schemas** aktualisierst du mit `teable app schema` die Schemas und die Datei `teable.md`. Mit `--check` prüfst du, ob sich etwas geändert hat.
+* **Mit der lokalen App-Anmeldung** über `teable app signin` kannst du Apps unter den geltenden Zugriffsregeln lokal testen. Die Sitzungen dauern jeweils eine Stunde.
+
+### Fehlerbehebungen und Verbesserungen {#2026-11-27-fixes-improvements}
+
+* **Neue Vorschaubilder für Anhänge** verwenden WebP und sind auf die Größe der jeweiligen Ansicht abgestimmt. Das reduziert die übertragene Datenmenge und verbessert die Darstellung besonders breiter Bilder.
+* **Umfangreiche Vorgänge** lassen sich zuverlässiger als Gruppe rückgängig machen. Ältere Einträge, die sich noch rückgängig machen lassen, bleiben erhalten.
+* **Beim Projektzugriff von Abteilungsmitgliedern** greifen die von der Abteilung geerbten Berechtigungen wieder korrekt. Das gilt auch für Echtzeitaktualisierungen.
+* **Bei der lokalen App-Anmeldung über die CLI** leiten Teable, Google und SSO dich nach der Anmeldung wieder korrekt zur lokalen App zurück.
+* **Beim Einfügen in der Grid-Ansicht** werden Feldregeln und Berechtigungen bei Aktualisierungen, temporären Zeilen und beim Einfügen anhand von IDs zuverlässiger berücksichtigt.
+* **Beim Anzeigen und Kopieren von Daten** sind Datumsangaben, Zeitzonen, Zahlen, Formeln, Lookup-Werte und leere Werte jetzt einheitlich formatiert.
+* **Die API für die Echtzeitsynchronisierung** meldet genauer, wenn der Parameter `ids` falsch formatiert ist. `ids` muss ein Array sein.
+* **Beim Verschieben von Tabellen zwischen Projekten** löst Teable Namenskonflikte auf. Datensätze, Beziehungen, Metadaten und vorhandene Daten im Zielprojekt bleiben erhalten.
+* **Nach dem Verschieben einer Tabelle** wirken sich Fehler beim Aktualisieren, Löschen oder Umwandeln von Feldern dank verbesserter Fehlerbehandlung nicht mehr auf andere Tabellen aus.
+* **Nach fehlgeschlagenen Vorgängen** helfen genauere Fehlermeldungen, eine zuverlässigere Wiederherstellung und erneute Versuche, Inkonsistenzen in den Daten nach Unterbrechungen zu vermeiden.
+* **Nach dem Import von `.tea`-Dateien** erinnert Teable dich wieder an verfügbare Integrationen, die noch nicht verbunden sind. Nicht verfügbare oder nicht unterstützte Verbindungen werden ausgeblendet.
+* **Die Einstellungen für Integrationen und die Aktualisierung von Zugangsdaten** sind besser vor unzulässigen Änderungen und der Offenlegung vertraulicher Informationen geschützt.
+* **Ältere Tabellen ohne verfügbare Felder** blockieren das Laden von Projekten, Tabellenlisten und gültigen Tabellen nicht mehr.
+* **Bei der Navigation im Projekt** überspringt Teable ungültige oder unzugängliche Standardtabellen. Die Tabellenreihenfolge und die Zugriffskontrollen bleiben erhalten.
+* **Die übrigen Verbindungen zwischen Workflow-Knoten** bleiben erhalten, wenn du verschachtelte Bedingungsgruppen oder doppelte Gruppen löschst.
+* **Bei Vorgängen im Papierkorb** bleiben Dialoge während der Verarbeitung geöffnet. Fortschritt, teilweise Wiederherstellungen und Fehler sind klarer erkennbar. Lange Namen und Dialoge auf Mobilgeräten werden übersichtlicher dargestellt.
+
+</Update>
+
+<Update label="26. November 2026" rss={{ date: "2026-11-26" }} id="26-november-2026">
+
+## Neuerungen bei Apps und strukturierten Abfragen sowie mehr Stabilität {#2026-11-26-app-structured-query-and-stability-updates}
+
+### Neue Funktionen {#2026-11-26-feature-updates}
+
+* **Die Anmeldeeinstellungen einer App** können Bearbeiter jederzeit über „Add Login“ in der oberen Leiste der App aufrufen.
+* **Im Live-Modus** kannst du veröffentlichte Apps direkt über die Adressleiste der Live-Vorschau öffnen.
+* **Die Inhaltsprüfung für Vorlagen** erkennt beim Einreichen sensible Beispieldaten. Ersteller können Inhalte, die zur Veröffentlichung freigegeben sind, als Beispiele kennzeichnen.
+* **In strukturierten Abfragen kannst du doppelte Ausgabewerte entfernen**. Du wählst aus, welche Werte nur einmal vorkommen sollen. Gesamtzahl und Seiteneinteilung berücksichtigen die Auswahl.
+* **Mit den Filtern für verknüpfte Datensätze** kannst du in Structured Query prüfen, ob Verknüpfungen vorhanden sind. Die Filter `any` und `none` stehen auf der obersten Ebene über API, MCP, Clients und CLI zur Verfügung.
+* **Längere Tests von Automatisierungen** laufen im Hintergrund weiter und zeigen die Ergebnisse automatisch an. Bereits laufende Testaufgaben werden weiterverwendet.
+
+### Fehlerbehebungen und Verbesserungen {#2026-11-26-fixes-improvements}
+
+* **Vor dem Verschieben einer App in ein anderes Projekt** stoppt Teable alle laufenden Instanzen von Agent Computer im App Builder und die zugehörigen Aufgaben. Bei Fehlern erhältst du eine klare Meldung.
+* **Beim Löschen eines Vorlagenprojekts** hebt Teable die Veröffentlichung der Vorlage auf, zieht ausstehende Einreichungen zurück und entfernt zugehörige Testkopien.
+* **Die Sortierung in strukturierten Abfragen** betrifft nur die ausgewählten Ausgabewerte. Die ursprünglichen Datensätze und Quelldaten bleiben unverändert.
+* **Bei den ersten Schritten mit Vorlagen** zählen Beispieldaten aus Vorlagen und Personen, die Vorlagen installieren, nicht mehr für die Schritte zum Erstellen von Datensätzen oder Einladen von Nutzern.
+* **Beim Erstellen von Artifacts** erzeugt die KI kompakte Berichte und Diagramme. Den App Builder verwendet sie nur, wenn eine App oder Live-Aktualisierungen nötig sind.
+* **Bei Filtern für verknüpfte Datensätze in freigegebenen Formularen** bleiben gültige Optionen auch dann sichtbar, wenn Werte unvollständig sind, Felder gelöscht wurden oder Bedingungen auf Felder verweisen.
+* **Bei der Suche nach Tabellen und Ressourcen** setzen ausgeblendete Felder außerhalb des Suchbereichs die Ergebnisse nicht mehr zurück. Liefert die Suche für eine Rolle keine Treffer, werden irrelevante Ordner und Tabellen ausgeblendet.
+* **In Dialogen** kannst du wieder durch Dropdown-Listen und Menüs scrollen. So erreichst du beim Hinzufügen eines Datensatzes alle Optionen der Einfachauswahl.
+* **Beim Erstellen von Datensätzen auf dem Desktop** öffnen sich die Datensätze in Seitenleisten. Mit `Esc` bleiben Entwürfe erhalten und aktive Seitenleisten bleiben sichtbar.
+* **Beim Einrichten von Verbindungen für Automatisierungen** erkennt die KI die benötigten Konten. Vorlagen zeigen die Anforderungen an. Die Automatisierungen bleiben deaktiviert, bis alle erforderlichen Verbindungen eingerichtet sind.
+* **Echtzeitaktualisierungen** funktionieren auch bei langsamen Verbindungen zuverlässiger. Teable verarbeitet Aufgabenabschlüsse, Fehler und Verbindungsabbrüche besser.
+* **Zum Schutz von Apps und Daten** hat Teable die Zugriffskontrollen und die Sicherheit von Anmeldesitzungen verbessert. Dadurch sinkt das Risiko unbefugter Datenzugriffe.
+* **Im App Builder** öffnet sich mit jeder App der zugehörige Chat. Beim App-Wechsel wechselt auch die Unterhaltung automatisch. Auf Mobilgeräten kannst du den Chat schließen.
+* **CLI-Statistiken** lassen sich auch mit eingeschränkten Rollen berechnen. Bei Berechnungen auf Basis einer Ansicht sind ausgeblendete Felder als „Nicht berechnet“ gekennzeichnet.
+* **Die Markierungen in der Einführung** wechseln ihre Position, wenn Bedienelemente des Editors sie verdecken. So bleiben sie sichtbar, ohne das Layout zu verschieben.
+* **Bei App-Builds in China** funktionieren Vorschauen und Bereitstellungen mit `onnxruntime-node` im App Builder zuverlässiger.
+* **Zum Schutz vor Datenverlust beim Löschen eines Spaces** stoppt Teable bei unvollständigen oder fehlgeschlagenen Datenexporten die Archivierung und verhindert das endgültige Löschen.
+
+</Update>
+
+<Update label="25. November 2026" rss={{ date: "2026-11-25" }} id="25-november-2026">
+
+## Suche in mehreren Feldern, App-Vorschauen und erweiterte Analysen {#2026-11-25-multi-field-search-app-previews-and-analytics-upgrades}
+
+### Neue Funktionen {#2026-11-25-feature-updates}
+
+* **Bei der Datensatzsuche über CLI, MCP oder KI** kannst du mehrere Felder gleichzeitig durchsuchen. Suche nach einer Wortgruppe, nach allen Suchbegriffen oder nach einer exakten Textübereinstimmung.
+* **Die Vorschau aus Sicht eines App-Nutzers** können Bearbeiter ohne Bestätigungscode öffnen. Die geschützte Sitzung dauert bis zu einer Stunde.
+* **Interaktive Anleitungen für Vorlagen** begleiten dich Schritt für Schritt. Sie zeigen deinen Fortschritt an, prüfen, ob Schritte abgeschlossen sind, öffnen Ressourcen und bieten KI-Unterstützung an.
+* **Über die CLI kannst du KI-Aufgaben abfragen und Statistiken erstellen**. Verfolge Aufgaben für KI-Felder und werte Datensätze oder Feldinhalte anhand von Ansichten oder Filtern aus.
+* **Erweiterte Statistiken in strukturierten Abfragen** ermöglichen es dir, Kennzahlen mit Formeln zu berechnen, einzelne Kennzahlen gezielt zu filtern und Filter auf aggregierte Ergebnisse anzuwenden. Ältere Abfragen bleiben kompatibel.
+
+### Fehlerbehebungen und Verbesserungen {#2026-11-25-bug-fixes-improvements}
+
+* **Die CLI-Befehle** für KI-Felder sind jetzt unter `field` gebündelt, die für Importe unter `import`. Bisherige eigenständige Befehle bleiben verfügbar.
+* **Bei der Datensatzsuche** bleiben Ansichtsfilter erhalten. Teable lehnt leere Suchanfragen ab, wenn du nach exakten Übereinstimmungen oder allen Suchbegriffen suchst. Die Suche in Tabellen mit vielen Spalten ist schneller.
+* **Aggregatabfragen** behandeln Gesamtwerte, Seiteneinteilung und Nullwerte jetzt einheitlich. Gibt es nach dem Filtern keine Treffer, liefern Prozentberechnungen für Kontrollkästchen den Wert `0`.
+* **Bei der App-Anmeldung** führen ungültige Sitzungen zurück zur Anmeldeseite. Nach einer erneuten Veröffentlichung startet die App-Vorschau zuverlässiger.
+* **Bei der Prüfung von App-Abfragen** nennen Fehlermeldungen die betroffenen Felder und Filter. Warnungen weisen auf strukturelle Änderungen hin. Ungültige Abfragen bleiben gesperrt.
+* **Vor einer Feldänderung** kannst du in der Vorschau prüfen, welche Apps, Abfragen, Felder, Datenquellen und Versionen betroffen sind und welchen Status die Abfragen haben.
+* **Beim Bearbeiten einer App** bleiben ungespeicherte Inhalte nach einem Fehler erhalten. Du kannst das Speichern erneut versuchen. Mehrere Speichervorgänge werden der Reihe nach ausgeführt.
+* **Bei der App-Konfiguration** löst ein Schlüsselwechsel keine irrtümliche Änderungswarnung mehr aus. Beim erneuten Verschlüsseln bleiben die Änderungszeitstempel der Umgebungsvariablen erhalten.
+* **Bei Automatisierungen und Webhooks** reduzieren ein besserer Schutz der Zugangsdaten und eine zuverlässigere Webhook-Authentifizierung die Zahl der Autorisierungsfehler und fehlgeschlagenen Anfragen.
+* **Für parallel laufende Routine-Aufgaben** sinkt das Standardlimit pro Arbeitsbereich von `10` auf `5`. Weitere Aufgaben kommen automatisch in die Warteschlange. Umfangreiche Aufträge können dadurch länger dauern.
+* **Beim Erstellen von Tabellen mit Verknüpfungsfeldern** behebt Teable vorübergehende Ansichtskonflikte durch erneute Versuche. Die aktuellen Einstellungen bleiben erhalten und es entstehen keine doppelten Verknüpfungsfelder.
+* **Im Chat** schließen sich Menüs wieder korrekt und Bildlaufleisten verdecken keine Inhalte. In breiten Tabellen innerhalb von Antworten kannst du horizontal scrollen.
+* **Beim gleichzeitigen Leeren mehrerer Felder** löscht Teable nur die Inhalte der angegebenen Felder in den Zieldatensätzen. Teable beachtet die Berechtigungen und sorgt auch beim Rückgängigmachen und Wiederholen für konsistente Ergebnisse.
+* **Die Einstellungen** erscheinen in einem zentrierten Layout, das sich an die Bildschirmgröße anpasst. Die noch unvollständige Suchfunktion für archivierte Chats wurde entfernt.
+* **Bewertungsfilter, Kanban und KI-Chat** funktionieren zuverlässiger. Bewertungsfilter lassen sich wieder korrekt zurücksetzen, Kanban-Karten flüssiger verschieben und KI-Chats nach Netzwerkproblemen fortsetzen.
+* **In freigegebenen Formularen** prüft Teable, ob alle sichtbaren Pflichtfelder ausgefüllt sind. Ausgeblendete Pflichtfelder dürfen leer bleiben.
+* **Die sprachliche Überarbeitung** umfasst Begriffe, Übersetzungen, Grammatik und Statusmeldungen in Einstellungen, Navigation, Benachrichtigungen, Formeln, Berechtigungen und KI-Funktionen.
+
+</Update>
+
+<Update label="24. November 2026" rss={{ date: "2026-11-24" }} id="24-november-2026">
+
+## Artifact-Freigabe, MCP und Stabilitätsverbesserungen {#2026-11-24-artifact-sharing-mcp-and-stability-updates}
+
+### Neue Funktionen {#2026-11-24-feature-updates}
+
+* **Artifacts kannst du per CLI oder API freigeben**, wahlweise für Mitglieder deines Arbeitsbereichs oder öffentlich. Du kannst ein Passwort und ein Ablaufdatum festlegen und die Freigabe widerrufen.
+* **Die Zugangsdaten und Einstellungen einer App** erreichst du direkt über „App Credentials and Settings“ im Menü oben rechts in der App.
+* **Für E-Mails mit HTML-Inhalt** setzt du in Automatisierungsskripten `bodyType` auf `html`. Markdown bleibt das Standardformat.
+* **Cuppy unterstützt MCP-Werkzeuge**. Du kannst aktivierte MCP-Dienste von Teable über OAuth, mit API-Schlüsseln oder über Verbindungen ohne Authentifizierung nutzen.
+
+### Fehlerbehebungen und Verbesserungen {#2026-11-24-fixes-improvements}
+
+* **Beim Aktualisieren von App-Zugangsdaten** verwenden bereitgestellte Apps zuverlässig die neuesten Zugangsdaten und die richtige veröffentlichte Version. So springen sie nicht unerwartet auf eine frühere Version zurück.
+* **Beim Einfügen anhand der Datensatz-ID** ordnet Teable automatisch hinzugefügte Felder jetzt korrekt zu. Das gilt auch beim Rückgängigmachen und Wiederholen.
+* **Beim Import von `.tea`-Dateien** erhältst du klarere Fehlermeldungen zu ungültigen Dateien. Vorübergehende Fehler in der Vorschau blockieren den Import gültiger Dateien nicht mehr.
+* **Im mobilen Chat des App Builders** wurden Kontext- und Sitzungsfehler behoben. Antworten bleiben nicht mehr hängen, die Position im Chat bleibt erhalten und Benachrichtigungen führen zum richtigen Ziel.
+* **Wenn du auf einem Mobilgerät den Arbeitsbereich wechselst**, startet Teable einen neuen Chat im ersten zugänglichen Projekt. Frühere Sitzungen werden dabei nicht wiederhergestellt.
+* **Beim Kopieren von Tabellen ohne Angabe einer Ansicht** ignoriert Teable die Einstellungen der Standardansicht und behält benutzerdefinierte Datums- und Uhrzeitformate bei.
+* **Für MCP-Verbindungen** sind die Meldungen zu Autorisierungs- und Verbindungsfehlern jetzt verständlicher. Die Einstellungen lassen sich in verschiedenen Designs und auf Mobilgeräten besser lesen.
+* **Wenn du den Fokus auf ein Markdown-Langtextfeld setzt**, ohne den Inhalt zu ändern, bleibt die Formatierung erhalten. Auch die Angabe, wer den Text zuletzt bearbeitet hat, bleibt unverändert.
+
+</Update>
+
+<Update label="23. November 2026" rss={{ date: "2026-11-23" }} id="23-november-2026">
+
+## Verbesserungen bei mobiler Nutzung, Sicherheit und Stabilität {#2026-11-23-improved-mobile-experience-security-and-stability}
+
+### Fehlerbehebungen und Verbesserungen {#2026-11-23-fixes-improvements}
+
+* **„In der App öffnen“** öffnet den ausgewählten Inhalt auch dann, wenn Android den App-Prozess beendet hat. Im mobilen Browser aufgeklappte Datensätze bleiben beim Wechsel in die App geöffnet.
+* **Beim Start auf Mobilgeräten** öffnet Teable die zuletzt aktive Sitzung, auf die du Zugriff hast, falls die vorherige Sitzung an anderer Stelle gelöscht wurde.
+* **Wenn du für ein Konto ohne Passwort eine Passwortänderung anforderst**, erhältst du jetzt klare Hinweise zum weiteren Vorgehen.
+* **Bei Verknüpfungsfeldern** beeinträchtigt das Löschen älterer Felder keine anderen Felder mehr. Bereits betroffene Felder und fehlende Daten werden nicht automatisch wiederhergestellt.
+* **Bei der Authentifizierung** prüft Teable die Identität des Kontoinhabers genauer, um Sicherheitsrisiken zu verringern.
+* **Die Menüs im Versionsverlauf** stürzen nicht mehr ab, wenn du Versionshinweise außerhalb des sichtbaren Bereichs aufrufst.
+* **Links zu gelöschten oder für dich nicht zugänglichen Tabellen** führen dich zu einem Bereich des Projekts, auf den du Zugriff hast. Du erhältst dazu einen einzigen, klaren Hinweis.
+
+</Update>
+
+<Update label="20. November 2026" rss={{ date: "2026-11-20" }} id="20-november-2026">
+
+## Teile deine Projekte als Vorlagen {#release-2026-11-20-template-sharing}
+
+Verwandle die Tabellen, Apps und Automatisierungen, die du in Teable erstellt hast, in wiederverwendbare Vorlagen. Andere können sie ansehen, installieren und anpassen. Teile deine Arbeit, um Credits zu verdienen und über das Creator Program eine **Provision von 30 %** für berechtigte Empfehlungen zu erhalten.
+
+<video controls playsInline preload="auto" poster="https://dxshyegpql0u3hra.public.blob.vercel-storage.com/349776e14615a342ba9b77aee3923b01.png" className="w-full aspect-video" aria-label="Teile deine Projekte als Vorlagen" src="https://media-static.teable.ai/video/e80e523cf3fa3a32.mp4" />
+
+### Erstelle eine Vorlage aus deinem Projekt {#template-sharing-make-a-template-from-your-project}
+
+Wähle die Tabellen, Apps und Automatisierungen aus, die du einbeziehen möchtest. Teable erstellt ein separates Vorlagenprojekt, ohne deine ursprünglichen Datensätze zu kopieren. Ergänze Beispieldaten, eine Beschreibung und ein Titelbild. Teste deine Vorlage und veröffentliche sie anschließend.
+
+### Teile deine Vorlage, mit KI als Schreibhilfe {#template-sharing-share-your-template-with-ai-helping-you-write}
+
+**Veröffentlichte Vorlagen lassen sich sofort über einen Link ansehen und installieren.** Die Prüfung entscheidet, ob eine Vorlage im Vorlagen-Center erscheint; sie verhindert nicht das Teilen per Link.
+
+KI kann auf Grundlage deiner Vorlage Beiträge für **X und LinkedIn** entwerfen. Bearbeite den Text und öffne dann die Plattform, um ihn zu veröffentlichen. Geteilte Links enthalten den Namen, die Beschreibung und eine Vorschau des Titelbilds deiner Vorlage.
+
+### Verdiene bis zu 1.000 Credits pro Woche {#template-sharing-earn-up-to-1000-credits-a-week}
+
+Veröffentliche auf X oder LinkedIn einen Link zu deiner eigenen Vorlage und reiche die Beitrags-URL anschließend in Teable zur Prüfung ein. Jeder berechtigte Beitrag bringt **500 Credits**, bis zu **1.000 Credits pro Woche**.
+
+Dein Social-Media-Konto muss mindestens 10 Follower haben. Reiche deinen Antrag innerhalb von 6 Stunden nach der Veröffentlichung ein. Jedes Konto kann auf jeder Plattform eine Belohnung pro Woche erhalten, insgesamt höchstens zwei Belohnungen pro Teable-Nutzer.
+
+### Erhalte 30 % Provision {#template-sharing-earn-a-30-percent-commission}
+
+Über das **Creator Program** erhältst du **30 % der Zahlungen, die Teable erhält**, wenn deine Vorlagen berechtigte neue zahlende Spaces gewinnen, und zwar **12 Monate lang ab deren erster Zahlung**.
+
+Die Provision geht an den Ersteller der ersten Vorlage, die innerhalb der 60 Tage vor dieser Zahlung im Space installiert wurde. Die vollständigen Regeln und deine Einnahmen findest du im Creator Center.
+
+</Update>
+
+<Update label="19. November 2026" rss={{ date: "2026-11-19" }} id="19-november-2026">
+
+## Massenaktualisierungen, KI-Abfragen und Sicherheitsverbesserungen {#2026-11-19-bulk-updates-ai-queries-and-security-improvements}
+
+### Neue Funktionen {#2026-11-19-feature-updates}
+
+- **Filterbasierte Massenaktualisierungen**: Setze Felder per CLI, MCP oder KI anhand live ausgewerteter Filter; nicht unterstützte Beziehungen erfordern ausdrücklich angegebene Datensätze.
+- **Schnelle Aktualisierung veröffentlichter Apps**: Veröffentliche nach dem Wechsel von Zugangsdaten den bisherigen Code und die bisherigen Anmeldeeinstellungen erneut, ohne unfertige Änderungen freizugeben.
+- **Strukturierte KI-Abfragen**: Aktivierte Instanzen unterstützen Datensatzabfragen, Aggregationen, Zeitgruppierungen, Anpassungen im Folgegespräch und klare Hinweise auf nicht unterstützte Anfragen.
+
+### Fehlerbehebungen und Verbesserungen {#2026-11-19-fixes-improvements}
+
+- **Sicherere Passwortänderungen**: Neue Passwörter, die dem aktuellen entsprechen, werden abgelehnt. Das verhindert irreführende Erfolgsmeldungen und unnötige Abmeldungen.
+- **Verbesserte Berechtigungen für gesperrte Ansichten**: Gesperrte Grid-Ansichten verhindern das Verschieben, Vergrößern und Fixieren von Spalten; persönliche Ansichten bleiben bearbeitbar.
+- **Zuverlässigere Automatisierungsauslöser**: Über Vorlagen installierte Automatisierungen aktivieren zeitgesteuerte und E-Mail-Eingangsauslöser korrekt.
+- **Texteinfügen korrigiert**: Inhalte mit dem kleingeschriebenen Präfix „rec“ werden beim Massen- oder Streaming-Einfügen korrekt in einzeiligen Textfeldern gespeichert; bereits beschädigte Daten werden nicht wiederhergestellt.
+- **Sicherere und stabilere sensible Vorgänge**: Verbesserter Schutz für Geheimnisse, Zugangsdaten, Konfigurationen, Apps, Automatisierungen, Freigaben, endgültiges Löschen und administrativen Zugriff.
+- **Bessere Ansichtsverwaltung**: Klarere Anzahlen für Filter, Sortierungen, Gruppen und ausgeblendete Felder; einfachere Bedienung von aktueller Ansicht, Favoriten, Sperren und Reihenfolge per Ziehen.
+- **Richtige Ansicht für Freigaben und CSV-Exporte**: Aktionen verwenden jetzt durchgängig die ausgewählte Ansicht, auch aus klassischen Ansichts-Tabs.
+- **Verbesserte App-Einstellungen und Integrationsmenüs**: Einstellungen wurden zusammengeführt und die Bedienung von Anmeldung, GitHub-Integration und Versionsverlauf verbessert.
+- **Konsistentere Verknüpfungsfelder**: Sichtbarkeit und Reihenfolge bleiben beim Erstellen, Konvertieren, Ändern des Ziels oder Aufheben von Verknüpfungen erhalten; Selbstverknüpfungen, Rückgängig und Wiederholen wurden verbessert.
+- **Stabilere Feldreihenfolge**: Abstürze und Speicherfehler beim Neuordnen ausgeblendeter oder sichtbarer Felder in Grid- und Kanban-Ansichten wurden behoben.
+
+</Update>
+
+<Update label="18. November 2026" rss={{ date: "2026-11-18" }} id="18-november-2026">
+
+## GPT-6.2 Astra und Sol sind jetzt in Teable verfügbar {#release-2026-11-18-gpt-6-2-astra-and-sol}
+
+<img src="https://dxshyegpql0u3hra.public.blob.vercel-storage.com/46b76af608b6b327753c5be6deeb5e7d.png" alt="GPT-6.2 Astra und Sol sind jetzt in Teable verfügbar" />
+
+GPT-6.2 Astra und Sol bieten besseres logisches Denken, bessere Programmierfähigkeiten und ausgereiftere Dokumente. Bei den komplexen beruflichen Aufgaben von GDPval v2 übertrifft Astra GPT-6 Astra um **6,2 Prozentpunkte**, während Sol gegenüber GPT-6.1 Sol um **5,3 Prozentpunkte** zulegt. Diese Verbesserungen gehen außerdem mit **einem geringeren Credit-Verbrauch in Teable** einher.
+
+GPT-6.2 Astra ersetzt GPT-6 Astra in **Ultra**, während GPT-6.2 Sol GPT-6.1 Sol in **Smart** ersetzt. Nutze sie, um mit Teable AI **Geschäftsdaten zu analysieren, Berichte zu erstellen, Apps zu entwickeln und mehrstufige Workflows auszuführen**.
+
+Du kannst GPT-6.2 Astra und Sol jetzt in Teable ausprobieren.
+
+</Update>
+
+<Update label="17. November 2026" rss={{ date: "2026-11-17" }} id="17-november-2026">
+
+## Intelligente Abfragen, Suche und Sicherheitsverbesserungen {#release-2026-11-17-section-1}
+
+### Neue Funktionen {#release-2026-11-17-section-2}
+
+* **Neues MCP-Werkzeug query-data**: Auf Instanzen mit aktivierten strukturierten Abfragen lassen sich Datensätze ohne SQL abfragen, filtern, paginieren, aggregieren, gruppieren und in Intervalle einteilen. Bestehende Berechtigungen sowie sql-query und get-records bleiben erhalten.
+* **Neue Chat-Suche auf Mobilgeräten**: Durchsuchen Sie Titel und Nachrichten, sehen Sie nach letzter Aktivität sortierte Treffer mit Textauszügen und springen Sie zu hervorgehobenen Fundstellen, auch in älteren Nachrichten.
+
+### Fehlerbehebungen und Verbesserungen {#release-2026-11-17-section-3}
+
+* **DATETIME\_DIFF-Berechnungen verbessert**: day/days liefert unter Berücksichtigung der Formelzeitzone auch bei Sommerzeitwechseln korrekte ganze Tage. Setzen Sie den vierten Parameter auf TRUE, um Tagesbruchteile zu erhalten.
+* **Sicherheit von Schlüsseln und Verwaltungszugriffen verbessert**: Stärkerer Schutz für Secrets, Zugangsdaten, Konfigurationen, Apps, Automatisierungen und administrative Zugriffe.
+* **Kopieren mit Zeitzonenanpassung verbessert**: Beim Kopieren in eine Zielzeitzone bleiben lokale Datums- und Uhrzeitwerte erhalten. Ohne gültige Quellzeitzone sowie bei gleichwertigen Zeitzonenaliasen bleiben die Werte unverändert. Fest im App-Code eingetragene Zeitzonen müssen manuell aktualisiert werden.
+* **Veröffentlichung von App-Versionen korrigiert**: Gespeicherte App-Versionen mit benannten Abfragen lassen sich nach Upgrades wieder zuverlässig veröffentlichen.
+
+</Update>
+
+<Update label="16. November 2026" rss={{ date: "2026-11-16" }} id="16-november-2026">
+
+## Intelligente Formelerkennung und Leistungsoptimierung {#release-2026-11-16-section-1}
+
+### Neue Funktionen {#release-2026-11-16-section-2}
+
+* **Automatische Erkennung der Formelzeitzone hinzugefügt**: Über CLI oder KI erstellte Formeln übernehmen die gemeinsame Zeitzone referenzierter Datumsfelder. Explizite Einstellungen haben Vorrang; Konflikte werden gemeldet.
+* **Intelligente Erkennung von Lookup- und Rollup-Feldern hinzugefügt**: CLI und KI erkennen verknüpfte Tabellen und Zielfelder anhand ihrer Namen, übernehmen passende Feldtypen und weisen vor der Erstellung auf fehlende Zielfelder hin.
+
+### Fehlerbehebungen und Verbesserungen {#release-2026-11-16-section-3}
+
+* **Stabilität von Vorlagenvorschau und Bereitstellung verbessert**: Vorschauen bleiben nicht mehr bei „Thinking deeply…“ hängen. Klarere Fehlermeldungen bei der Bereitstellung erleichtern Diagnose und erneute Versuche.
+* **Suchleistung in breiten Tabellen optimiert**: Suchtreffer werden schneller gezählt, während Ergebnisse, Filter, Berechtigungen, ausgeblendete Felder und feldbezogene Suchbereiche korrekt bleiben.
+* **Erstellung numerischer Felder korrigiert**: Fehler bei der Erstellung von Formel-, Rollup- und bedingten Rollup-Feldern mit Dezimal-, Prozent- oder Währungsformat über CLI und KI wurden behoben.
+* **Projektübergreifende Automatisierungen wiederhergestellt**: Aktualisierungen bidirektionaler Datensatzverknüpfungen zwischen Projekten funktionieren wieder. Betroffene Abläufe laufen ohne erneute Veröffentlichung oder manuellen Neustart weiter.
+* **Ladeleistung von Chats und Tabellen verbessert**: Kürzere anfängliche Ladezeiten ermöglichen einen flüssigeren Zugriff und eine angenehmere Nutzung.
+* **Stabilität der Prüfung benutzerdefinierter Domains verbessert**: Vorübergehend nicht verfügbare Prüfergebnisse verursachen keine Fehler mehr, wodurch Probleme bei der Domainkonfiguration reduziert werden.
+
+</Update>
+
+<Update label="13. November 2026" rss={{ date: "2026-11-13" }} id="13-november-2026">
+
+## Token-Berechtigungen, App-Anmeldung und Stabilitätsverbesserungen {#release-2026-11-13-section-1}
+
+### Neue Funktionen {#release-2026-11-13-section-2}
+
+* **Berechtigungsvorlagen für persönliche Zugriffstokens hinzugefügt**: Vier Vorlagen, gruppierte Berechtigungen, Suche und klarere Zugriffsbereiche erleichtern die Einrichtung. Tokens lassen sich nach Ablauf und letzter Nutzung sortieren; abgelaufene oder bald ablaufende Tokens werden hervorgehoben.
+* **Benutzerdefinierte Domains für veröffentlichte Apps hinzugefügt**: Selbst gehostete Instanzen können Domains zuordnen, Anleitungen zur Einrichtung anzeigen und Benutzer nach der Anmeldung zur konfigurierten Domain zurückleiten.
+* **OIDC-SSO für App-Builder-Apps hinzugefügt**: Nach der OIDC-Konfiguration der Instanz kann SSO für die App aktiviert werden, um die schnelle Anmeldung über „Mit SSO fortfahren“ zu ermöglichen.
+
+### Fehlerbehebungen und Verbesserungen {#release-2026-11-13-section-3}
+
+* **Kanban-Konfiguration verbessert**: Hinweise schließen sich nach der Konfiguration automatisch. In einer Spalte erstellte Datensätze übernehmen den entsprechenden Einfachauswahlwert.
+* **Anzeige von Projektimportquellen verbessert**: Klarere Namen, einheitliche Symbole und konsistente Texte erleichtern die Auswahl der Importquelle.
+* **Authentifizierungsstabilität verbessert**: Bessere Anmeldehinweise für MCP-Clients und CLI erhalten gültige Zugangsdaten bei vorübergehenden Fehlern und zeigen bei Ratenbegrenzungen den Zeitpunkt für einen erneuten Versuch an.
+* **Erstellung neuer Chats und Aufbewahrung von Entwürfen verbessert**: Chats werden erst mit der ersten Nachricht erstellt. Nicht gesendete Entwürfe bleiben nach dem Neuladen erhalten.
+* **Leistung bei Massenaktualisierungen verbessert**: Weniger Speicherverbrauch und effizientere Verarbeitung beim Aktualisieren weniger Felder in breiten Tabellen.
+* **Abfragestabilität nach Feldtypkonvertierungen verbessert**: Paginierte Abfragen funktionieren nach fehlgeschlagenen Feldtypkonvertierungen wieder korrekt.
+* **Sitzungsverlängerung im App Builder verbessert**: Aktiv genutzte und eingebettete Apps verlängern Sitzungen automatisch unter Beachtung bestehender Berechtigungen und Anmeldeeinstellungen.
+* **Bearbeitbare freigegebene Seiten verbessert**: Importfortschrittsanzeigen wurden wiederhergestellt; Datenschutz und Sicherheit von Freigabelinks wurden gestärkt.
+* **Sicherheit und Zuverlässigkeit von URL-Importen verbessert**: Verbesserte Verarbeitung von URL-Inhalten reduziert Importfehler und Sicherheitsrisiken.
+* **Veröffentlichung von Apps mit großen Dateien stabilisiert**: Apps mit großen Textdateien, generierten Abfragedateien oder GeoJSON-Dateien lassen sich jetzt zuverlässig veröffentlichen.
+* **Bedienung auf Android und Touchscreens verbessert**: Die Zurücknavigation per Wischgeste auf Android funktioniert wieder. Verbessertes Scrollen in der Galerie verhindert versehentliches Ziehen von Karten.
+
+</Update>
+
+<Update label="11. November 2026" rss={{ date: "2026-11-11" }} id="11-november-2026">
+
+## Verbesserungen an Routine-Berechtigungen, Leistung und Bedienung {#release-2026-11-11-section-1}
+
+### Neue Funktionen {#release-2026-11-11-section-2}
+
+* **Eigentümerschaft für Routinen hinzugefügt**: Ausführungen, Ausgaben und Unterhaltungen von Routinen gehören jetzt den Laufzeiteigentümern; die Eigentümerschaft lässt sich übertragen, ohne verknüpfte Ressourcen, Zugangsdaten oder Kontingente zu ändern.
+* **Zugriffskontrollen für Routinen hinzugefügt**: Leser können den Ausführungsverlauf einsehen; nur Ausführungseigentümer können auf Unterhaltungen zugreifen. Eigentumsübertragungen lösen Benachrichtigungen aus.
+
+### Fehlerbehebungen und Verbesserungen {#release-2026-11-11-section-3}
+
+* **Seite für persönliche Zugriffstokens verbessert**: Kopfzeilen und Aktionen bleiben beim Scrollen fixiert; Tab-Abstände und mobiles Scrollen wurden verbessert.
+* **Verhalten des Scraper-Untermenüs verbessert**: Beim Scrollen der Plattformliste schließt sich das Untermenü, um Fehlpositionierungen zu verhindern und die Stabilität zu erhöhen.
+* **Ausgabekarten verbessert**: Vereinheitlichte Ladeplatzhalter sowie überarbeitete Metadaten, Menüs und Freigabeanzeigen machen Informationen und Aktionen klarer.
+* **Eigentumsprobleme bei Routine-Ausgaben behoben**: Eigentumsfehler, die Laufzeiteigentümer am Öffnen bestimmter Routine-Ausgaben hinderten, wurden korrigiert.
+* **Leistung bei Massenaktualisierungen von Datensätzen verbessert**: Große Aktualisierungen mit vielen Feldern sind schneller, während vollständige Ergebnisse, stabile Reihenfolge, Berechtigungen, Rückgängig-Funktion, Rollback und APIs erhalten bleiben.
+* **GitHub-Importe im App Builder korrigiert**: Veraltete Dateien benannter Abfragen werden automatisch aktualisiert und synchronisiert; modifizierte generierte Abfrageclients bleiben geschützt.
+* **Aufheben der Zuordnung benutzerdefinierter App-Domains korrigiert**: Alte Domains werden nach Änderungen freigegeben, damit andere Apps sie zuordnen und verwenden können.
+
+</Update>
+
+<Update label="10. November 2026" rss={{ date: "2026-11-10" }} id="10-november-2026">
+
+## Verbesserungen an Vorschau, Leistung und Sicherheit {#release-2026-11-10-section-1}
+
+### Neue Funktionen {#release-2026-11-10-section-2}
+
+* **Vorschau der Auswirkungen von Vorgängen**: Auswirkungen lassen sich über HTTP API, CLI und authentifizierte KI-Werkzeuge vorab prüfen; blockierende Probleme oder Fehler verhindern das Absenden.
+
+### Fehlerbehebungen und Verbesserungen {#release-2026-11-10-section-3}
+
+* **Word- und PDF-Vorschauen verbessert**: Wenn Anhänge nicht geladen werden können, erscheinen klare Fehlermeldungen statt endloser Ladeanzeigen.
+* **CLI-Upgrade-Hinweise verbessert**: Weniger doppelte Hinweise und kürzere Wartezeiten auf die Registry; ältere CLIs empfehlen nach kompatibilitätsbedingten Fehlern jetzt ein Upgrade.
+* **Downloads von Artifact-Versionen korrigiert**: `teable artifact get --version <n>` lädt jetzt die angegebene Artifact-Version herunter, statt die CLI-Version anzuzeigen.
+* **Benutzerfelder und Benachrichtigungen für Mitwirkende verbessert**: Zuverlässigere Wertverarbeitung und Benachrichtigungen verringern die Auswirkungen ungültiger Daten und fehlgeschlagener Zustellungen.
+* **Leistung bei Massenerstellung verbessert**: Schnellere Erstellung von Datensätzen und Feldern erleichtert die Arbeit mit breiten Tabellen und großen Mengen.
+* **Artifact-Freigabe verbessert**: Verwendet Original-URLs unter Beibehaltung von Kurzlinks, leitet alte Links weiter und erlaubt sofortige erneute Passworteingaben.
+* **Status eingebetteter Artifacts verbessert**: Beim Öffnen nicht freigegebener Artifacts in Einbettungen von Drittanbietern sehen Eigentümer jetzt eindeutig, dass diese nicht verfügbar sind.
+* **Ladeleistung von Seiten verbessert**: Die initialen Bundles für Projekte, Arbeitsbereiche, freigegebene Ansichten, Anmeldung und Einstellungen sind etwa 16 % bis 44 % kleiner.
+* **KI-generierte Auswahlfelder verbessert**: Die KI erstellt kurze Bezeichnungen, berücksichtigt Optionsgrenzen und verwendet vorhandene Werte, wenn neue Optionen deaktiviert sind.
+* **Reparaturvorschläge für App-Abfragen verbessert**: CLI- und API-Vorschläge erkennen Schemaänderungen besser und kennzeichnen semantische Risiken zur manuellen Prüfung.
+* **Sicherheit von App-Zugangsdaten verbessert**: Stärkerer Schutz bei Downloads, Projektduplizierung und Freigabe verringert versehentliche Offenlegung und Missbrauch.
+* **Markdown-Anzeige in Langtextfeldern korrigiert**: Langtextfelder mit aktiviertem Markdown behalten Listennummerierung und Zeilenumbrüche jetzt in Rasteransichten bei.
+* **Leistung umfangreicher Berechnungen verbessert**: Optimierte häufige Schreibvorgänge und Arbeitslasten reduzieren doppelte Verarbeitung und Verzögerungen und verbessern die Aktualisierungsstabilität.
+
+</Update>
+
+<Update label="9. November 2026" rss={{ date: "2026-11-09" }} id="9-november-2026">
+
+## Verbesserte Filterleistung und Stabilität {#release-2026-11-09-section-1}
+
+### Neue Funktionen {#release-2026-11-09-section-2}
+
+* **Flexible Filterung verknüpfter Felder hinzugefügt**: Bedingte Lookups und Rollups vergleichen Titel verknüpfter Datensätze jetzt mit Textfeldern oder Textformeln mit einem einzelnen Wert über „ist“.
+
+### Fehlerbehebungen und Verbesserungen {#release-2026-11-09-section-3}
+
+* **Kompatibilität von Bildmodellen verbessert**: Validierungs- und Aufrufprobleme beim Anbinden von Bildmodellen über OpenRouter und andere OpenAI-kompatible Anbieter wurden behoben.
+* **Genauigkeit komplexer Abfragen verbessert**: Abhängigkeitserkennung, Ergebniskonsistenz und Erläuterungen wurden verbessert, auch wenn Abfragequellen nicht vollständig ermittelt werden können.
+* **Wiederherstellung von Datensätzen verbessert**: Leere projektübergreifende Verknüpfungen lösen keine unnötigen Berechtigungsprüfungen mehr aus; für nicht leere Verknüpfungen gelten weiterhin die bisherigen Regeln.
+* **Validierung von Optionsnamen verbessert**: Optionen für Einzel- und Mehrfachauswahl haben jetzt eine Grenze von 1.000 Zeichen, wobei ursprüngliche Werte und Bearbeitungen erhalten bleiben.
+* **Zeilenumbruch bei Datensatzreferenzen korrigiert**: Bezeichnungen von Datensatzreferenzen werden beim Einfügen in schmale Chat-Eingabefelder korrekt angezeigt und umgebrochen.
+* **Automatisierungsstabilität verbessert**: Optimiertes Aufgaben-Timing beim Start und Neustart von Diensten reduziert Fehler durch nicht verfügbare Abhängigkeiten.
+* **Administratorrollen präzisiert**: Rollenbezeichnungen und Beschreibungen für System-, Organisations-, Arbeitsbereichs- und Projektadministratoren wurden verbessert, ohne Berechtigungen zu ändern.
+* **E-Mail-Verifizierung verbessert**: „Verifizierungs-E-Mail erneut senden“ steht jetzt neben dem Codefeld; lokalisierte Zahlen, Bezeichnungen und Diagrammbegriffe wurden korrigiert.
+* **Leistung bei Stapelverarbeitung von Datensätzen verbessert**: Massenerstellung, Import, Einfügen und Kopieren sind schneller, insbesondere bei Tabellen mit vielen Feldern.
+* **Überlagerungsreihenfolge korrigiert**: KI-Generierungssteuerungen und Kalenderdialoge verdecken keine geöffneten Datensatzdetailbereiche in Tabellenansichten mehr.
+* **Kompatibilität älterer Apps verbessert**: Vorschau-, Build- und Veröffentlichungsfehler durch fehlende Abhängigkeiten wurden behoben; benutzerdefinierte Abhängigkeitseinstellungen bleiben erhalten.
+* **Vorschau-Fehlermeldungen verbessert**: Veraltete Build-Protokolle verdecken keine gültigen Vorschauen mehr; aktuelle Fehler bleiben sichtbar, ohne geschlossene Fehler wiederholt einzublenden.
+* **Abfragen nach Duplizierung älterer Projekte korrigiert**: SQL-Abfragen berücksichtigen umbenannte Tabellen nach dem Kopieren bestimmter älterer Projekte jetzt korrekt.
+* **Zuverlässigkeit beim endgültigen Löschen verbessert**: Fortlaufend geschriebene Ausführungsverläufe werden beim Löschen von Automatisierungen oder Projekten besser behandelt, was Fehler reduziert und die Datenbankkonsistenz bewahrt.
+* **Absenden vorausgefüllter Prompts korrigiert**: Von der Website bereitgestellte Prompts werden korrekt gesendet; bei fehlgeschlagenem Absenden bleibt der Inhalt für erneute Versuche erhalten.
+
+</Update>
+
+<Update label="6. November 2026" rss={{ date: "2026-11-06" }} id="6-november-2026">
+
+## Verbesserungen am Datensatz-Seitenbereich und an Beziehungen {#release-2026-11-06-section-1}
+
+### Neue Funktionen {#release-2026-11-06-section-2}
+
+* Datensatzdetails öffnen sich auf dem Desktop jetzt in einem Seitenbereich innerhalb der Tabelle, sodass das Raster nutzbar bleibt. Breite und Zeilenhervorhebung bleiben erhalten.
+* Verknüpfte Datensätze öffnen sich im selben Bereich; die Brotkrumennavigation oben führt zu zuvor angesehenen Datensätzen zurück.
+* Der Kommentarbereich passt sich automatisch an die verfügbare Breite an und verbessert so die Lesbarkeit in schmalen Bereichen.
+* Kanban-, Galerie- und Kalenderansichten unterstützen das Öffnen von Datensatzdetails per URL und die Navigation zwischen aktuell geladenen Datensätzen.
+
+### Fehlerbehebungen und Optimierungen {#release-2026-11-06-section-3}
+
+* Massenaktualisierungen überschreiben die Zuordnung in projektübergreifenden Eins-zu-viele-Verknüpfungen nicht mehr. Eine Neuzuweisung löst vorherige Beziehungen; bei Konflikten bleiben Verknüpfungen erhalten und Fehler werden zurückgegeben.
+* Die Konsistenz verknüpfter Daten bei Datensatzaktualisierungen wurde verbessert; verzögerte Synchronisierung, fehlende Lookup-Werte und inkonsistente Behandlung von null wurden korrigiert. Historische Inkonsistenzen bleiben bestehen.
+* Schutz von App- und Automatisierungsgeheimnissen, Plugin-Autorisierung und Sicherheit der Anhangsspeicherung wurden verstärkt; Abhängigkeiten wurden aktualisiert. Automatisierungen über Eigentümergrenzen hinweg können eine Neukonfiguration der Zugangsdaten erfordern.
+* Veraltete Tabellen- und Feldreferenzen nach dem Kopieren von Projekten oder Apps wurden korrigiert; Versionsspeicherung und Export sind konsistenter. Bereits betroffene Kopien bleiben unverändert.
+* Zeitpläne verwenden `rrules`-Arrays, auch bei einzelnen Regeln. API-Integrationen müssen `rrule` migrieren; bestehende Zeitpläne werden automatisch migriert, und ältere `.tea`-Importe funktionieren weiterhin.
+* Die BYODB-Anhangsnutzung zählt nach dem Leeren des Tabellenpapierkorbs endgültig gelöschte Datensätze nicht mehr mit. Die Neuberechnung berücksichtigt nur noch gültige verbleibende Anhänge.
+
+</Update>
+
+<Update label="5. November 2026" rss={{ date: "2026-11-05" }} id="5-november-2026">
+
+## Globale Suche, Navigation über Verknüpfungen und Leistungsoptimierung {#release-2026-11-05-section-1}
+
+### Neue Funktionen {#release-2026-11-05-section-2}
+
+* **Hervorhebung und Ergebnisnavigation in der globalen Suche hinzugefügt**: Sichtbare Treffer werden hervorgehoben, die Trefferzahl wird angezeigt und Enter ermöglicht die Navigation unter Berücksichtigung von Filtern und Berechtigungen.
+* **Schnelle Bestätigung beim Einfügen hinzugefügt**: Enter bestätigt den Einfügedialog und vereinfacht die Massenbearbeitung.
+* **Navigation zur Quelle verknüpfter Datensätze hinzugefügt**: Nutzer von Projektfreigaben können Quelltabellen öffnen und Beziehungen anhand von Verbindungslinien ansehen.
+* **Überlagerte Bildlaufleisten hinzugefügt**: Bildlaufleisten erscheinen beim Scrollen, lassen sich ziehen, blenden sich bei Inaktivität aus und behalten den Platz im Layout bei.
+
+### Fehlerbehebungen und Verbesserungen {#release-2026-11-05-section-3}
+
+* **Reihenfolge im Skill-Menü verbessert**: „Alles verbinden“ und „Skill-Ersteller“ stehen jetzt an erster Stelle, mit einheitlicher Reihenfolge an allen Einstiegspunkten.
+* **Projektbenennung in KI-Unterhaltungen verbessert**: Vorhandene Namen bleiben unverändert; unbenannte Projekte bleiben unbenannt, bis sie manuell oder automatisch benannt werden.
+* **Anzeige und Export unbenannter Projekte verbessert**: Lokalisierte Platzhalter erscheinen plattformübergreifend, in der Suche und in Exporten einheitlich, ohne endlose Ladezustände.
+* **Leistung von Arbeitsbereichs- und Chatlisten verbessert**: Arbeitsbereiche mit vielen Projekten, Berechtigungsregeln oder Routine-Ausführungsdatensätzen laden schneller.
+* **Mehrsprachige Anzeige verbessert**: Übersetzungen und Pluralformen in App Builder, Chat und Projektveröffentlichung wurden verbessert.
+* **Zuverlässigkeit der App-Duplizierung verbessert**: Fehler beim Duplizieren von Apps aus Git-Quellen wurden behoben.
+* **Duplizierung verknüpfter Felder korrigiert**: Duplizierte Felder behalten Datensätze korrekt bei; das Bearbeiten der Kopien beeinflusst keine Quellfelder oder verknüpften Tabellen mehr.
+* **Nummerierung verschachtelter Markdown-Listen korrigiert**: Wird das erste verschachtelte Element mit Backspace eine Ebene nach oben verschoben, aktualisiert sich die Nummerierung korrekt.
+* **Ungültige Einstellungen verknüpfter Felder verbessert**: Beim Öffnen der Einstellungen erscheint kein „Unbekannter Fehler“ mehr, wenn verknüpfte Tabellen gelöscht oder nicht zugänglich sind.
+* **Filtervalidierung für KI-Abfragen korrigiert**: KI-generierte Abfragen mit „ist leer“ oder „ist nicht leer“ werden korrekt validiert und ausgeführt.
+* **Seitenladen und Navigation verbessert**: Ladeverzögerungen und Navigationsfehler in nicht englischen Oberflächen und mobilen WebViews wurden reduziert.
+
+</Update>
+
+<Update label="4. November 2026" rss={{ date: "2026-11-04" }} id="4-november-2026">
+
+## Aktualisierungen für Zusammenarbeit, Aufgabenerinnerungen und Stabilität {#release-2026-11-04-section-1}
+
+### Neue Funktionen {#release-2026-11-04-section-2}
+
+* **Verwaltung von Projektkommentaren**: Projektersteller können jeden Kommentar löschen; nur Autoren können ihre eigenen Kommentare bearbeiten.
+* **E-Mail-Hinweise für lange Aufgaben**: Einstellungsabhängige Hinweise verlinken auf 10-minütige Aufgaben, die seit 30 Minuten nicht angesehen wurden, fehlgeschlagene Aufgaben und aufgebrauchte KI-Credits.
+* **Artifact-Ansicht „Mit mir geteilt“**: Einstellungen, Chat und Artifact Manager entfernen jetzt doppelte Einträge aufgerufener freigegebener Artifacts unter Berücksichtigung der aktuellen Freigabeberechtigungen.
+* **Mehrere Zeitplanregeln**: Geplante Routinen unterstützen bis zu 10 nach Häufigkeit gruppierte Regeln, ohne doppelte Ausführungen bei überlappenden Zeiten.
+* **Einklappbare Antwortausführung**: Bei abgeschlossenen Antworten werden Zwischenschritte eingeklappt; Antworten, Pläne, Ressourcenänderungen, generierte Ressourcen, Zeitangaben und Status bleiben erhalten.
+* **Teable MCP-Werkzeuge**: APIs trennen Lese- und Schreibvorgänge und erlauben SQL nur lesend; ersetze `call-api` durch `call-api-read` oder `call-api-write`.
+
+### Fehlerbehebungen und Verbesserungen {#release-2026-11-04-section-3}
+
+* **Hinweise zu feldübergreifenden Filtern**: Inkompatible Felder werden gekennzeichnet; Fehler bei der Zusammenarbeit verwenden ohne Spracheinstellung die Seiten- oder Browsersprache.
+* **Fortschrittsnavigation im App Builder**: „Fortschritt anzeigen“ öffnet den richtigen Tab und bewahrt den Unterhaltungs- und Build-Kontext.
+* **Excel-Importberechtigungen**: Administratoren der Berechtigungsmatrix können Excel importieren und den Fortschritt prüfen, auch mit den Basisrollen Betrachter oder Kommentator.
+* **Freigabeablauf im Web**: Freigaben zeigen Ladezustand und Details zügig an; Base-Menüs verwenden denselben Bereich, wobei erweiterte Optionen eingeklappt sind.
+* **Chat-Leistung**: Redundante Anfragen wurden reduziert; KI-Felder und Chat sind bei leerer KI-Konfiguration deaktiviert.
+* **Speicherwarnungen für Agent Computer**: Warnungen nahe der Speichergrenze sind zuverlässiger, und der Nutzungsstatus bleibt nach Sitzungsende erhalten.
+* **Speichernutzung von Agent Computer**: Alle Verzeichnisse teilen sich eine Grenze von 10 GiB mit Nutzungsanzeige je Verzeichnis; bestehende Computer können die Grenze früher erreichen.
+* **Langtextformatierung**: Fettdruck, der mit CJK-Satzzeichen endet, bleibt erhalten; kurzes Aufblitzen überlaufender Inhalte beim Verlassen bearbeiteter Markdown-Zellen wurde entfernt.
+* **Abhängigkeiten verknüpfter Abfragen**: Generierte Abfrageclients ordnen Beziehungen für abhängige und mehrstufige Abfragen korrekt, ohne die Kompatibilität mit einzelnen Tabellen zu beeinträchtigen.
+* **Auswahl verbundener Konten**: Die App-Auswahl wird unabhängig von Fenstergröße und Scrollposition nicht mehr durch „Geheimnis hinzufügen“ verdeckt.
+* **Große CSV-Exporte**: Große Exporte sind schneller, vollständig, korrekt sortiert und stoppen nach Abbruch zügig.
+* **Status von Connector-Triggern**: Deaktivierte Trigger erscheinen als getrennt; das Entfernen nicht vorhandener Trigger schlägt nicht mehr unnötig fehl.
+* **Ersetzen abgelaufener Zugangsdaten**: Web und Mobilgeräte ersetzen genau die betroffenen abgelaufenen Zugangsdaten, aktualisieren App-Vorschauen, verdeutlichen den Status und unterstützen erneute Aufgabenversuche.
+* **Datensicherheit beim Zugriff**: URL-Importe, Base-übergreifende Verknüpfungen und Echtzeit-Zusammenarbeit wurden gegen unbeabsichtigten Zugriff und Datenrisiken abgesichert.
+* **Anhangsbereinigung**: Endgültig gelöschte Felder entfernen ungenutzte Anhangsreferenzen aus Nutzungsberechnung und Exporten; anderweitig verwendete Anhänge bleiben erhalten.
+* **Lokalisierung der Einführung**: Beispiel-Prompts und Anhangsbezeichnungen folgen der Oberflächensprache; Dateien und Eigennamen bleiben unverändert.
+* **App-Veröffentlichung**: Die Veröffentlichung zeigt Live-Fortschritt, verhindert Zeitüberschreitungen und Duplikate, schränkt Apps während des Kopierens ein und liefert klarere Diagnosen bei Build-Fehlern.
+* **Abonnementzahlungen**: Bezahlte Rechnungen aktualisieren jetzt das richtige Abonnement, sodass Zahlungsstatus und Leistungsansprüche übereinstimmen.
+* **Skills verbundener Apps**: Skills verbundener Apps, einschließlich Gmail, werden in der aktuellen Unterhaltung korrekt geladen und aktiviert.
+* **KI-Wiederherstellung**: Antworten werden nach Verbindungsabbrüchen zuverlässig ohne Rollback, Duplizierung oder Verlust wiederhergestellt; Antworten und generierte Ressourcen bleiben auch im eingeklappten Zustand sichtbar.
+* **Projekt-Befehlspalette im Arbeitsbereich**: Projekte sind nach Aktualität sortiert, öffnen sich per Klick und umfassen nur zugängliche Projekte im aktuellen Arbeitsbereich.
+* **Datensatzaktion „Zum Chat hinzufügen“**: Bei deaktiviertem KI-Chat ausgeblendet; andernfalls werden ausgewählte Datensätze referenziert, ohne automatisch eine Nachricht zu senden.
+* **App-Freigabe auf Mobilgeräten**: Freigabe- und Browseraktionen verwenden nur veröffentlichte Links und bleiben für unveröffentlichte Apps nicht verfügbar.
+* **Leeren verknüpfter Felder**: Optionale verknüpfte Felder mit Einzel- oder Mehrfachwerten akzeptieren leere Listen; Pflichtfelder liefern klare Validierungsfehler.
+* **`.tea`-Importe**: Exporte mit Office- oder ZIP-Anhängen lassen sich vollständig ohne Fehler oder leere Tabellen importieren; ein erneuter Export ist nicht nötig.
+* **Artifact-Status**: Funktionierende Artifacts zeigen keine falschen Laufzeitfehler oder KI-Reparaturaufforderungen mehr; beim Scrollen abgebrochene Bildladevorgänge werden behandelt.
+* **Zusammenarbeit an Tabellen und Ansichten**: Beim Schließen gelöschter Tabellen oder Ansichten wird der Zusammenarbeitsstatus zuverlässiger behandelt, wodurch Seitenfehler sinken.
+* **Wiederherstellung von Automatisierungsskripten**: Geeignete Ausführungen werden ohne doppelte Skriptausführung fortgesetzt; bei unklaren Ergebnissen oder geänderten Konfigurationen stoppt die Wiederherstellung mit Erläuterungen.
+* **Eingebettete freigegebene Formulare**: Eingebettete Seiten unterdrücken Cookie-Einwilligungsbanner und behandeln blockierten Zugriff auf Cookies, lokalen Speicher oder iframe-Speicher.
+
+</Update>
+
+<Update label="3. November 2026" rss={{ date: "2026-11-03" }} id="3-november-2026">
+
+## Verknüpfte Berichte, Artifact-Verwaltung und verbesserte Stabilität {#release-2026-11-03-section-1}
+
+### Neue Funktionen {#release-2026-11-03-section-2}
+
+* **Seitennavigation und Filterung der Projektliste**: MCP und CLI `list-bases` filtern nach Projektname oder Arbeitsbereich; bei `hasMore` wird über `nextOffset` fortgesetzt.
+* **Artifact-Verwaltung**: Durchsuche deine Artifacts nach Projekt mit Seitennavigation, prüfe den Freigabestatus, lade Dateien herunter oder öffne sie im Viewer.
+* **Berichte über verknüpfte Tabellen hinweg**: Strukturierte Abfragen aggregieren mehrstufige Beziehungen innerhalb von Projekten und unterstützen Filter, Gruppierung, Sortierung, Zeitzonen, Summen und Quellberechtigungen.
+* **Upsert-API für Datensätze**: Gleiche über ein eindeutiges Text-, Zahlen- oder Datumsfeld ab und erstelle, überspringe oder aktualisiere anschließend Datensätze oder gib Fehler zurück, mit Ergebnissen je Datensatz.
+
+### Fehlerbehebungen und Verbesserungen {#release-2026-11-03-section-3}
+
+* **Anordnung persönlicher Einstellungen**: Einstellungen sind in Konto, Präferenzen und Entwicklertools gruppiert; Entwicklertools verwenden jetzt Tabs. Bestehende Links bleiben gültig.
+* **KI-Reparaturen für Artifacts**: „Mit KI reparieren“ startet eine Unterhaltung mit Kontext im Projekt des Artifacts und reduziert Wiederholungen bei Fehlerbehebung und Bearbeitung.
+* **Zuverlässiger Artifact-Zugriff und Freigabe**: Verbesserte Projektberechtigungen, Download-Fehlermeldungen, Freigabepasswörter und Navigation vom Dialog zur KI stabilisieren Anzeige, Download und Freigabe.
+* **SQL-Abfrageprüfungen**: Checklisten warnen jetzt vor SQL-Definitionen; im strikten Modus schlagen diese Prüfungen fehl, während der bisherige SQL-Fallback unverändert bleibt.
+* **Kompatibilität von Abfragedateien**: Ältere Dateien blockieren Speichern, Rollback, Import oder Kopieren nicht mehr; Importe bewahren andere Quellen und binäre Assets.
+* **Fehler bei der Abfragevalidierung**: Berechtigte Nutzer sehen jetzt relevante Felder, Typen, nicht unterstützte Operatoren und Query-Builder-Versionen für eine schnellere Fehlerbehebung.
+* **Erkennung mobiler Cookie-Einwilligungen**: In-App-Seiten erkennen die bei der Anmeldung erteilte Einwilligung und vermeiden doppelte Banner oder Einstellungsaufforderungen; externe Browser verhalten sich unverändert.
+* **Mehrsprachige Aktionsfehler**: Zwölf Sprachen erläutern ungültige oder doppelte Feldnamen sowie Fehler bei Prüfung oder Entfernung benutzerdefinierter Domains klarer.
+* **Zuverlässige Ansichten und Datenoperationen**: Konflikte beim Speichern von Einstellungen, Filter-Rollbacks, Galeriesortierung, Importhinweise, Feldzeitzonen und Umbenennung in der Seitenleiste wurden korrigiert.
+* **KI-Aufgabenkarten**: Fortschrittsaktualisierungen behalten ursprüngliche Titel bei und wechseln Inhalte erst, wenn Rückfragen bereitstehen; Karten bleiben sichtbar.
+* **Genauigkeit und Stabilität strukturierter Abfragen**: Berichte, gewichtete Mittelwerte, Beziehungspfade, Filter, Zeitzonen, Seitennavigation, Summen und Parametervalidierung wurden verbessert.
+* **Schreiben von Datensätzen mit Typkonvertierung**: Gleichzeitige Aktualisierungen sind schneller, mit weniger Zeitüberschreitungen, konsistenten Optionsdaten und besserer Abstimmung mit parallelen Feldänderungen.
+* **Zuordnung beim Einfügen verknüpfter Datensätze**: Eingefügte Werte werden mit dem aktuellen Anzeigefeld abgeglichen; nicht zugeordnete Werte bleiben unverändert, statt neue Datensätze zu erzeugen.
+* **Aktualisierung komplexer Berechnungen**: Umfangreiche kaskadierende Berechnungen und nachträgliche Berechnungen bei anhaltenden gleichzeitigen Aktualisierungen wurden verbessert, um lange Wartezeiten und unvollständige Ergebnisse zu reduzieren.
+* **Plattformsicherheit**: Berechtigungsprüfungen für Authentifizierung, Formularübermittlung und Datensatz-Upserts wurden verstärkt; aktualisierte Abhängigkeiten verhindern unbefugten Zugriff.
+
+</Update>
+
+<Update label="2. November 2026" rss={{ date: "2026-11-02" }} id="2-november-2026">
+
+## Vorausgefüllte Formulare, KI-Aufgaben und Stabilitätsupdates {#release-2026-11-02-section-1}
+
+### Neue Funktionen {#release-2026-11-02-section-2}
+
+* **Formular-Vorausfüllung per URL hinzugefügt**: Interne und freigegebene Formulare unterstützen bearbeitbare, per URL vorausgefüllte Text-, Zahlen- und Einzelauswahlfelder; ausgeblendete Felder werden nicht unterstützt.
+* **Zugriff auf den Papierkorb hinzugefügt**: Chat-orientierte Seitenleisten ermöglichen jetzt schnellen Zugriff zum Finden und Wiederherstellen gelöschter Projekte.
+* **Erstellung von Routine-Aufgaben mit KI hinzugefügt**: Beschreibe Aufgaben im KI-Chat oder verwende fünf Vorlagen und passe die Konfiguration nach der Erstellung manuell an.
+
+### Fehlerbehebungen und Verbesserungen {#release-2026-11-02-section-3}
+
+* **Stabilität des KI-Chats**: Abbruch, Behandlung lang laufender Aufgaben und Antwortbereinigung ermöglichen zügiges Abbrechen, aufeinanderfolgende Nachrichten und weniger Unterbrechungen oder Ablehnungen.
+* **Chat-Initialisierung verbessert**: Weniger unnötige Anfragen vor der ersten Nachricht sorgen für einen flüssigeren Gesprächsstart.
+* **Felderstellung verbessert**: Ladezustände und das Blockieren mehrfacher Übermittlungen bis zum Abschluss des Speicherns verhindern doppelte Felder.
+* **Datensatz-Standardwerte korrigiert**: Leere Felder im Dialog zum Hinzufügen von Datensätzen behalten ihre Standardwerte; ausgefüllte Felder lassen sich weiterhin bewusst leeren.
+* **Freigabezuverlässigkeit verbessert**: Änderungen gelten sofort; schnelle Berechtigungsänderungen behalten die zuletzt gewählte Einstellung für konsistente Ergebnisse bei.
+* **Synchronisierung der Seitenleiste verbessert**: Chat-orientierte Seitenleisten aktualisieren sich nach Verschieben, Kopieren, Importieren, Erstellen aus Vorlagen oder Wiederherstellen von Projekten.
+* **Laufzeit von Automatisierungsskripten**: Skriptknoten verwenden jetzt Node.js 24; Skripte, die vom Verhalten oder der Kompatibilität von Node.js 22 abhängen, müssen gegebenenfalls angepasst werden.
+
+</Update>
+
+<span id="changelog-labels" data-date-picker-label="Zum Datum springen" hidden />
+
+[Neueste Versionen](/de/changelog)
