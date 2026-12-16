@@ -380,15 +380,30 @@ export async function deliver(item, alreadySent) {
   }
 }
 
+function articleBody(text) {
+  return text
+    ?.match(/^---\r?\n[\s\S]+?\r?\n---\r?\n([\s\S]*)$/)?.[1]
+    ?.replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/\s+/g, "");
+}
+
 // For corrections that need a screenshot or more than a paragraph, a
 // maintainer can finish the task in a normal bilingual review. Observe
 // only the agreed branch, after merge. Never write to it or trust PR text.
 export async function reconcile(item) {
   checkItem(item);
   const branch = `next-guide/review/${item.page}-${item.id}`;
-  const pulls = await github(
-    "pulls?state=closed&head=" + encodeURIComponent("teableio:" + branch),
-  );
+  const pulls = [];
+  for (let page = 1; ; page++) {
+    const batch = await github(
+      "pulls?state=closed&head=" +
+        encodeURIComponent("teableio:" + branch) +
+        "&per_page=100&page=" +
+        page,
+    );
+    pulls.push(...batch);
+    if (batch.length < 100) break;
+  }
   const merged = pulls.filter(
     (pr) =>
       pr.state === "closed" &&
@@ -397,6 +412,7 @@ export async function reconcile(item) {
       pr.head.repo?.full_name === repository &&
       pr.base?.repo?.full_name === repository &&
       (pr.base.ref === guide || pr.base.ref === "main") &&
+      hash.test(pr.base.sha) &&
       pr.user?.type === "User" &&
       Number.isSafeInteger(pr.number) &&
       hash.test(pr.head?.sha) &&
@@ -404,6 +420,7 @@ export async function reconcile(item) {
   );
   if (merged.length !== 1) return;
   const pr = merged[0];
+  if ((await target())?.base !== pr.base.ref) return;
   const files = await github(`pulls/${pr.number}/files?per_page=100`);
   const paths = languages.map((lang) => file(lang, item.page));
   if (
@@ -417,9 +434,21 @@ export async function reconcile(item) {
   );
   if (history.status !== "ahead") return;
   for (const path of paths) {
-    const previous = await read(item.source, path);
+    const original = articleBody(await read(item.source, path));
+    const previous =
+      item.source === pr.base.sha
+        ? original
+        : articleBody(await read(pr.base.sha, path));
     const revised = await read(pr.head.sha, path);
-    if (!previous || !revised || revised === previous) return;
+    const body = articleBody(revised);
+    if (
+      !original ||
+      !previous ||
+      !body ||
+      body === previous ||
+      body === original
+    )
+      return;
     if ((await read(pr.merge_commit_sha, path)) !== revised) return;
   }
   await receipt("guideReceipt", {

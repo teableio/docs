@@ -320,7 +320,7 @@ test("only a merged same-repository review of both pages on the recorded baselin
     state: "closed",
     merged_at: "2026-12-15T12:00:00Z",
     head: { ref: "next-guide/review/api-4", repo, sha: head },
-    base: { ref: "codex/teable-next-user-guide", repo },
+    base: { ref: "codex/teable-next-user-guide", repo, sha: original },
     merge_commit_sha: merge,
   };
   const item = { id: 4, page: "api", source: original };
@@ -332,6 +332,8 @@ test("only a merged same-repository review of both pages on the recorded baselin
   });
   let prs = [pull],
     history = "ahead",
+    published = false,
+    cosmetic = false,
     touched = ["zh", "en"],
     stale = false,
     lost = false;
@@ -358,8 +360,14 @@ test("only a merged same-repository review of both pages on the recorded baselin
         "teableio:next-guide/review/api-4",
       );
       assert.equal(u.searchParams.get("state"), "closed");
-      return Response.json(prs);
+      assert.equal(u.searchParams.get("per_page"), "100");
+      const offset = (Number(u.searchParams.get("page")) - 1) * 100;
+      return Response.json(prs.slice(offset, offset + 100));
     }
+    if (path.startsWith("git/ref/heads/"))
+      return Response.json({
+        object: { sha: path.endsWith("/main") ? "9".repeat(40) : original },
+      });
     if (path === "pulls/82/files")
       return Response.json(
         touched.map((l) => ({
@@ -372,11 +380,17 @@ test("only a merged same-repository review of both pages on the recorded baselin
     if (path.startsWith("contents/")) {
       const sha = u.searchParams.get("ref"),
         lang = path.split("/")[1];
+      if (path.endsWith("/start.mdx") && sha === "9".repeat(40) && !published)
+        return new Response(null, { status: 404 });
       const modified =
         sha !== original &&
         !(stale && lang === "zh") &&
         !(lost && sha === merge && lang === "en");
-      const text = source[lang] + (modified ? "\nCorrected paragraph.\n" : "");
+      const text =
+        modified && lang === "en" && cosmetic
+          ? source[lang].replace("title: Guide", "title: New guide") +
+            "\n\n<!-- note -->\n"
+          : source[lang] + (modified ? "\nCorrected paragraph.\n" : "");
       return Response.json({
         type: "file",
         size: text.length,
@@ -389,6 +403,7 @@ test("only a merged same-repository review of both pages on the recorded baselin
   for (const list of [
     [],
     [pull, pull],
+    [pull, ...Array(99).fill({ ...pull, merged_at: null }), pull],
     [{ ...pull, merged_at: null }],
     [{ ...pull, state: "open" }],
     [{ ...pull, base: { ...pull.base, ref: "other" } }],
@@ -400,6 +415,12 @@ test("only a merged same-repository review of both pages on the recorded baselin
     await reconcile(item);
   }
   prs = [pull];
+  published = true;
+  await reconcile(item);
+  published = false;
+  cosmetic = true;
+  await reconcile(item);
+  cosmetic = false;
   touched = ["zh"];
   await reconcile(item);
   touched = ["zh", "en"];
