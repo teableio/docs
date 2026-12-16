@@ -1,0 +1,31 @@
+name: Review Teable Next help edits
+on:
+  schedule:
+    - cron: "47 2,6,10,14,18,22 * * *"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: next-guide-edits
+  cancel-in-progress: false
+
+jobs:
+  propose:
+    if: github.ref == 'refs/heads/main' && github.repository == 'teableio/docs'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Only run this repository's trusted main-branch script. Proposed MDX
+      # and the draft guide are read as text, never checked out or executed.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - run: node --test scripts/next-guide-edits.test.mjs
+      - run: node scripts/next-guide-edits.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
