@@ -1,0 +1,29 @@
+---
+title: "Projektaktionen aus einem anderen System aufrufen"
+sidebarTitle: "API und MCP"
+description: "Testen Sie Methoden mit Ihrem Konto, begrenzen Sie die Rechte einer Integration und reagieren Sie auf Anfragelimits."
+---
+
+Für das Lager genügt eine Leseaktion, die nur Produkte und verfügbare Mengen zurückgibt. Einkaufspreise bleiben intern.
+
+## Zuerst einen Lesezugriff testen
+
+Suchen Sie unter **Einstellungen → API** eine Methode. Prüfen Sie Eingaben und Ausgabe, tragen Sie Beispielwerte ein und wählen Sie **Senden**. Schreibzugriffe ändern echte Daten. Für einen reinen Eingabetest verwenden Sie den [Testlauf der Aktion](/de/basic/next/actions).
+
+## Einen Dienst anschließen
+
+Kopieren Sie unter **Endpunkte** die API-, OpenAPI- oder MCP-Adresse. Pro Methode stehen Beispiele für cURL, JavaScript und Python bereit.
+
+Verwenden Sie eigene Zugangsdaten für das Lager und beschränken Sie den Zugriff auf die Bestandsabfrage.
+
+Die Beispiele lesen `TEABLE_TOKEN` aus einer serverseitigen Umgebungsvariablen. Für Ihre KI nutzen Sie die [Verbindungsanleitung](/de/basic/next/connect).
+
+## Zu viele Anfragen
+
+Das Limit ist standardmäßig ausgeschaltet. Legen Sie bei Bedarf die Zahl der Anfragen pro Aufrufer und zehn Sekunden fest. Apps, API, CLI und MCP teilen sich das Kontingent. Beachten Sie bei `429` den Wert von `Retry-After`. Prüfen Sie unklare Schreibvorgänge im Verlauf.
+
+<img
+  src="/images/docs/next/2026-12-16-api-request-limit.png"
+  alt="Limit pro Aufrufer für jeweils zehn Sekunden"
+  className="docs-screenshot"
+/>
