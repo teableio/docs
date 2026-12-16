@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 const repository = "teableio/docs";
 const guide = "codex/teable-next-user-guide";
 const pm = "https://web--pm.teable.site/release-api/receipt";
-export const languages = "zh en ru de fr es it ja tr uk ar".split(" ");
+export const languages = ["zh", "en"];
 const file = (lang, page) => `${lang}/basic/next/${page}.mdx`;
 const hash = /^[a-f0-9]{40}$/;
 const key = (item) =>
@@ -304,14 +304,14 @@ async function propose(item) {
       }));
     requireReview(
       files.length === languages.length,
-      "部分译文没有同步更改，请核对语义。",
+      "中英文没有同步更改，请核对语义。",
     );
     const tree = await github("git/trees", {
       base_tree: parent.tree.sha,
       tree: files,
     });
     const commit = await github("git/commits", {
-      message: "docs(next): clarify " + item.page + " across languages",
+      message: "docs(next): clarify " + item.page + " in Chinese and English",
       parents: [sha],
       tree: tree.sha,
     });
@@ -347,7 +347,7 @@ async function propose(item) {
     head: branch,
     base,
     title: "Teable Next · " + item.page + " — clarify a step in the guide",
-    body: "One step in an existing task has changed. Check the instructions against the current interface, including names, permissions and results. The corresponding paragraphs in all languages are included for review.",
+    body: "One step in an existing task has changed. Check the instructions against the current interface, including names, permissions and results. Only the Chinese and English paragraphs are included for review.",
     draft: true,
   });
   await report(item, pull);
