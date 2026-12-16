@@ -383,7 +383,7 @@ export async function deliver(item, alreadySent) {
 function articleBody(text) {
   return text
     ?.match(/^---\r?\n[\s\S]+?\r?\n---\r?\n([\s\S]*)$/)?.[1]
-    ?.replace(/<!--[\s\S]*?-->/g, "")
+    ?.replace(/<!--[\s\S]*?-->|\{\s*\/\*[\s\S]*?\*\/\s*\}/g, "")
     .replace(/\s+/g, "");
 }
 

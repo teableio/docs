@@ -333,7 +333,7 @@ test("only a merged same-repository review of both pages on the recorded baselin
   let prs = [pull],
     history = "ahead",
     published = false,
-    cosmetic = false,
+    cosmetic = "",
     touched = ["zh", "en"],
     stale = false,
     lost = false;
@@ -388,8 +388,7 @@ test("only a merged same-repository review of both pages on the recorded baselin
         !(lost && sha === merge && lang === "en");
       const text =
         modified && lang === "en" && cosmetic
-          ? source[lang].replace("title: Guide", "title: New guide") +
-            "\n\n<!-- note -->\n"
+          ? source[lang].replace("title: Guide", "title: New guide") + cosmetic
           : source[lang] + (modified ? "\nCorrected paragraph.\n" : "");
       return Response.json({
         type: "file",
@@ -418,9 +417,16 @@ test("only a merged same-repository review of both pages on the recorded baselin
   published = true;
   await reconcile(item);
   published = false;
-  cosmetic = true;
-  await reconcile(item);
-  cosmetic = false;
+  for (const note of [
+    "\n\n",
+    "\n<!-- note -->\n",
+    "\n{/* note */}\n",
+    "\n{ /* line 1\nline 2 */ }\n",
+  ]) {
+    cosmetic = note;
+    await reconcile(item);
+  }
+  cosmetic = "";
   touched = ["zh"];
   await reconcile(item);
   touched = ["zh", "en"];
