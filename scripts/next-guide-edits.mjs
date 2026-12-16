@@ -44,7 +44,7 @@ export function paragraph(value) {
   )
     return false;
   if (
-    /(?:\d[ ().+\-]*){8,}|(?:[\p{L}\d-]+\.)+(?:[a-z]{2,20})(?![a-z])|(?:https?|data|javascript):|(?:^|\s)www\.|(?:bse|tbl|fld|usr|rec|prj)[A-Za-z0-9]{12,}|(?:ghp_|github_pat_|sk-|xox[baprs]-|AKIA)[a-z0-9_]+|[A-Za-z0-9_-]{32,}/iu.test(
+    /(?:\p{Nd}[ ().+\-]*){8,}|(?:[\p{L}\d-]+\.)+(?:[a-z]{2,20})(?![a-z])|(?:https?|data|javascript):|(?:^|\s)www\.|(?:bse|tbl|fld|usr|rec|prj)[A-Za-z0-9]{12,}|(?:ghp_|github_pat_|sk-|xox[baprs]-|AKIA)[a-z0-9_]+|[A-Za-z0-9_-]{32,}/iu.test(
       value,
     )
   )

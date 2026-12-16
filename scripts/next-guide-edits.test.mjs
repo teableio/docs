@@ -131,6 +131,8 @@ test("requires top-level prose and rejects contact data before creating any ref"
   }
   for (const s of [
     "拨打 13800000000。",
+    "拨打 １３８００００００００。",
+    "اتصل بالرقم ١٣٨٠٠٠٠٠٠٠٠.",
     "打开 projects.example.cn/dev。",
     "在 bseExample0123456789 项目中查看。",
     "拨打 +1 (555) 000-0000。",
