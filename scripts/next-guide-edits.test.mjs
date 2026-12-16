@@ -16,7 +16,7 @@ const source = local(
 const before = "Set a scope zh.";
 const edits = local((lang) => `Choose **Read** and copy the key once ${lang}.`);
 
-test("aligns and replaces one task paragraph in every language without touching markup", () => {
+test("aligns and replaces one task paragraph in Chinese and English without touching markup", () => {
   const data = align(source, before);
   assert.equal(data.index, 3);
   const output = replace(source, before, edits);
@@ -34,16 +34,16 @@ test("holds when the reference paragraph is stale, repeated, or no longer at the
     { ...source, zh: source.zh + "\n" + before + "\n" },
     {
       ...source,
-      fr: source.fr.replace(
+      en: source.en.replace(
         "## Access",
         "## New\n\nEarlier paragraph.\n\n## Access",
       ),
     },
     {
       ...source,
-      ar: source.ar.replace("Set a scope ar.", "[API](http://example.org)"),
+      en: source.en.replace("Set a scope en.", "[API](http://example.org)"),
     },
-    { ...source, uk: null },
+    { ...source, en: null },
   ])
     assert.throws(() => replace(variant, before, edits));
 });
@@ -76,7 +76,7 @@ test("only bounded paragraphs with inline identifiers and bold labels are accept
   }
   assert.ok(paragraph("把 **API Key** 存在服务端环境变量 `TEABLE_TOKEN` 中。"));
   assert.ok(paragraph("Nur **Lesen** für `records.*` auswählen."));
-  assert.throws(() => replace(source, before, { ...edits, it: null }));
+  assert.throws(() => replace(source, before, { ...edits, en: null }));
   assert.throws(() => replace(source, before, null));
 });
 
@@ -215,7 +215,7 @@ test("records the proposed commit before creating the branch and refuses a diffe
       return Response.json({ object: { sha } });
     if (path.startsWith("contents/")) {
       const lang = path.split("/")[1];
-      if (missing && lang === "uk") return empty.clone();
+      if (missing && lang === "en") return empty.clone();
       return Response.json({
         type: "file",
         size: 200,
@@ -229,7 +229,10 @@ test("records the proposed commit before creating the branch and refuses a diffe
     if (path === "git/commits/" + proof)
       return Response.json({ parents: [{ sha }] });
     if (path === "git/trees") {
-      assert.equal(body.tree.length, 11);
+      assert.deepEqual(
+        body.tree.map((f) => f.path),
+        ["zh/basic/next/api.mdx", "en/basic/next/api.mdx"],
+      );
       for (const row of body.tree) {
         const lang = row.path.split("/")[0];
         assert.equal(
@@ -295,4 +298,12 @@ test("standalone examples and warnings remain untouched next to prose", () => {
   assert.ok(result.en.includes("> Example"));
   assert.ok(result.zh.includes("<Warning>"));
   assert.throws(() => align(pages, "> Example"));
+});
+
+test("the guide only proposes Chinese and English, even when other locale inputs are present", () => {
+  const next = replace({ ...source, other: "leave this untouched" }, before, {
+    ...edits,
+    other: "ignore",
+  });
+  assert.deepEqual(Object.keys(next), ["zh", "en"]);
 });
