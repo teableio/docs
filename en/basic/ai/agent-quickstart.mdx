@@ -1,0 +1,307 @@
+---
+title: "AI agent quickstart: build a Teable project with the CLI"
+description: "A step-by-step guide for AI agents: install the Teable CLI, sign in, create a project with tables, stage records for human review, push them and roll the whole run back."
+sidebarTitle: "Agent Quickstart"
+---
+
+This page is written for an AI agent, such as Claude Code, Codex or Cursor, that can run shell commands. Follow it from top to bottom. It builds a small CRM, companies and their contacts, in a new Teable project; replace the names, fields and records with what the person you work for asked for.
+
+## When to use Teable
+
+Use Teable when an AI agent is building an app or internal tool that a team will run on: it needs a real database (every table is Postgres), sign-in for teammates or outside users such as customers and suppliers, roles that decide which views, records and fields each person can see or edit, record history, and automations such as approval notifications. The agent works through the Teable CLI, MCP server or REST API, and people review and edit the same tables in a spreadsheet-like interface. Don't use Teable for one-off prototypes, static pages, single-user scripts or data that never leaves one machine; a local file or SQLite is simpler there.
+
+## Before you start
+
+- Most commands print one JSON object on stdout; progress and warnings go to stderr. `teable db` commands print readable text instead, and JSON (`{"ok": true, "data": …}` or `{"ok": false, "error": {"code": …, "message": …}}`) when you add `--json`.
+- A command can print `"success": false` and still exit with code 0. Check `success` before you continue, and read `error` and `hint`.
+- Add `--pretty` to indent JSON. `teable <command> --help` lists every flag.
+- IDs start with a fixed prefix: `spc` space, `bse` project (called base in the CLI and API), `tbl` table, `fld` field, `viw` view, `rec` record. See [Getting IDs](/en/api-doc/get-id).
+- An API error carries a `code`, such as `restricted_resource`. Look it up in [API error codes](/en/api-doc/error-code).
+- Commands use the directory they run in: run each one in the directory its step names. If your shell does not keep its working directory between commands, start each command with `cd`.
+- Stop and ask the person three times: to approve sign-in (step 2), to approve the reviewed changes (step 7) and before an undo (step 9).
+
+The example outputs below are shortened. IDs such as `bseCRM` and `tblContacts` are placeholders, and revision numbers depend on the project: always use the values from your own output.
+
+## 1. Install the CLI
+
+The CLI needs Node.js 22 or later.
+
+```bash
+npm install -g @teable/cli
+teable --version
+```
+
+If you cannot install global packages, run each command as `npx -y @teable/cli@latest <command>` instead of `teable <command>`.
+
+## 2. Sign in
+
+```bash
+teable auth status
+```
+
+```json
+{
+  "authType": "pat",
+  "hasToken": false,
+  "tokenPreview": null,
+  "endpoint": "https://app.teable.ai"
+}
+```
+
+If `hasToken` is `true`, `refreshTokenExpired` is not `true` and `endpoint` is the Teable the person uses, go to step 3. Otherwise sign in. The `TEABLE_TOKEN`, `TEABLE_PAT` and `TEABLE_ENDPOINT` environment variables override the saved login: if any is set, it decides which account and Teable the commands use.
+
+```bash
+teable auth login
+```
+
+The CLI opens Teable's consent page in a browser and also prints its URL. Send the URL to the person and ask them to approve. The command returns by itself after they approve, and gives up after 2 minutes. It saves the tokens to `~/.teable/cli/config.json` and refreshes them when they expire.
+
+When the person's browser cannot reach the machine you run on, for example over SSH, in a container, in a cloud IDE or in a remote sandbox, sign in with a device code instead:
+
+```bash
+teable auth login --device-code
+```
+
+```text
+Signing in to: https://app.teable.ai
+
+Follow these steps to sign in with device code authorization:
+
+1. Open this link in your browser and sign in
+   https://app.teable.ai/oauth/device
+
+2. Enter this one-time code (expires in 15 minutes)
+   BCDF-GHJK
+
+Device codes are a common phishing target. Never share this code.
+
+Waiting for approval...
+```
+
+Send the link and the code to the person. The command returns after they approve.
+
+For self-hosted Teable, add `--endpoint https://teable.example.com` to `teable auth login`. When no person is available to approve, as in CI, use a personal access token. [Sign in an AI agent](/en/basic/ai/agent-auth) compares the three methods.
+
+## 3. Create a project
+
+A project belongs to a space. Use the space the person names: its ID starts with `spc` and appears in the space's URL. Otherwise, list the projects you can access and read their `spaceId`:
+
+```bash
+teable base list
+```
+
+```json
+{"offset":0,"hasMore":false,"bases":[{"id":"bseSales","name":"Sales","spaceId":"spcTeam","icon":null,"role":"owner"}]}
+```
+
+If the projects belong to more than one space, or `hasMore` is `true`, ask the person which space to use. The CLI cannot create spaces; a person creates them in the Teable web app.
+
+Create the project in a new directory, then link the directory to the project so that commands run there need no `--base-id`:
+
+```bash
+mkdir crm && cd crm
+teable base create --space-id spcTeam --name "Customer CRM"
+```
+
+```json
+{"id":"bseCRM","name":"Customer CRM","spaceId":"spcTeam","icon":null}
+```
+
+```bash
+teable link bseCRM
+```
+
+```json
+{"success":true,"baseId":"bseCRM","configFile":"/home/you/crm/.teable/cli/config.json","message":"Linked this directory to project bseCRM. Commands run here default to it."}
+```
+
+A `TEABLE_BASE_ID` environment variable overrides the link. If it is set, unset it for this work.
+
+## 4. Turn on history and open a working copy
+
+```bash
+teable db clone bseCRM ./data
+```
+
+```text
+Cloned Customer CRM (bseCRM) at revision 1 [v2-vcs]
+Directory: /home/you/crm/data
+Database: .teable/vcs/pglite
+Cloned at: 2026-12-16T08:00:00.000Z
+Contents: 0 table(s), 0 field(s), 0 view(s), 0 record(s)
+```
+
+This does two things:
+
+- It turns on revision history for the project. From now on, changes to the project's tables, fields, views and records are recorded as numbered revisions. Note the revision in the first line, `1` here: it is the restore point for step 9. With `--json`, the number is `data.snapshot.revision`.
+- It makes `data` a working copy: a local database with the project's content. Record commands run in `data` with `--local` change only the local copy, and nothing they change reaches the live project until you push it in step 7. Other commands, such as `teable base create`, still change the live project.
+
+`[v2-vcs]` means revision history is on. If the brackets show anything else, this Teable deployment cannot stage changes or undo them: stop and tell the person before you write anything.
+
+## 5. Create tables and fields
+
+Run these in `crm`, the linked directory, not in `data`. They change the live project, and revision history records them, so step 9 can undo them.
+
+```bash
+teable table create --name Companies --fields '["Name:text","Industry:sel:Retail,Software,Manufacturing","Website:text"]'
+```
+
+```json
+{"success":true,"tableId":"tblCompanies","hint":"Created table \"Companies\" with 3 field(s)","context":{"tableId":"tblCompanies","tableName":"Companies","fields":["fldCoName:Name:text","fldIndustry:Industry:sel","fldWebsite:Website:text"],"views":[{"id":"viwCompanies","name":"Grid view","type":"grid"}]}}
+```
+
+The first field is the primary field. Each field is `Name:type`, or `Name:type:options` for choices. Types: `text`, `long`, `num`, `date`, `check`, `rate`, `sel:A,B`, `mul:A,B`, `user`, `file`, `auto`, `created`, `modified`.
+
+Add a second table and link it to the first:
+
+```bash
+teable table create --name Contacts --fields '["Name:text","Email:text","Phone:text"]'
+teable field create --table-id tblContacts --name Company --type link --options '{"foreignTableId":"tblCompanies"}'
+```
+
+```json
+{"success":true,"field":"fldCompany:Company:link","hint":"Created link field"}
+```
+
+For formulas, lookups, rollups and the options of other field types, run `teable field create --help`.
+
+## 6. Write records in the working copy
+
+Move into the working copy and bring the new tables into it:
+
+```bash
+cd data
+teable db pull
+```
+
+```text
+Pulled revision 1 -> 4 (auto-merged: 0)
+```
+
+Write the records in `data`. `--local` makes a command fail instead of writing to the live project when it runs anywhere else. Field keys can be field names or field IDs, and a link cell takes the primary field value of the record it links to:
+
+```bash
+teable record create --local --table-id tblCompanies --records '[{"fields":{"Name":"Acme","Industry":"Retail"}},{"fields":{"Name":"Globex","Industry":"Software"}}]'
+```
+
+```json
+{"success":true,"recordsCreated":2,"recordIds":["recAcme","recGlobex"],"hint":"Created 2 record(s)"}
+```
+
+```bash
+teable record create --local --table-id tblContacts --records '[{"fields":{"Name":"Ada Lovelace","Email":"ada@example.com","Company":"Acme"}}]'
+```
+
+These records exist only in `data` so far. `teable record get --local --table-id tblCompanies` run in `data` reads them back from the working copy.
+
+## 7. Get the changes reviewed, then apply them
+
+In `data`, show the person everything the working copy would change:
+
+```bash
+teable db diff
+```
+
+```text
+Customer CRM (bseCRM)
+Base r4  Upstream r4
+
+Working copy / Companies
+@@ recAcme @@
++ {"fldCoName":"Acme","fldIndustry":"Retail"}
+@@ recGlobex @@
++ {"fldCoName":"Globex","fldIndustry":"Software"}
+
+Working copy / Contacts
+…
+```
+
+Values are keyed by field ID; when you summarize them for the person, map the IDs to names with the field lists from step 5. Wait for the person's explicit approval. Without it, do not push.
+
+After approval, check the push on the server, then apply it, still in `data`:
+
+```bash
+teable db push --dry-run
+teable db push -m "Add 2 companies and 1 contact"
+```
+
+```text
+Pushed: revision 4 -> 5 (commit …)
+Changes: +3 records
+```
+
+If the push is rejected because the live project changed since your last pull, run `teable db pull`, resolve any conflicts it reports (`teable db conflicts`, `teable db resolve`), run `teable db diff` again and get the merged result approved.
+
+### Deleting or reshaping live data
+
+Preview a write that deletes or changes existing data in the live project, such as deleting records, tables or fields or converting a field's type, before you run it. Run previews in `crm`:
+
+```bash
+teable operation capabilities
+teable operation preview --request '{"operation":"records.bulkDelete","input":{"tableId":"tblContacts","recordIds":["recAda"]},"options":{"detail":"full"}}'
+```
+
+```json
+{"ok":true,"data":{"operation":"records.bulkDelete","outcome":"ready","effects":[{"code":"records.bulkDelete.rows","kind":"record.delete","resource":{"visibility":"authorized","kind":"table","id":"tblContacts","name":"Contacts"},"measures":{"affectedRows":{"basis":"exact","value":1,"unit":"rows"}}}],"blockers":[],"warnings":[],"coverage":{"known":["write-input","record-selection","existing-records","explicit-record-ids","record-write-policy"],"unknown":[]}}}
+```
+
+`teable operation capabilities` lists the operations that can be previewed. A preview changes nothing:
+
+- `"outcome": "ready"` exits with code 0. Show the effects to the person; after they approve, run the usual command, for example `teable record delete`.
+- `"blocked"` exits with code 1: do not run the write.
+- `"incomplete"` exits with code 1: explain the entries in `coverage.unknown` to the person and ask before you write.
+
+## 8. Read the result back
+
+Run this in `crm`, not in `data`, so that it reads the live project:
+
+```bash
+teable record get --table-id tblCompanies
+```
+
+```json
+{"success":true,"total":2,"format":"tabular","header":["id","Name","Industry"],"rows":[["recAcme","Acme","Retail"],["recGlobex","Globex","Software"]],"meta":{"fields":{"Name":{"id":"fldCoName","type":"singleLineText"},"Industry":{"id":"fldIndustry","type":"singleSelect"}}}}
+```
+
+A field that is empty in every returned record, `Website` here, is left out of `header`. To summarize what the run changed in the live project, compare the restore point from step 4 with the current revision; add `--json` for the full patch:
+
+```bash
+teable db diff --from r1 --to r5
+```
+
+The people you work for see the same tables in the Teable web app.
+
+## 9. Undo the whole run
+
+To return the project to the state it had at the restore point, preview a rollback from `crm`. Name the project explicitly, so the rollback cannot reach another one:
+
+```bash
+teable db rollback --base-id bseCRM --to r1 --json
+```
+
+```json
+{"ok":true,"data":{"dryRun":true,"revision":1,"headRevision":5,"confirmation":"3f9c…","summary":{"tablesAdded":0,"tablesDeleted":2,"tablesRenamed":0,"fieldsAdded":0,"fieldsUpdated":0,"fieldsDeleted":0,"viewsAdded":0,"viewsUpdated":0,"viewsDeleted":0,"recordsAdded":0,"recordsUpdated":0,"recordsDeleted":0,"cellChanges":0}}}
+```
+
+The real output also has `patch`, the full list of changes. Without `--json` the same preview is readable text. Nothing has changed yet: show the preview to the person, and after they agree, confirm with the `confirmation` value:
+
+```bash
+teable db rollback --base-id bseCRM --to r1 --confirm 3f9c… --json
+```
+
+```json
+{"ok":true,"data":{"dryRun":false,"result":{"ok":true,"dryRun":false,"baseId":"bseCRM","baseRevision":5,"newRevision":6,"rebased":false}}}
+```
+
+- A rollback returns the whole project to the restore point. It also undoes changes that other people made since then: look for them in `patch`, and point them out to the person before they confirm.
+- A rollback adds a new revision, `6` here. History is kept, so a rollback can itself be rolled back.
+- The project itself stays. To remove it, the person deletes it in the Teable web app.
+- The confirmation belongs to the project as it was when you previewed. If the project changes before you confirm, the command fails with `vcs.stale_rollback_preview`: preview again.
+- Rollback needs permission to change the project and access to all of its data. A role limited to some records or fields gets `vcs.history_forbidden`. A login without the record history permission gets `vcs.missing_history_scope`: run `teable auth login` again, or use a token that has the permission.
+- The working copy in `data` is now behind the live project. Run `teable db pull` in it before you use it again, or delete it.
+
+## Next steps
+
+- [Sign in an AI agent](/en/basic/ai/agent-auth): OAuth, device code and personal access tokens, and when to use each.
+- [Connect AI agents with Teable Skill or MCP](/en/basic/ai/teable-skill): the Teable skill teaches an agent the rest of the CLI, including views, automations and apps.
+- [API error codes](/en/api-doc/error-code): what each error `code` means and how to fix it.
