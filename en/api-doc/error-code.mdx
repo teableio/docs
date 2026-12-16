@@ -1,6 +1,6 @@
 ---
 title: "API error codes and HTTP status responses"
-description: "Interpret Teable API success and error responses, including 400, 401, 403, 404, 500 and 503. Use the JSON error body to identify request failures."
+description: "Look up Teable API error codes by HTTP status: what each code means, common causes, how to fix it and which Teable CLI command helps."
 sidebarTitle: "Error Codes"
 ---
 
@@ -23,6 +23,10 @@ Error responses will return a JSON-encoded body containing error and information
 }
 ```
 
+`message` explains this occurrence of the error. `code` is stable: use it in your code and to find the matching section below. Every code has its own anchor, the code with each `_` replaced by `-`; for example, `restricted_resource` is at [#restricted-resource](#restricted-resource).
+
+A timeout, a `5xx` status or `network_error` does not mean the request was not applied. Before you retry a write, such as creating records, read the data to check whether it went through; reads are safe to retry.
+
 ## Success Status Codes
 
 ### 200 OK
@@ -39,23 +43,248 @@ The request has been successfully completed and a new resource has been created.
 
 The request body cannot be parsed as `JSON`, or the input body parameters do not meet specification requirements.
 
+#### `validation_error` {#validation-error}
+
+The request body or its parameters do not match what the endpoint expects.
+
+- **Common causes**: a required parameter is missing; a field name or ID does not exist in the table; a cell value has the wrong type, such as text in a number field; the body is not valid JSON.
+- **How to fix**: read `message`, which names the parameter at fault. Check the field names, IDs and value types, then send the request again.
+- **CLI**: `teable field get --table-id <tableId>` lists field names, IDs and types; `teable <command> --help` describes each flag.
+
+#### `invalid_captcha` {#invalid-captcha}
+
+The email verification code is wrong or has expired.
+
+- **Common causes**: a mistyped code, or an old code during sign-up, sign-in or an email change.
+- **How to fix**: request a new code and enter it before it expires.
+- **CLI**: not used by the CLI. An agent signs in with `teable auth login`; see [Sign in an AI agent](/en/basic/ai/agent-auth).
+
+#### `invalid_credentials` {#invalid-credentials}
+
+The email or password is incorrect.
+
+- **Common causes**: a wrong email or password at password sign-in, or a wrong current password when changing it.
+- **How to fix**: check the email and password, or reset the password. Do not give a password to an AI agent: use OAuth or a personal access token.
+- **CLI**: `teable auth login` signs in through the browser without a password.
+
+#### `automation_node_parse_error` {#automation-node-parse-error}
+
+The configuration of an automation trigger or action cannot be read.
+
+- **Common causes**: testing a step whose configuration is incomplete or refers to a table, field or earlier output that no longer exists; the step at fault may be the one under test or one before it.
+- **How to fix**: open the step named in `message`, complete or correct its configuration, then test it again.
+- **CLI**: `teable automation get` shows the steps; `teable automation test-node` tests one step.
+
+#### `automation_node_need_test` {#automation-node-need-test}
+
+A step that this step depends on has not passed a test.
+
+- **Common causes**: testing a step before the earlier steps it reads from, or an earlier action failing its test.
+- **How to fix**: test the steps in order, starting from the trigger, and fix any step that fails.
+- **CLI**: `teable automation test-node`.
+
+#### `automation_node_test_outdated` {#automation-node-test-outdated}
+
+An earlier step changed after its last test, so its test result no longer applies.
+
+- **Common causes**: editing a trigger or action after testing it, then testing a later step.
+- **How to fix**: test the changed step again, then the steps after it.
+- **CLI**: `teable automation test-node`.
+
 ### 401 Unauthorized
 
 Unauthorized access to the API.
+
+#### `unauthorized` {#unauthorized}
+
+The request carries no valid credentials.
+
+- **Common causes**: the `Authorization` header is missing or malformed; the personal access token is mistyped, expired or deleted; an OAuth access token expired and was not refreshed; the account was deactivated.
+- **How to fix**: send `Authorization: Bearer <token>` with a valid token. Create a new [personal access token](/en/api-doc/token), refresh the OAuth token, or sign in again.
+- **CLI**: `teable auth status` shows which credentials the CLI uses; `teable auth login` signs in again.
+
+#### `unauthorized_share` {#unauthorized-share}
+
+A password-protected share link has not been unlocked.
+
+- **Common causes**: opening a shared view or project that has a password without entering it, or after that session expired.
+- **How to fix**: open the share link in a browser and enter its password. To work with the data from code, use a personal access token or OAuth on the project instead of the share link.
+- **CLI**: not used by the CLI, which works with signed-in accounts and tokens.
+
+### 402 Payment Required
+
+The space's plan or credit balance does not cover the request.
+
+#### `payment_required` {#payment-required}
+
+The space's plan does not include this feature, or a plan limit has been reached.
+
+- **Common causes**: more rows, attachment size, automation runs or emails than the plan allows, or a feature that needs a higher plan.
+- **How to fix**: compare usage with the plan's limits, then upgrade the plan or reduce usage.
+- **CLI**: `teable usage` shows the space's plan and limits; current usage is shown to space owners only.
+
+#### `credit_limit_exceeded` {#credit-limit-exceeded}
+
+The space has used up its AI credits.
+
+- **Common causes**: AI chat, AI fields, AI automation steps or image generation after the credits for the cycle run out.
+- **How to fix**: wait for the next cycle, buy more credits, upgrade the plan, or use your own model provider with a [custom model](/en/basic/ai/custom-model).
+- **CLI**: `teable usage` shows the credits left this cycle.
 
 ### 403 Forbidden
 
 Attempting to access a protected resource with API credentials that lack the necessary permissions.
 
+#### `restricted_resource` {#restricted-resource}
+
+The credentials are valid, but they do not allow this action on this resource.
+
+- **Common causes**: the account's role is too low, for example a viewer trying to edit; the personal access token lacks the permission or does not include this space or project; the OAuth app was not granted the scope; an Authority Matrix role hides the table, record or field.
+- **How to fix**: `message` names the missing permission. Ask an owner for a higher role, or create a token that has the permission and covers the project.
+- **CLI**: `teable auth status` shows the OAuth scopes; `teable base list` shows your `role` in each project; `teable authority get` shows the project's Authority Matrix.
+
 ### 404 Not Found
 
 Route or resource not found. This error is returned when accessing a non-existent resource path or when the request method doesn't match.
+
+#### `not_found` {#not-found}
+
+The resource does not exist, or the credentials cannot see it.
+
+- **Common causes**: a wrong or deleted ID; an ID from another project; a resource not shared with the account; a wrong URL path or HTTP method.
+- **How to fix**: check the IDs (see [Getting IDs](/en/api-doc/get-id)) and the request path and method.
+- **CLI**: `teable base list`, `teable table get`, `teable field get --table-id <tableId>` and `teable view get --table-id <tableId>` list the IDs you can use.
+
+#### `view_not_found` {#view-not-found}
+
+The view does not exist. This code is reserved: current versions report a missing view as `not_found`.
+
+- **Common causes**: a deleted view, or a view ID from another table.
+- **How to fix**: list the table's views and use an existing view ID.
+- **CLI**: `teable view get --table-id <tableId>`.
+
+### 408 Request Timeout
+
+#### `request_timeout` {#request-timeout}
+
+The operation took longer than the server waits.
+
+- **Common causes**: long-running work, such as an image generation task, that does not finish in time.
+- **How to fix**: for a long job, check its status instead of submitting it again. Retry other requests; for a write, first check whether it was applied.
+- **CLI**: `teable media get --id <taskId>` and `teable import status` report on jobs that are still running.
+
+### 409 Conflict
+
+#### `conflict` {#conflict}
+
+The request conflicts with the current state of the resource.
+
+- **Common causes**: the value must be unique and already exists, such as an email that is already registered; the project or space is busy with another operation, such as a database migration.
+- **How to fix**: read the current state, change the conflicting value or wait for the other operation to finish, then retry.
+- **CLI**: read the resource again, for example with `teable table get` or `teable record get`, before you retry.
+
+### 413 Payload Too Large
+
+#### `payload_too_large` {#payload-too-large}
+
+The request body or upload is larger than allowed.
+
+- **Common causes**: too many records or too large values in one request, a webhook payload above its limit, or storage that is full.
+- **How to fix**: split the data into smaller requests, or free up storage.
+- **CLI**: `teable upload-attachment` uploads files on their own; `teable import file` loads large CSV or Excel files.
+
+### 422 Unprocessable Entity
+
+#### `unprocessable_entity` {#unprocessable-entity}
+
+The request is well formed but cannot be processed.
+
+- **Common causes**: an AI step returned output that is not valid JSON, or an action needs verification first.
+- **How to fix**: read `message`. Retry AI steps, or simplify the prompt or the expected output; complete any verification it asks for.
+- **CLI**: retry the command; if it keeps failing, report it with `teable feedback`.
+
+### 424 Failed Dependency
+
+#### `failed_dependency` {#failed-dependency}
+
+A service that the request depends on failed.
+
+- **Common causes**: the mail server rejected an email; a connected GitHub or Stripe account changed or failed.
+- **How to fix**: check the service named in `message`, such as the SMTP settings or the connected account, then retry.
+- **CLI**: `teable integration list` shows connected accounts.
+
+### 429 Too Many Requests
+
+#### `too_many_requests` {#too-many-requests}
+
+Too many requests in a short time.
+
+- **Common causes**: the API rate limit; too many imports or exports at once; the email sending limit; repeated failed sign-ins.
+- **How to fix**: wait, then retry with increasing delays. When the response has a `Retry-After` header, wait at least that long. Run long jobs one at a time.
+- **CLI**: `teable import status` shows whether an import is still running.
+
+### 460 User Limit Exceeded
+
+#### `user_limit_exceeded` {#user-limit-exceeded}
+
+There is no seat left for another user.
+
+- **Common causes**: a self-hosted instance reached its license's seat limit, or a space has no purchased seat for a new billable collaborator.
+- **How to fix**: deactivate users you no longer need, or add seats or upgrade the license.
+- **CLI**: `teable usage` shows the space's plan and limits.
 
 ### 500 Internal Server Error
 
 The server encountered an unexpected condition.
 
+#### `internal_server_error` {#internal-server-error}
+
+An unexpected error occurred on the server.
+
+- **Common causes**: a defect or an unexpected state on the server.
+- **How to fix**: retry once; for a write, first check whether it was applied. If the error repeats, report it with the request, the time and `message`.
+- **CLI**: `teable feedback` sends a bug report.
+
+#### `unknown_error_code` {#unknown-error-code}
+
+The server returned an error that has no specific code. The response keeps its original HTTP status, which may be one not listed on this page.
+
+- **Common causes**: an unusual status, for example an HTTP method the endpoint does not accept.
+- **How to fix**: check the status and the request method and path, then retry. If the error repeats, report it.
+- **CLI**: `teable feedback`.
+
 ### 503 Service Unavailable
 
 The service is temporarily unavailable, possibly due to processing timeout or database connection failure.
 
+#### `database_connection_unavailable` {#database-connection-unavailable}
+
+The database is unavailable or busy.
+
+- **Common causes**: the database connection was lost or is overloaded; a temporary database conflict such as a deadlock; archived data is briefly unavailable; a space that uses its own database cannot reach it.
+- **How to fix**: retry after a short wait, with increasing delays; for a write, first check whether it was applied. For a space that uses its own database, check that database's connection.
+- **CLI**: run the same command again after a short wait.
+
+### 504 Gateway Timeout
+
+#### `gateway_timeout` {#gateway-timeout}
+
+A service behind Teable did not answer in time.
+
+- **Common causes**: the runtime that runs automation scripts did not respond, or an AI generation took too long.
+- **How to fix**: make the work smaller, for example fewer records per run or a shorter script, then retry; for a write, first check whether it was applied.
+- **CLI**: `teable automation get-run` shows the steps and errors of an automation run.
+
+## Client-side Codes
+
+### `network_error` {#network-error}
+
+No response came back from the server. Teable's web app and SDK report this with status `0`; the server never sends it.
+
+- **Common causes**: no network connection, a wrong endpoint, or a proxy or firewall blocking the request.
+- **How to fix**: check the connection and the Teable URL, then retry; for a write, first check whether it was applied.
+- **CLI**: `teable auth status` shows the endpoint the CLI calls.
+
+## Other Error Formats
+
+Endpoints under `/api/v2` return errors as `{"ok": false, "error": {"code": "…", "message": "…"}}`, with dotted codes such as `view.not_found` or `vcs.stale_rollback_preview`. The Teable CLI adds its own codes, such as `AUTH_ERROR` and `OUTPUT_TOO_LARGE`. These codes are not listed on this page: read `message`, which says what went wrong.
