@@ -68,6 +68,11 @@ function blocks(source) {
   // Limit automatic changes to top-level prose. Reject code, comments
   // and multi-paragraph MDX containers rather than trying to parse them.
   for (const block of parts.slice(1)) {
+    if (
+      /^> [^<>{}\n]+\n?$/u.test(block) ||
+      /^<Warning>\n[^<>{}\n]+\n<\/Warning>\n?$/u.test(block)
+    )
+      continue;
     if (/^<img\s[^<>]*\/>\s*$/u.test(block)) continue;
     requireReview(!/(?:^|\n)\s*(?:```|~~~)|[<>{}]/u.test(block));
   }
@@ -350,15 +355,17 @@ async function propose(item) {
 
 export async function deliver(item, alreadySent) {
   checkItem(item);
-  if (alreadySent) {
-    const number = item.link?.match(
-      /^https:\/\/github\.com\/teableio\/docs\/pull\/([1-9]\d*)$/,
-    )?.[1];
-    if (!number || !hash.test(item.proof))
-      throw Error("Missing delivery reference");
-    return report(item, await github("pulls/" + number));
-  }
+  let sent;
   try {
+    if (alreadySent) {
+      const number = item.link?.match(
+        /^https:\/\/github\.com\/teableio\/docs\/pull\/([1-9]\d*)$/,
+      )?.[1];
+      if (!number || !hash.test(item.proof))
+        throw Error("Missing delivery reference");
+      sent = Number(number);
+      return await report(item, await github("pulls/" + number));
+    }
     await propose(item);
   } catch (error) {
     if (!(error instanceof Hold)) throw error;
@@ -366,6 +373,7 @@ export async function deliver(item, alreadySent) {
       id: item.id,
       state: "待核实",
       ...(item.proof ? { proof: item.proof } : {}),
+      ...(sent ? { pull: sent } : {}),
       reason: error.message,
     });
   }

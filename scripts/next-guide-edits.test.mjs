@@ -176,6 +176,7 @@ test("records the proposed commit before creating the branch and refuses a diffe
       });
     }
     assert.equal(u.hostname, "api.github.com");
+    if (path === "pulls/82") return Response.json(prior[0]);
     if (path === "pulls" && body) {
       actions.push("open");
       prior = [
@@ -274,4 +275,22 @@ test("records the proposed commit before creating the branch and refuses a diffe
   await deliver({ ...subject, proof }, false);
   assert.deepEqual(actions.splice(0), ["待核实"]);
   assert.equal(seen.at(-1).proof, proof);
+  prior[0].base.ref = "outside";
+  await deliver(
+    { ...subject, proof, link: "https://github.com/teableio/docs/pull/82" },
+    true,
+  );
+  assert.deepEqual(actions.splice(0), ["待核实"]);
+  assert.equal(seen.at(-1).pull, 82);
+});
+test("standalone examples and warnings remain untouched next to prose", () => {
+  const pages = local(
+    (lang) =>
+      source[lang] +
+      "\n> Example\n\n<Warning>\nRead before sending.\n</Warning>\n",
+  );
+  const result = replace(pages, before, edits);
+  assert.ok(result.en.includes("> Example"));
+  assert.ok(result.zh.includes("<Warning>"));
+  assert.throws(() => align(pages, "> Example"));
 });
