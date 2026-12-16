@@ -2,6 +2,14 @@
 
 Before adding or rewriting a page, read the [Help page SEO and analytics guide](.github/SEO_AND_ANALYTICS.md), which covers titles, descriptions, locales, internal links, tracking, and release checks.
 
+### Reviewing Teable Next help
+
+Update an existing task when a reader needs to do something differently. Check the Chinese and English controls, the example and the outcome together. Keep release notes and implementation details out of the guide.
+
+- Review automated paragraph proposals on their draft pull requests. A new commit on a proposed branch requires a fresh check.
+- When a task is on hold and has no delivery reference, check the evidence in Project Management. For a manual correction, branch from the current guide as `next-guide/review/<page>-<task ID>`, for example `next-guide/review/permissions-12`. Use the page slug and numeric review record ID. Change the corresponding Chinese and English MDX files together. If you replace a screenshot, check the accompanying step and alt text in each language.
+- Open one pull request per task against the guide branch. During editorial review the target is `codex/teable-next-user-guide`. Once the guide is on `main`, target `main`. The **Review Teable Next help edits** workflow checks both files after merge and records the result in Project Management. It never merges a proposal. Run it manually to check a receipt sooner.
+
 ### Development
 
 Install the [Mintlify CLI](https://www.npmjs.com/package/mintlify) to preview the documentation changes locally. To install, use the following command

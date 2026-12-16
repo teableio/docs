@@ -263,7 +263,8 @@ async function propose(item) {
       other.some(
         (pr) =>
           pr.head.repo?.full_name === repository &&
-          pr.head.ref.startsWith("next-guide/" + item.page + "-"),
+          (pr.head.ref.startsWith("next-guide/" + item.page + "-") ||
+            pr.head.ref.startsWith("next-guide/review/" + item.page + "-")),
       )
     )
       return;
@@ -379,6 +380,86 @@ export async function deliver(item, alreadySent) {
   }
 }
 
+function articleBody(text) {
+  return text
+    ?.match(/^---\r?\n[\s\S]+?\r?\n---\r?\n([\s\S]*)$/)?.[1]
+    ?.replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/\s+/g, "");
+}
+
+// For corrections that need a screenshot or more than a paragraph, a
+// maintainer can finish the task in a normal bilingual review. Observe
+// only the agreed branch, after merge. Never write to it or trust PR text.
+export async function reconcile(item) {
+  checkItem(item);
+  const branch = `next-guide/review/${item.page}-${item.id}`;
+  const pulls = [];
+  for (let page = 1; ; page++) {
+    const batch = await github(
+      "pulls?state=closed&head=" +
+        encodeURIComponent("teableio:" + branch) +
+        "&per_page=100&page=" +
+        page,
+    );
+    pulls.push(...batch);
+    if (batch.length < 100) break;
+  }
+  const merged = pulls.filter(
+    (pr) =>
+      pr.state === "closed" &&
+      pr.merged_at &&
+      pr.head?.ref === branch &&
+      pr.head.repo?.full_name === repository &&
+      pr.base?.repo?.full_name === repository &&
+      (pr.base.ref === guide || pr.base.ref === "main") &&
+      hash.test(pr.base.sha) &&
+      pr.user?.type === "User" &&
+      Number.isSafeInteger(pr.number) &&
+      hash.test(pr.head?.sha) &&
+      hash.test(pr.merge_commit_sha),
+  );
+  if (merged.length !== 1) return;
+  const pr = merged[0];
+  if ((await target())?.base !== pr.base.ref) return;
+  const files = await github(`pulls/${pr.number}/files?per_page=100`);
+  const paths = languages.map((lang) => file(lang, item.page));
+  if (
+    !paths.every((path) =>
+      files.some((row) => row.filename === path && row.status === "modified"),
+    )
+  )
+    return;
+  const history = await github(
+    `compare/${item.source}...${pr.head.sha}?per_page=1`,
+  );
+  if (history.status !== "ahead") return;
+  for (const path of paths) {
+    const original = articleBody(await read(item.source, path));
+    const previous =
+      item.source === pr.base.sha
+        ? original
+        : articleBody(await read(pr.base.sha, path));
+    const revised = await read(pr.head.sha, path);
+    const body = articleBody(revised);
+    if (
+      !original ||
+      !previous ||
+      !body ||
+      body === previous ||
+      body === original
+    )
+      return;
+    if ((await read(pr.merge_commit_sha, path)) !== revised) return;
+  }
+  await receipt("guideReceipt", {
+    id: item.id,
+    state: "已合并",
+    proof: pr.head.sha,
+    pull: pr.number,
+    reviewed: { page: item.page, source: item.source },
+  });
+}
+
 async function run() {
   if (
     process.env.GITHUB_REPOSITORY !== repository ||
@@ -386,15 +467,19 @@ async function run() {
   )
     throw Error("Unexpected repository or branch");
   let failed = 0;
-  for (const event of ["guideSent", "guidePending"]) {
+  for (const mode of ["sent", "pending", "held"]) {
     let after = 0;
     for (;;) {
-      const { items } = await receipt(event, { after });
+      const { items } = await receipt(
+        mode === "sent" ? "guideSent" : "guidePending",
+        { after, held: mode === "held" },
+      );
       for (const item of items) {
         if (item.id <= after) throw Error("Invalid queue order");
         after = item.id;
         try {
-          await deliver(item, event === "guideSent");
+          if (mode === "held") await reconcile(item);
+          else await deliver(item, mode === "sent");
         } catch (error) {
           failed++;
           console.error(

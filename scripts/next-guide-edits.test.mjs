@@ -307,3 +307,144 @@ test("the guide only proposes Chinese and English, even when other locale inputs
   });
   assert.deepEqual(Object.keys(next), ["zh", "en"]);
 });
+
+test("only a merged same-repository review of both pages on the recorded baseline resolves a hold", async (t) => {
+  const { reconcile } = await import("./next-guide-edits.mjs");
+  const original = "3".repeat(40),
+    head = "4".repeat(40),
+    merge = "5".repeat(40);
+  const repo = { full_name: "teableio/docs" };
+  const pull = {
+    number: 82,
+    user: { type: "User" },
+    state: "closed",
+    merged_at: "2026-12-15T12:00:00Z",
+    head: { ref: "next-guide/review/api-4", repo, sha: head },
+    base: { ref: "codex/teable-next-user-guide", repo, sha: original },
+    merge_commit_sha: merge,
+  };
+  const item = { id: 4, page: "api", source: original };
+  const previous = process.env.ACTIONS_ID_TOKEN_REQUEST_URL;
+  process.env.ACTIONS_ID_TOKEN_REQUEST_URL = "https://test.invalid/id";
+  t.after(() => {
+    if (previous) process.env.ACTIONS_ID_TOKEN_REQUEST_URL = previous;
+    else delete process.env.ACTIONS_ID_TOKEN_REQUEST_URL;
+  });
+  let prs = [pull],
+    history = "ahead",
+    published = false,
+    cosmetic = false,
+    touched = ["zh", "en"],
+    stale = false,
+    lost = false;
+  const seen = [];
+  t.mock.method(globalThis, "fetch", async (url, opts = {}) => {
+    const u = new URL(url);
+    if (u.hostname === "test.invalid")
+      return Response.json({ value: "signed" });
+    if (u.hostname === "web--pm.teable.site") {
+      const data = JSON.parse(opts.body);
+      seen.push(data);
+      return Response.json({
+        protocol: "pm-release-v1",
+        event: data.event,
+        result: {},
+      });
+    }
+    assert.equal(u.hostname, "api.github.com");
+    assert.equal(opts.method, "GET");
+    const path = u.pathname.replace(/^\/repos\/teableio\/docs\//, "");
+    if (path === "pulls") {
+      assert.equal(
+        u.searchParams.get("head"),
+        "teableio:next-guide/review/api-4",
+      );
+      assert.equal(u.searchParams.get("state"), "closed");
+      assert.equal(u.searchParams.get("per_page"), "100");
+      const offset = (Number(u.searchParams.get("page")) - 1) * 100;
+      return Response.json(prs.slice(offset, offset + 100));
+    }
+    if (path.startsWith("git/ref/heads/"))
+      return Response.json({
+        object: { sha: path.endsWith("/main") ? "9".repeat(40) : original },
+      });
+    if (path === "pulls/82/files")
+      return Response.json(
+        touched.map((l) => ({
+          filename: `${l}/basic/next/api.mdx`,
+          status: "modified",
+        })),
+      );
+    if (path === `compare/${original}...${head}`)
+      return Response.json({ status: history });
+    if (path.startsWith("contents/")) {
+      const sha = u.searchParams.get("ref"),
+        lang = path.split("/")[1];
+      if (path.endsWith("/start.mdx") && sha === "9".repeat(40) && !published)
+        return new Response(null, { status: 404 });
+      const modified =
+        sha !== original &&
+        !(stale && lang === "zh") &&
+        !(lost && sha === merge && lang === "en");
+      const text =
+        modified && lang === "en" && cosmetic
+          ? source[lang].replace("title: Guide", "title: New guide") +
+            "\n\n<!-- note -->\n"
+          : source[lang] + (modified ? "\nCorrected paragraph.\n" : "");
+      return Response.json({
+        type: "file",
+        size: text.length,
+        encoding: "base64",
+        content: Buffer.from(text).toString("base64"),
+      });
+    }
+    throw Error(path);
+  });
+  for (const list of [
+    [],
+    [pull, pull],
+    [pull, ...Array(99).fill({ ...pull, merged_at: null }), pull],
+    [{ ...pull, merged_at: null }],
+    [{ ...pull, state: "open" }],
+    [{ ...pull, base: { ...pull.base, ref: "other" } }],
+    [{ ...pull, user: { type: "Bot" } }],
+    [{ ...pull, head: { ...pull.head, repo: { full_name: "fork/docs" } } }],
+    [{ ...pull, head: { ...pull.head, ref: "next-guide/review/api-14" } }],
+  ]) {
+    prs = list;
+    await reconcile(item);
+  }
+  prs = [pull];
+  published = true;
+  await reconcile(item);
+  published = false;
+  cosmetic = true;
+  await reconcile(item);
+  cosmetic = false;
+  touched = ["zh"];
+  await reconcile(item);
+  touched = ["zh", "en"];
+  history = "diverged";
+  await reconcile(item);
+  history = "ahead";
+  stale = true;
+  await reconcile(item);
+  stale = false;
+  lost = true;
+  await reconcile(item);
+  assert.deepEqual(seen, []);
+  lost = false;
+  await reconcile(item);
+  assert.deepEqual(seen, [
+    {
+      event: "guideReceipt",
+      fields: {
+        id: 4,
+        state: "已合并",
+        proof: head,
+        pull: 82,
+        reviewed: { page: "api", source: original },
+      },
+    },
+  ]);
+});
