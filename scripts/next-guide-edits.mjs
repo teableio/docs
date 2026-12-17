@@ -1,6 +1,6 @@
 /**
- * An editor may propose one existing paragraph per reader task. Reviewers
- * own merging. This script cannot publish, approve or overwrite a branch.
+ * Apply a verified Chinese edit to the open guide draft. A published
+ * guide gets a separate draft PR. Never advance main or run branch code.
  */
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
@@ -8,8 +8,7 @@ import { pathToFileURL } from "node:url";
 const repository = "teableio/docs";
 const guide = "codex/teable-next-user-guide";
 const pm = "https://web--pm.teable.site/release-api/receipt";
-export const languages = ["zh", "en"];
-const file = (lang, page) => `${lang}/basic/next/${page}.mdx`;
+const file = (page) => `zh/basic/next/${page}.mdx`;
 const hash = /^[a-f0-9]{40}$/;
 const key = (item) =>
   `next-guide/${item.page}-${item.id}-${item.source.slice(0, 8)}`;
@@ -17,7 +16,7 @@ const key = (item) =>
 class Hold extends Error {}
 function requireReview(
   ok,
-  message = "段落或语言版本已变化，请核对当前帮助页。",
+  message = "原文不匹配或包含无法自动修改的格式，请核对当前帮助页。",
 ) {
   if (!ok) throw new Hold(message);
 }
@@ -31,27 +30,34 @@ function checkItem(item) {
     throw Error("Invalid task");
 }
 
-export function paragraph(value) {
+const link =
+  /(?<!!)\[([\p{L}\p{N} ·、]{1,45})\]\(\/zh\/basic\/next\/[a-z][a-z0-9-]{0,47}\)/gu;
+export function paragraph(value, original = "") {
   if (
     typeof value !== "string" ||
     value.length < 5 ||
     value.length > 1800 ||
-    value !== value.trim()
+    value !== value.trim() ||
+    (value.match(link) ?? []).join("\n") !==
+      (original.match(link) ?? []).join("\n")
   )
     return false;
+  const raw = value;
+  value = raw.replace(link, "$1");
   if (
     /[\u0000-\u001f\u007f\u2028-\u202e\u2066-\u2069<>{}\[\]|@\\]/u.test(value)
   )
     return false;
   if (
-    /(?:\p{Nd}[ ().+\-]*){8,}|(?:[\p{L}\d-]+\.)+(?:[a-z]{2,20})(?![a-z])|(?:https?|data|javascript):|(?:^|\s)www\.|(?:bse|tbl|fld|usr|rec|prj)[A-Za-z0-9]{12,}|(?:ghp_|github_pat_|sk-|xox[baprs]-|AKIA)[a-z0-9_]+|[A-Za-z0-9_-]{32,}/iu.test(
-      value,
+    /@|(?:token|api[_ -]?key|secret|password|密钥|密码)\s*[:=]\s*["']?[a-z0-9_-]{4,}|(?:\p{Nd}[\p{Z}\p{Pd}().+]*){8,}|(?:[\p{L}\d-]+\.)+(?:[a-z]{2,20})(?![a-z])|(?:https?|data|javascript):|(?:^|\s)www\.|(?:bse|tbl|fld|usr|rec|prj)[A-Za-z0-9]{12,}|(?:ghp_|github_pat_|sk-|xox[baprs]-|AKIA)[a-z0-9_]+|[A-Za-z0-9_-]{32,}/iu.test(
+      value.normalize("NFKC").replace(/\p{Cf}/gu, ""),
     )
   )
     return false;
-  const text = value
+  const text = raw
     .replace(/`[A-Za-z0-9_.:*-]{1,45}`/g, "Word")
-    .replace(/\*\*[^*\n]+?\*\*/g, "Word");
+    .replace(link, "$1")
+    .replace(/\*\*[^*`\n]+?\*\*/g, "Word");
   return !/^(?:[#>+~!:=\-]|\d+[.)]\s|import\s|export\s)|[`*]|&(?:#\d+|#x[\da-f]+|\w+);/iu.test(
     text,
   );
@@ -74,56 +80,46 @@ function blocks(source) {
     )
       continue;
     if (/^<img\s[^<>]*\/>\s*$/u.test(block)) continue;
-    requireReview(!/(?:^|\n)\s*(?:```|~~~)|[<>{}]/u.test(block));
+    // Leave the guide's self-contained images, cards and FAQ blocks intact.
+    // A blank line inside any container still causes the whole page to stop.
+    if (
+      /^<(AccordionGroup|CardGroup|Columns)(?: [^<>]+)?>\n[\s\S]*\n<\/\1>\n?$/u.test(
+        block,
+      )
+    )
+      continue;
+    // A separate CLI example may contain a placeholder like <项目ID>.
+    // Recognize only single-line code spans, never an MDX tag or fence.
+    const prose = block.replace(/(?<!`)`[^`\n]+`(?!`)/gu, "");
+    requireReview(!/(?:^|\n)\s*(?:```|~~~)|[<>{}`]/u.test(prose));
   }
   return parts;
 }
-export function align(current, before) {
-  const original = blocks(current.zh),
-    index = original.findIndex((s) => s.trimEnd() === before);
+function locate(source, before) {
+  const parts = blocks(source);
+  const index = parts.findIndex((p) => p.trimEnd() === before);
   requireReview(
     index > 0 &&
-      paragraph(before) &&
-      original.filter((s) => s.trimEnd() === before).length === 1,
+      paragraph(before, before) &&
+      parts.filter((p) => p.trimEnd() === before).length === 1,
   );
-  const structure = (parts) =>
-    parts
-      .map(
-        (block) =>
-          block.match(/^(?:#{1,4} |<img|<CardGroup|> |\||- |\d+\. )/)?.[0] ??
-          "p",
-      )
-      .join("/");
-  const originals = {};
-  for (const lang of languages) {
-    const all = blocks(current[lang]),
-      line = all[index]?.trimEnd();
-    requireReview(
-      structure(all) === structure(original) &&
-        paragraph(line) &&
-        all.filter((p) => p.trimEnd() === line).length === 1,
-    );
-    originals[lang] = line;
-  }
-  return { originals, index };
+  return { parts, index };
 }
 
-export function replace(current, before, edits) {
+export function replace(source, before, after) {
+  const { parts, index } = locate(source, before);
   requireReview(
-    edits !== null && typeof edits === "object",
-    "改稿未通过事实或译文核对，请人工审阅。",
+    after && after !== before,
+    "改稿未通过事实校对，请对照原文和上线依据。",
   );
-  const { originals, index } = align(current, before);
-  requireReview(edits.zh !== before, "这次改稿没有改变原文。");
-  return Object.fromEntries(
-    languages.map((lang) => {
-      const next = edits[lang];
-      requireReview(paragraph(next), "改稿需要人工检查格式或措辞。");
-      const parts = blocks(current[lang]);
-      parts[index] = next + parts[index].slice(originals[lang].length);
-      return [lang, parts.join("\n\n")];
-    }),
+  requireReview(
+    paragraph(after, before) &&
+      after.length <= 140 &&
+      /\p{Script=Han}/u.test(after),
+    "请检查中文改稿的长度、格式和原有站内链接。",
   );
+  parts[index] = after + parts[index].slice(before.length);
+  return parts.join("\n\n");
 }
 
 async function receipt(event, fields) {
@@ -159,7 +155,12 @@ async function receipt(event, fields) {
   return result.result;
 }
 
-async function github(path, body, optional = false) {
+async function github(
+  path,
+  body,
+  optional = false,
+  method = body ? "POST" : "GET",
+) {
   const result = await fetch(
     "https://api.github.com/repos/" + repository + "/" + path,
     {
@@ -169,7 +170,7 @@ async function github(path, body, optional = false) {
         "Content-Type": "application/json",
       },
       body: body ? JSON.stringify(body) : undefined,
-      method: body ? "POST" : "GET",
+      method,
       signal: AbortSignal.timeout(30000),
       redirect: "error",
     },
@@ -190,10 +191,9 @@ async function read(sha, path) {
 }
 async function target() {
   const main = (await github("git/ref/heads/main")).object.sha;
-  if (await read(main, file("zh", "start"))) return { base: "main", sha: main };
+  if (await read(main, file("start"))) return { base: "main", sha: main };
   const draft = await github("git/ref/heads/" + guide, undefined, true);
-  if (!draft || !(await read(draft.object.sha, file("zh", "start"))))
-    return null;
+  if (!draft || !(await read(draft.object.sha, file("start")))) return null;
   return { base: guide, sha: draft.object.sha };
 }
 
@@ -237,6 +237,74 @@ async function report(item, pull) {
   }
 }
 
+async function checkDraft(sha) {
+  const prs = await github(
+    "pulls?state=open&base=main&head=" +
+      encodeURIComponent("teableio:" + guide),
+  );
+  const pr = prs[0];
+  requireReview(
+    prs.length === 1 &&
+      pr.draft === true &&
+      pr.state === "open" &&
+      pr.head?.repo?.full_name === repository &&
+      pr.head.ref === guide &&
+      pr.base?.repo?.full_name === repository &&
+      pr.base.ref === "main",
+    "中文指南已不处于草稿审阅阶段，请核对目标分支。",
+  );
+  if (pr.head.sha !== sha) throw Error("Draft changed during verification");
+}
+
+async function onDraft(proof, tip) {
+  if (proof === tip) return true;
+  const history = await github(`compare/${proof}...${tip}?per_page=1`);
+  return history.status === "ahead";
+}
+
+async function acknowledgeDraft(item, tip) {
+  if (tip !== item.proof) {
+    const path = file(item.page);
+    const submitted = await read(item.proof, path);
+    requireReview(
+      submitted && (await read(tip, path)) === submitted,
+      "交付后中文原页又有变化，请核对最新内容。",
+    );
+  }
+  await receipt("guideReceipt", {
+    id: item.id,
+    state: "已更新草稿",
+    proof: item.proof,
+    draft: { branch: guide, page: item.page, source: item.source },
+  });
+  console.log("Updated Chinese draft:", item.page, item.proof);
+}
+
+// The signed queue reserves a commit before moving a ref. Verify the exact
+// one-file delta on retry, including when the acknowledgement was lost.
+async function recover(item, reviewed, base, sha) {
+  requireReview(hash.test(item.proof));
+  const path = file(item.page);
+  const commit = await github("commits/" + item.proof, undefined, true);
+  requireReview(
+    commit?.parents.length === 1 &&
+      commit.files?.length === 1 &&
+      commit.files[0].status === "modified" &&
+      commit.files[0].filename === path &&
+      (await read(commit.parents[0].sha, path)) === reviewed &&
+      (await read(item.proof, path)) ===
+        replace(reviewed, item.before, item.after),
+    "登记的提交与中文改稿不一致，请核对原稿。",
+  );
+  if (base === guide && (await onDraft(item.proof, sha))) {
+    await acknowledgeDraft(item, sha);
+    return "delivered";
+  }
+  if (commit.parents[0].sha === sha) return "resume";
+  requireReview(base === guide, "生成改稿后目标分支有变化，请核对原稿。");
+  return "rebase";
+}
+
 async function propose(item) {
   const branch = key(item);
   const prior = await github(
@@ -270,73 +338,79 @@ async function propose(item) {
       return;
     if (other.length < 100) break;
   }
-  const pages = {};
-  for (const lang of languages) {
-    const path = file(lang, item.page);
-    pages[lang] = await read(sha, path);
-    const reviewed =
-      item.source === sha ? pages[lang] : await read(item.source, path);
+  const path = file(item.page);
+  const reviewed = await read(item.source, path);
+  requireReview(reviewed, "找不到审阅时的中文帮助页。");
+  const mode = item.proof ? await recover(item, reviewed, base, sha) : "new";
+  if (mode === "delivered") return;
+  requireReview(!item.superseded, "该页已有更新的上线依据，请核对最新记录。");
+  if (sha !== item.source) {
+    const history = await github(`compare/${item.source}...${sha}?per_page=1`);
     requireReview(
-      pages[lang] && pages[lang] === reviewed,
-      "当前帮助页或译文与审阅基准不一致，请人工核对。",
+      history.status === "ahead" && (await read(sha, path)) === reviewed,
+      "审阅后中文原页有改动，请核对最新内容。",
     );
   }
-  const { originals } = align(pages, item.before);
   const orphan = await github("git/ref/heads/" + branch, undefined, true);
   requireReview(
-    !orphan || orphan.object.sha === item.proof,
+    !orphan || (base === "main" && orphan.object.sha === item.proof),
     "已有分支与原提交不一致，请核实。",
   );
-  if (!item.proof) {
-    const { edits } = await receipt("guideLocalize", {
-      id: item.id,
-      source: item.source,
-      originals,
-    });
-    const localized = replace(pages, item.before, edits);
+  if (base === guide) await checkDraft(sha);
+  if (mode !== "resume") {
+    locate(reviewed, item.before);
+    const { after } =
+      mode === "rebase"
+        ? item
+        : await receipt("guideProofread", {
+            id: item.id,
+            source: item.source,
+            before: item.before,
+          });
+    const content = replace(reviewed, item.before, after);
     const parent = await github("git/commits/" + sha);
-    const files = languages
-      .filter((lang) => localized[lang] !== pages[lang])
-      .map((lang) => ({
-        path: file(lang, item.page),
-        mode: "100644",
-        type: "blob",
-        content: localized[lang],
-      }));
-    requireReview(
-      files.length === languages.length,
-      "中英文没有同步更改，请核对语义。",
-    );
     const tree = await github("git/trees", {
       base_tree: parent.tree.sha,
-      tree: files,
+      tree: [{ path, mode: "100644", type: "blob", content }],
     });
     const commit = await github("git/commits", {
-      message: "docs(next): clarify " + item.page + " in Chinese and English",
+      message: "docs(next): update the Chinese " + item.page + " guide",
       parents: [sha],
       tree: tree.sha,
     });
-    // Store the exact commit before any ref or PR exists. After a crash
-    // the signed queue still tells us which commit belongs to this review.
     requireReview(hash.test(commit.sha));
     await receipt("guideReceipt", {
       id: item.id,
       state: "待同步",
       proof: commit.sha,
+      ...(mode === "rebase" ? { replaces: item.proof } : {}),
       before: item.before,
-      after: edits.zh,
+      after,
     });
     item.proof = commit.sha;
-  } else {
-    requireReview(hash.test(item.proof));
-    const known = await github("git/commits/" + item.proof, undefined, true);
-    requireReview(
-      known?.parents.length === 1 && known.parents[0].sha === sha,
-      "原稿的基准分支有变动，请核实。",
-    );
   }
   const latest = await target();
-  requireReview(latest?.sha === sha && latest.base === base);
+  // A concurrent change elsewhere in the draft is safe to rebase on the
+  // next pass, after checking that the reviewed page is still identical.
+  if (base === guide && latest?.base === guide && latest.sha !== sha)
+    throw Error("Draft changed during verification");
+  requireReview(
+    latest?.sha === sha && latest.base === base,
+    "写入前目标分支已变化，保留人工编辑，请核对原稿。",
+  );
+  if (base === guide) {
+    await checkDraft(sha);
+    await github(
+      "git/refs/heads/" + guide,
+      { sha: item.proof, force: false },
+      false,
+      "PATCH",
+    );
+    const tip = await github("git/ref/heads/" + guide);
+    if (!(await onDraft(item.proof, tip.object.sha)))
+      throw Error("Unconfirmed draft update");
+    return await acknowledgeDraft(item, tip.object.sha);
+  }
   if (!orphan)
     await github("git/refs", { ref: "refs/heads/" + branch, sha: item.proof });
   const submitted = await github("git/ref/heads/" + branch);
@@ -348,7 +422,7 @@ async function propose(item) {
     head: branch,
     base,
     title: "Teable Next · " + item.page + " — clarify a step in the guide",
-    body: "One step in an existing task has changed. Check the instructions against the current interface, including names, permissions and results. Only the Chinese and English paragraphs are included for review.",
+    body: "One step in an existing task has changed. Check the instructions against the current interface, including names, permissions and results. Only the Chinese paragraph is included for review.",
     draft: true,
   });
   await report(item, pull);
@@ -370,6 +444,7 @@ export async function deliver(item, alreadySent) {
     await propose(item);
   } catch (error) {
     if (!(error instanceof Hold)) throw error;
+    console.log("Needs verification:", item.page);
     await receipt("guideReceipt", {
       id: item.id,
       state: "待核实",
@@ -388,7 +463,7 @@ function articleBody(text) {
 }
 
 // For corrections that need a screenshot or more than a paragraph, a
-// maintainer can finish the task in a normal bilingual review. Observe
+// maintainer can finish the task in a normal Chinese review. Observe
 // only the agreed branch, after merge. Never write to it or trust PR text.
 export async function reconcile(item) {
   checkItem(item);
@@ -422,35 +497,23 @@ export async function reconcile(item) {
   const pr = merged[0];
   if ((await target())?.base !== pr.base.ref) return;
   const files = await github(`pulls/${pr.number}/files?per_page=100`);
-  const paths = languages.map((lang) => file(lang, item.page));
-  if (
-    !paths.every((path) =>
-      files.some((row) => row.filename === path && row.status === "modified"),
-    )
-  )
+  const path = file(item.page);
+  if (!files.some((row) => row.filename === path && row.status === "modified"))
     return;
   const history = await github(
     `compare/${item.source}...${pr.head.sha}?per_page=1`,
   );
   if (history.status !== "ahead") return;
-  for (const path of paths) {
-    const original = articleBody(await read(item.source, path));
-    const previous =
-      item.source === pr.base.sha
-        ? original
-        : articleBody(await read(pr.base.sha, path));
-    const revised = await read(pr.head.sha, path);
-    const body = articleBody(revised);
-    if (
-      !original ||
-      !previous ||
-      !body ||
-      body === previous ||
-      body === original
-    )
-      return;
-    if ((await read(pr.merge_commit_sha, path)) !== revised) return;
-  }
+  const original = articleBody(await read(item.source, path));
+  const previous =
+    item.source === pr.base.sha
+      ? original
+      : articleBody(await read(pr.base.sha, path));
+  const revised = await read(pr.head.sha, path);
+  const body = articleBody(revised);
+  if (!original || !previous || !body || body === previous || body === original)
+    return;
+  if ((await read(pr.merge_commit_sha, path)) !== revised) return;
   await receipt("guideReceipt", {
     id: item.id,
     state: "已合并",
@@ -483,7 +546,7 @@ async function run() {
         } catch (error) {
           failed++;
           console.error(
-            "Delivery deferred:",
+            "Delivery deferred for " + item.page + ":",
             error instanceof Error &&
               /^(GitHub |Editorial service: )/.test(error.message)
               ? error.message
