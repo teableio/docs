@@ -1,57 +1,64 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  languages,
-  align,
-  paragraph,
-  replace,
-  status,
-} from "./next-guide-edits.mjs";
+import { deliver, paragraph, replace, status } from "./next-guide-edits.mjs";
 
-const local = (fn) => Object.fromEntries(languages.map((l) => [l, fn(l)]));
-const source = local(
-  (lang) =>
-    `---\ntitle: Guide ${lang}\n---\n\nSee [another task](/${lang}/basic/next/start).\n\n## Access\n\nSet a scope ${lang}.\n\n<img src="/example.png" />\n`,
-);
-const before = "Set a scope zh.";
-const edits = local((lang) => `Choose **Read** and copy the key once ${lang}.`);
+const source =
+  '---\ntitle: 中文指南\n---\n\n参阅[概览](/zh/basic/next/start)。\n\n## 设置\n\n选择一个操作。\n\n<img src="/example.png" />\n';
+const before = "选择一个操作。";
+const after = "选择**只读**，核对仓库可以使用的方法。";
 
-test("aligns and replaces one task paragraph in Chinese and English without touching markup", () => {
-  const data = align(source, before);
-  assert.equal(data.index, 3);
-  const output = replace(source, before, edits);
-  for (const lang of languages) {
-    assert.equal(
-      output[lang],
-      source[lang].replace(data.originals[lang], edits[lang]),
-    );
+test("only replaces one unique top-level Chinese paragraph and preserves MDX and the last newline", () => {
+  const last = source.split("\n\n<img")[0] + "\n";
+  for (const page of [
+    last,
+    source,
+    source +
+      "\n在项目目录外用 `teable-next audit --project <项目ID>` 指定项目。\n",
+    source + "\n> 提示\n\n<Warning>\n注意风险。\n</Warning>\n",
+    source + '\n<Columns cols={2}>\n<img src="/a.png" />\n</Columns>\n',
+    source +
+      '\n<AccordionGroup>\n  <Accordion title="操作">\n    提示\n  </Accordion>\n</AccordionGroup>\n',
+  ]) {
+    assert.equal(replace(page, before, after), page.replace(before, after));
+  }
+  for (const page of [
+    source.replace(before, "其他内容。"),
+    source + "\n" + before + "\n",
+  ]) {
+    assert.throws(() => replace(page, before, after));
+  }
+  for (const next of [
+    null,
+    before,
+    "Only an English edit.",
+    "文".repeat(141),
+    { en: "oops" },
+  ]) {
+    assert.throws(() => replace(source, before, next));
   }
 });
 
-test("holds when the reference paragraph is stale, repeated, or no longer at the same section in a translation", () => {
-  for (const variant of [
-    { ...source, zh: source.zh.replace(before, "Changed manually.") },
-    { ...source, zh: source.zh + "\n" + before + "\n" },
-    {
-      ...source,
-      en: source.en.replace(
-        "## Access",
-        "## New\n\nEarlier paragraph.\n\n## Access",
-      ),
-    },
-    {
-      ...source,
-      en: source.en.replace("Set a scope en.", "[API](http://example.org)"),
-    },
-    { ...source, en: null },
-  ])
-    assert.throws(() => replace(variant, before, edits));
-});
-
-test("preserves the final newline on a last paragraph", () => {
-  const last = local((lang) => source[lang].split("\n\n<img")[0] + "\n");
-  for (const [lang, page] of Object.entries(replace(last, before, edits)))
-    assert.ok(page.endsWith(edits[lang] + "\n"));
+test("keeps the exact inline guide links and refuses inserted links, images, changes of order or destination", () => {
+  const a = "[发布前](/zh/basic/next/publish)";
+  const b = "[权限](/zh/basic/next/permissions)";
+  const old = "打开历史记录。" + a + "检查" + b + "。";
+  const next = "历史记录只列出此项目的对话。" + a + "检查" + b + "。";
+  const page = source.replace(before, old);
+  assert.equal(replace(page, old, next), page.replace(old, next));
+  for (const change of [
+    next + a,
+    next.replace(a, ""),
+    next.replace("发布前", "发布"),
+    next.replace("/publish", "/actions"),
+    next.replace("zh/", "en/"),
+    next.replace(a, "!" + a),
+    next.replace(a, "**`" + a + "`**"),
+    b + "与" + a,
+    next + "[链接](javascript:alert(0))",
+  ]) {
+    assert.throws(() => replace(page, old, change));
+  }
+  assert.throws(() => replace(source, before, next));
 });
 
 test("only bounded paragraphs with inline identifiers and bold labels are accepted", () => {
@@ -76,7 +83,7 @@ test("only bounded paragraphs with inline identifiers and bold labels are accept
   }
   assert.ok(paragraph("把 **API Key** 存在服务端环境变量 `TEABLE_TOKEN` 中。"));
   assert.ok(paragraph("Nur **Lesen** für `records.*` auswählen."));
-  assert.throws(() => replace(source, before, { ...edits, en: null }));
+
   assert.throws(() => replace(source, before, null));
 });
 
@@ -125,13 +132,15 @@ test("requires top-level prose and rejects contact data before creating any ref"
     "<Note>\n\n" + before + "\n\n</Note>",
     "<!--\n\n" + before + "\n\n-->",
   ]) {
-    assert.throws(() =>
-      align({ ...source, zh: source.zh.replace(before, wrap) }, before),
-    );
+    assert.throws(() => replace(source.replace(before, wrap), before, after));
   }
   for (const s of [
     "拨打 13800000000。",
     "拨打 １３８００００００００。",
+    "联系 １３８－００００－００００。",
+    "联系 138　0000　0000。",
+    "账号 demo＠example．org 登录。",
+    "使用 TEABLE_TOKEN=Demo1234 登录。",
     "اتصل بالرقم ١٣٨٠٠٠٠٠٠٠٠.",
     "打开 projects.example.cn/dev。",
     "在 bseExample0123456789 项目中查看。",
@@ -174,7 +183,7 @@ test("records the proposed commit before creating the branch and refuses a diffe
       return Response.json({
         event,
         protocol: "pm-release-v1",
-        result: event === "guideLocalize" ? { edits } : {},
+        result: event === "guideProofread" ? { after } : {},
       });
     }
     assert.equal(u.hostname, "api.github.com");
@@ -215,12 +224,13 @@ test("records the proposed commit before creating the branch and refuses a diffe
       return Response.json({ object: { sha } });
     if (path.startsWith("contents/")) {
       const lang = path.split("/")[1];
-      if (missing && lang === "en") return empty.clone();
+      assert.equal(lang, "zh");
+      if (missing && path.endsWith("/api.mdx")) return empty.clone();
       return Response.json({
         type: "file",
         size: 200,
         encoding: "base64",
-        content: Buffer.from(source[lang]).toString("base64"),
+        content: Buffer.from(source).toString("base64"),
       });
     }
     if (path === "git/ref/heads/" + ref)
@@ -231,14 +241,11 @@ test("records the proposed commit before creating the branch and refuses a diffe
     if (path === "git/trees") {
       assert.deepEqual(
         body.tree.map((f) => f.path),
-        ["zh/basic/next/api.mdx", "en/basic/next/api.mdx"],
+        ["zh/basic/next/api.mdx"],
       );
       for (const row of body.tree) {
         const lang = row.path.split("/")[0];
-        assert.equal(
-          row.content,
-          source[lang].replace("Set a scope " + lang + ".", edits[lang]),
-        );
+        assert.equal(row.content, source.replace(before, after));
         assert.equal(row.path, lang + "/basic/next/api.mdx");
       }
       return Response.json({ sha });
@@ -271,7 +278,7 @@ test("records the proposed commit before creating the branch and refuses a diffe
     "open",
     "已写入分支",
   ]);
-  assert.equal(seen.at(-2).after, edits.zh);
+  assert.equal(seen.at(-2).after, after);
   assert.equal(seen.at(-2).before, before);
   await deliver({ ...subject, proof }, false);
   assert.deepEqual(actions.splice(0), ["已写入分支"]);
@@ -288,27 +295,7 @@ test("records the proposed commit before creating the branch and refuses a diffe
   assert.deepEqual(actions.splice(0), ["待核实"]);
   assert.equal(seen.at(-1).pull, 82);
 });
-test("standalone examples and warnings remain untouched next to prose", () => {
-  const pages = local(
-    (lang) =>
-      source[lang] +
-      "\n> Example\n\n<Warning>\nRead before sending.\n</Warning>\n",
-  );
-  const result = replace(pages, before, edits);
-  assert.ok(result.en.includes("> Example"));
-  assert.ok(result.zh.includes("<Warning>"));
-  assert.throws(() => align(pages, "> Example"));
-});
-
-test("the guide only proposes Chinese and English, even when other locale inputs are present", () => {
-  const next = replace({ ...source, other: "leave this untouched" }, before, {
-    ...edits,
-    other: "ignore",
-  });
-  assert.deepEqual(Object.keys(next), ["zh", "en"]);
-});
-
-test("only a merged same-repository review of both pages on the recorded baseline resolves a hold", async (t) => {
+test("only a merged same-repository review of the Chinese page on the recorded baseline resolves a hold", async (t) => {
   const { reconcile } = await import("./next-guide-edits.mjs");
   const original = "3".repeat(40),
     head = "4".repeat(40),
@@ -385,11 +372,11 @@ test("only a merged same-repository review of both pages on the recorded baselin
       const modified =
         sha !== original &&
         !(stale && lang === "zh") &&
-        !(lost && sha === merge && lang === "en");
+        !(lost && sha === merge && lang === "zh");
       const text =
-        modified && lang === "en" && cosmetic
-          ? source[lang].replace("title: Guide", "title: New guide") + cosmetic
-          : source[lang] + (modified ? "\nCorrected paragraph.\n" : "");
+        modified && lang === "zh" && cosmetic
+          ? source.replace("title: 中文指南", "title: 新标题") + cosmetic
+          : source + (modified ? "\nCorrected paragraph.\n" : "");
       return Response.json({
         type: "file",
         size: text.length,
@@ -427,9 +414,9 @@ test("only a merged same-repository review of both pages on the recorded baselin
     await reconcile(item);
   }
   cosmetic = "";
-  touched = ["zh"];
+  touched = ["en"];
   await reconcile(item);
-  touched = ["zh", "en"];
+  touched = ["zh"];
   history = "diverged";
   await reconcile(item);
   history = "ahead";
@@ -452,5 +439,217 @@ test("only a merged same-repository review of both pages on the recorded baselin
         reviewed: { page: "api", source: original },
       },
     },
+  ]);
+});
+
+test("updates only the open guide draft and recovers the exact commit after a lost acknowledgement", async (t) => {
+  const draft = "codex/teable-next-user-guide";
+  const base = "1".repeat(40),
+    main = "2".repeat(40),
+    proof = "3".repeat(40),
+    moved = "4".repeat(40);
+  const path = "zh/basic/next/api.mdx";
+  const subject = { id: 12, source: base, page: "api", before };
+  const repo = { full_name: "teableio/docs" };
+  const calls = [];
+  let head = base,
+    ready = false,
+    rejected = false,
+    conflict = false,
+    onOtherPage = false,
+    rebasing = false,
+    wrongFile = false,
+    lose = true;
+  const previous = process.env.ACTIONS_ID_TOKEN_REQUEST_URL;
+  process.env.ACTIONS_ID_TOKEN_REQUEST_URL = "https://test.invalid/id";
+  t.after(() => {
+    if (previous) process.env.ACTIONS_ID_TOKEN_REQUEST_URL = previous;
+    else delete process.env.ACTIONS_ID_TOKEN_REQUEST_URL;
+  });
+  t.mock.method(globalThis, "fetch", async (url, options = {}) => {
+    const u = new URL(url);
+    const route = u.pathname.replace(/^\/repos\/teableio\/docs\//, "");
+    const body = options.body && JSON.parse(options.body);
+    if (u.hostname === "test.invalid")
+      return Response.json({ value: "signed" });
+    if (u.hostname === "web--pm.teable.site") {
+      const { event, fields } = body;
+      if (event === "guideProofread") {
+        assert.deepEqual(fields, { id: 12, source: base, before });
+        calls.push("check");
+        return Response.json({
+          protocol: "pm-release-v1",
+          event,
+          result: { after: rejected ? null : after },
+        });
+      }
+      assert.equal(event, "guideReceipt");
+      calls.push(fields.state);
+      if (fields.state === "待同步")
+        assert.deepEqual(fields, {
+          id: 12,
+          state: "待同步",
+          proof: rebasing ? "5".repeat(40) : proof,
+          ...(rebasing ? { replaces: proof } : {}),
+          before,
+          after,
+        });
+      if (fields.state === "已更新草稿") {
+        assert.deepEqual(fields, {
+          id: 12,
+          state: "已更新草稿",
+          proof: rebasing ? "5".repeat(40) : proof,
+          draft: { branch: draft, source: base, page: "api" },
+        });
+        assert.notEqual(head, base);
+        if (lose) {
+          lose = false;
+          throw Error("response lost");
+        }
+      }
+      return Response.json({ protocol: "pm-release-v1", event, result: {} });
+    }
+    assert.equal(u.hostname, "api.github.com");
+    if (route === "pulls" && !body) {
+      if (u.searchParams.get("head") === "teableio:" + draft)
+        return Response.json([
+          {
+            state: "open",
+            draft: !ready,
+            base: { repo, ref: "main" },
+            head: { repo, ref: draft, sha: head },
+          },
+        ]);
+      return Response.json([]);
+    }
+    if (route === "git/ref/heads/main")
+      return Response.json({ object: { sha: main } });
+    if (route === "git/ref/heads/" + draft)
+      return Response.json({ object: { sha: head } });
+    if (route.startsWith("git/ref/heads/next-guide/"))
+      return new Response(null, { status: 404 });
+    if (route.startsWith("contents/")) {
+      const ref = u.searchParams.get("ref");
+      assert.ok(
+        ["contents/" + path, "contents/zh/basic/next/start.mdx"].includes(
+          route,
+        ),
+      );
+      if (ref === main) return new Response(null, { status: 404 });
+      const text =
+        ref === proof
+          ? source.replace(before, after)
+          : ref === moved
+            ? rebasing
+              ? source
+              : onOtherPage
+                ? source.replace(before, after)
+                : "编辑改过的正文"
+            : source;
+      return Response.json({
+        type: "file",
+        size: text.length,
+        encoding: "base64",
+        content: Buffer.from(text).toString("base64"),
+      });
+    }
+    if (
+      route === "compare/" + base + "..." + moved ||
+      route === "compare/" + proof + "..." + moved
+    )
+      return Response.json({
+        status:
+          rebasing && route.startsWith("compare/" + proof)
+            ? "diverged"
+            : "ahead",
+      });
+    const parent = rebasing ? moved : base;
+    const next = rebasing ? "5".repeat(40) : proof;
+    if (route === "git/commits/" + parent)
+      return Response.json({ tree: { sha: parent } });
+    if (route === "git/trees") {
+      assert.deepEqual(body, {
+        base_tree: parent,
+        tree: [
+          {
+            path,
+            mode: "100644",
+            type: "blob",
+            content: source.replace(before, after),
+          },
+        ],
+      });
+      return Response.json({ sha: proof });
+    }
+    if (route === "git/commits") {
+      calls.push("commit");
+      assert.deepEqual(body.parents, [parent]);
+      if (conflict) head = moved;
+      return Response.json({ sha: next });
+    }
+    if (route === "commits/" + proof)
+      return Response.json({
+        parents: [{ sha: base }],
+        files: [
+          {
+            filename: wrongFile ? "en/basic/next/api.mdx" : path,
+            status: "modified",
+          },
+        ],
+      });
+    if (route === "git/refs/heads/" + draft) {
+      assert.equal(options.method, "PATCH");
+      assert.deepEqual(body, { sha: next, force: false });
+      assert.equal(head, parent);
+      head = next;
+      calls.push("advance");
+      return Response.json({ object: { sha: next } });
+    }
+    throw Error("Unexpected request " + route);
+  });
+  ready = true;
+  await deliver({ ...subject }, false);
+  assert.deepEqual(calls.splice(0), ["待核实"]);
+  ready = false;
+  await deliver({ ...subject, superseded: true }, false);
+  assert.deepEqual(calls.splice(0), ["待核实"]);
+  rejected = true;
+  await deliver({ ...subject }, false);
+  assert.deepEqual(calls.splice(0), ["check", "待核实"]);
+  rejected = false;
+  conflict = true;
+  await assert.rejects(deliver({ ...subject }, false), /Draft changed/);
+  assert.deepEqual(calls.splice(0), ["check", "commit", "待同步"]);
+  conflict = false;
+  await deliver({ ...subject }, false);
+  assert.deepEqual(calls.splice(0), ["待核实"]);
+  head = base;
+  await assert.rejects(deliver({ ...subject }, false), /response lost/);
+  assert.deepEqual(calls.splice(0), [
+    "check",
+    "commit",
+    "待同步",
+    "advance",
+    "已更新草稿",
+  ]);
+  await deliver({ ...subject, proof, after }, false);
+  assert.deepEqual(calls.splice(0), ["已更新草稿"]);
+  head = moved;
+  await deliver({ ...subject, proof, after }, false);
+  assert.deepEqual(calls.splice(0), ["待核实"]);
+  onOtherPage = true;
+  await deliver({ ...subject, proof, after }, false);
+  assert.deepEqual(calls.splice(0), ["已更新草稿"]);
+  wrongFile = true;
+  await deliver({ ...subject, proof, after }, false);
+  assert.deepEqual(calls.splice(0), ["待核实"]);
+  wrongFile = false;
+  rebasing = true;
+  await deliver({ ...subject, proof, after }, false);
+  assert.deepEqual(calls.splice(0), [
+    "commit",
+    "待同步",
+    "advance",
+    "已更新草稿",
   ]);
 });

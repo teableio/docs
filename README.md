@@ -4,11 +4,11 @@ Before adding or rewriting a page, read the [Help page SEO and analytics guide](
 
 ### Reviewing Teable Next help
 
-Update an existing task when a reader needs to do something differently. Check the Chinese and English controls, the example and the outcome together. Keep release notes and implementation details out of the guide.
+Maintain the Chinese guide for people building apps. Change an existing task only when a builder's decision, steps, permissions or expected result change. Keep other languages on hold during review.
 
-- Review automated paragraph proposals on their draft pull requests. A new commit on a proposed branch requires a fresh check.
-- When a task is on hold and has no delivery reference, check the evidence in Project Management. For a manual correction, branch from the current guide as `next-guide/review/<page>-<task ID>`, for example `next-guide/review/permissions-12`. Use the page slug and numeric review record ID. Change the corresponding Chinese and English MDX files together. If you replace a screenshot, check the accompanying step and alt text in each language.
-- Open one pull request per task against the guide branch. During editorial review the target is `codex/teable-next-user-guide`. Once the guide is on `main`, target `main`. The **Review Teable Next help edits** workflow checks both files after merge and records the result in Project Management. It never merges a proposal. Run it manually to check a receipt sooner.
+- The editor in Project Management writes one replacement paragraph. The [delivery workflow](.github/workflows/next-guide-edits.yml) checks it against the evidence and the original Chinese page. While `codex/teable-next-user-guide` has an open draft PR to `main`, it commits the approved paragraph directly to that branch and returns the commit link. Only a maintainer publishes the guide.
+- The workflow runs every four hours. Run it manually to deliver sooner or retry an interrupted update. It preserves existing links, skips conflicting edits and never pushes to `main`. After the guide is published it proposes Chinese updates in separate draft PRs.
+- For changes that need new screenshots, multiple steps or further verification, check the evidence in Project Management. Branch from the current guide as `next-guide/review/<page>-<task ID>`, for example `next-guide/review/permissions-12`. Update the Chinese page and any affected screenshots and alt text. Target the guide branch during review or `main` after publication. Once merged, the workflow verifies the changed page and links the PR to the task.
 
 ### Development
 
