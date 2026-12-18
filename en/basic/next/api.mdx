@@ -1,0 +1,39 @@
+---
+title: "Call project actions from another system"
+sidebarTitle: "API and MCP"
+description: "Test a method as yourself in project settings, choose the access an integration needs, copy sample requests and handle rate limits."
+---
+
+The warehouse only needs product names and quantities. Give it a read action that returns those two fields so it won’t receive costs or prices.
+
+## Test a read first
+
+In **Settings → API**, find the method, fill in any required inputs and click **Send**. You’re using your own account, so you don’t need a key. Check the fields returned in **Result**.
+
+A write request changes real data. To test inputs only, [try the action](/en/basic/next/actions) on its action page.
+
+## Connect a service
+
+Copy the API, OpenAPI or MCP address from the endpoints section. Choose a method for a cURL, JavaScript or Python example.
+
+Click **API key** to create a separate key for the warehouse. Set **Data access** to **Read only**. Under **Access scope**, select only the inventory lookup method.
+
+<img
+  src="/images/docs/next/2026-12-16-api-key-scope.png"
+  alt="The read-only key allows Available stock and grants no direct table access"
+  className="docs-screenshot"
+/>
+
+The key works only in this project, within your own permissions. New methods are excluded. Save the key in the `TEABLE_TOKEN` environment variable on your server before closing the dialog. You can’t view it again.
+
+To stop the integration, open **Manage my keys** and click **Revoke**. To connect your own AI, use the [connection prompt](/en/basic/next/connect).
+
+## Handle too many requests
+
+Request limits are off by default. A builder can set the number of requests per caller every 10 seconds on the API page. Apps, API, CLI and MCP share the allowance. On a `429`, wait as directed by `Retry-After`. If the result of a write is unclear, check history first.
+
+<img
+  src="/images/docs/next/2026-12-16-api-request-limit.png"
+  alt="The Request limit dialog sets a per-caller allowance for each ten-second period"
+  className="docs-screenshot"
+/>
