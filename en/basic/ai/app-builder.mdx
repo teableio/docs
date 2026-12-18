@@ -362,7 +362,7 @@ When you enable login:
 1. Choose where to store app users. You can create a **Users** table or reuse a table that another app already uses as its user table. Each signed-in user is stored as one record, and the same user table can be reused by multiple apps.
    Click **Edit** next to the user table to change the table and set the **Email field**, which matches a user to their record at first sign-in. You can also set a **Name field (optional)** (a text field) and an **Avatar field (optional)** (an attachment field) to show users in **Preview as**, **Users and identities**, and record history. Once users have signed in to the app, the user table and email field can no longer be changed.
 2. Choose at least one sign-in method, such as **Email OTP**, **Google**, **SSO (OIDC)**, or **Sign in with Teable**. Available methods depend on your instance's authentication settings. When you turn on **SSO (OIDC)** for an app created earlier, the AI adds the SSO button to its sign-in page automatically.
-3. Choose an access policy: **Anyone can sign up**, **Allowed email domains**, or **Invite only**.
+3. Choose an access policy: **Anyone can sign up**, **Allowed email domains**, or **Invite only**. **Allowed email domains** accepts domains only, such as `company.com`, not full email addresses; to allow specific addresses, use **Invite only** instead.
 
 <img
   src="/images/docs/ai/2026-11-24-app-builder-login-user-table.png"
@@ -434,7 +434,7 @@ Changes from a failed save stay in the sandbox only; they are lost when the sand
 
 - **Version save failed**: a card in the chat saying this version was not saved. Let App Builder keep working, and the next successful save carries these changes along.
 - **Changes too large to save**: this round exceeds the save size limit. Click **Send to AI** on the card and App Builder looks for oversized test artifacts, debug files, or attachments, cleans them up, and saves again. Such files may already be in the unsaved commit history, so deleting them may not be enough; let App Builder tidy that up as well.
-- **Version history is full**: the app's version history is stored in a Git repository. Once the repository exceeds its size limit, new changes can't be saved or published. Let App Builder keep working, or click **Auto fix** on the failed-publish notice, and App Builder cleans up older versions while keeping the current version and the live published version. Versions that are cleaned up can't be restored or rolled back to.
+- **Version history is full**: the app's version history is stored in a Git repository. Once the repository exceeds its size limit, new changes can't be saved or published. Let App Builder keep working, or click **Auto fix** on the failed-publish notice, and App Builder cleans up older versions while keeping the current version and the live published version. Versions that are cleaned up can't be restored or rolled back to. The size limit is the same for every app and cannot be raised. If the newest version alone takes up most of the space, so that removing old versions cannot free enough, App Builder lists the large files, such as videos and audio, that can move to an attachment field in a table and how much space that frees, and moves them only after you agree.
 - **Some changes were not pushed**: shown at the top of the app page when the automatic save at the end of a round failed. Click **Retry wrap-up** to save again.
 
 ### Auto-fix

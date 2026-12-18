@@ -8,7 +8,7 @@ sidebarTitle: "Bandeja de salida calculada"
 
 Ruta: Administración del sistema → Operaciones de tablas → Actualizaciones calculadas
 
-Abre **Actualizaciones calculadas** si los valores de fórmulas, búsquedas u otros campos calculados dejan de actualizarse o tardan demasiado. Empieza en **Resumen** para revisar el trabajo acumulado de la instancia y sigue los envíos en **Cola BullMQ**. Usa **Anomalías** para recuperar cálculos fallidos y **Pausas** para pausar o reanudar un espacio.
+Abre **Actualizaciones calculadas** si los valores de fórmulas, búsquedas u otros campos calculados dejan de actualizarse o tardan demasiado. Empieza en **Resumen** para revisar el trabajo acumulado de la instancia y sigue los envíos en **Cola BullMQ**. Usa **Anomalías** para recuperar cálculos fallidos y **Pausas** para pausar o reanudar un Espacio o un campo.
 
 ## Consultar el estado general
 
@@ -34,7 +34,7 @@ Una fila fallida representa el historial de un intento de entrega, no una tarea 
 
 Un mosaico de estado también puede contar entradas cuyos datos de trabajo ya no existan en Redis, normalmente residuos de una expulsión o una pérdida de datos. La lista no puede mostrarlas, por lo que la página explica la diferencia debajo de la Tabla. Teable elimina por sí solo estos residuos del estado de fallo; **Borrar historial de fallos** los elimina de inmediato.
 
-## Rastrear cómo se propagó un valor
+## Rastrear cómo se propagó un valor {#trace-how-a-value-propagated}
 
 Cuando un valor calculado parezca incorrecto o llegue con retraso, abre **Linaje de cálculos** para consultar toda la cadena que hay detrás. Haz clic en cualquier fila de la cola o en **Linaje**, junto al ID de una tarea en los detalles de la anomalía.
 
@@ -49,7 +49,7 @@ Cuando un valor calculado parezca incorrecto o llegue con retraso, abre **Linaje
 
 Las aristas también indican el alcance: **via link** sigue los registros vinculados, **conditional** selecciona destinos por condición, **whole table** abarca todos los registros de la tabla de destino y **depends** representa dependencias de las definiciones de campos. Si las actualizaciones son lentas, revisa primero los recálculos completos y las rutas largas entre tablas.
 
-## Gestionar tareas anómalas
+## Gestionar tareas anómalas {#handle-anomalous-tasks}
 
 <Info>El recuento de **Fallidas** y el **Mantenimiento de anomalías** muestran tipos de problemas diferentes, por lo que sus cifras pueden no coincidir.</Info>
 
@@ -88,6 +88,17 @@ Una pausa solo impide que los procesos de trabajo reclamen nuevas tareas calcula
 Las pausas siempre caducan por sí solas y su duración máxima es de dos horas. Si el incidente dura más, haz clic en **Ampliar** en la fila de la pausa, elige cuánto tiempo más quieres mantenerla y confirma. La nueva reanudación automática se calcula desde el momento en que confirmas, de nuevo con un máximo de dos horas, así que el Espacio no se libera entretanto.
 
 La lista muestra todas las pausas activas, quién las creó, su motivo y cuándo se reanudan automáticamente, además del número de tareas pendientes que están reteniendo las pausas activas, para que puedas valorar la acumulación que se liberará al reanudarlas. Para levantar una pausa antes de tiempo, haz clic en **Reanudar** en su fila y confirma la acción.
+
+### Pausar o cancelar los cálculos de un solo campo
+
+Cuando el problema procede de un único campo calculado, haz clic en **Gestionar un campo**, introduce el ID del campo y elige una acción:
+
+| Acción | Efecto |
+| --- | --- |
+| **Pausar la asignación de tareas del campo** | Durante el tiempo elegido no se asignan más tareas de cálculo de este campo. El trabajo ya iniciado continúa. La pausa termina sola al vencer y puedes ampliarla con **Ampliar** en la lista. |
+| **Cancelar las tareas del campo** | Deja en espera las tareas aptas de este campo en un límite de transacción. Las escrituras ya confirmadas se conservan. La espera no vence: haz clic en **Reanudar** en la lista para levantarla. Si las tareas no pueden aislarse de forma segura, la cancelación falla. |
+
+Las pausas y esperas de campo aparecen en la misma lista que las pausas de Espacio. La columna **Estado** distingue **Asignación en pausa** de **En espera de reanudación manual**. Después de levantarlas, las tareas siguen esperando si todavía se aplica otra pausa, como la del Espacio del campo.
 
 ## Ajustar la simultaneidad
 

@@ -1,6 +1,6 @@
 ---
 title: "Gestire ricerca e indici delle tabelle"
-description: "Diagnostica le query lente, configura ricerca e indici e valuta l’impatto dei cambiamenti a record o campi sui calcoli nelle operazioni sulle tabelle."
+description: "Diagnostica le query lente e i ritardi dei campi calcolati, configura ricerca e indici e valuta l’impatto dei cambiamenti a record o campi sui calcoli nelle operazioni sulle tabelle."
 sidebarTitle: "Operazioni sulle query delle Tabelle"
 ---
 
@@ -98,6 +98,21 @@ La scheda **Cronologia** ha tre parti:
 La cronologia carica soltanto le voci più recenti. Se ce ne sono altre, una riga sopra l'elenco ne indica il totale.
 
 <Info>Finché una Tabella ha un'attività accodata o in esecuzione, i pulsanti per la manutenzione dell'indice di ricerca e per creare indici restano disabilitati. Attendi la fine dell'attività. Un'attività di ricerca accodata o non riuscita può essere annullata con **Annulla attività non avviata** nella scheda **Ricerca**; un'attività in esecuzione deve invece arrivare al termine.</Info>
+
+## Diagnosticare i campi calcolati che si aggiornano in ritardo
+
+Quando i campi formula, lookup o rollup non si aggiornano da molto tempo, inizia da **Computed work needing attention**, sopra l’elenco delle Tabelle. Raggruppa per Tabella e campo le attività di calcolo anomale. L’attesa si conta dal momento in cui sono cambiati i dati di origine; nuovi tentativi o reinserimenti in coda non la azzerano.
+
+| Livello | Si attiva con |
+| --- | --- |
+| **Critical** | Un’attività in dead letter, timeout ripetuti, 5 minuti senza avanzamento, dati di origine in attesa da più di 5 minuti, oppure 3 batch consecutivi oltre 15 secondi ciascuno |
+| **Warning** | Dati di origine in attesa da più di 2 minuti, oppure un’attività grande o ricorrente sull’intera Tabella |
+
+Fai clic su **Open table** per aprire la scheda **Calcoli** della Tabella, con attesa, durata media dei batch e avanzamento di ogni anomalia. Espandi **Dettagli tecnici** e fai clic su **Open task lineage** per vedere la genealogia completa di quell’esecuzione nella [coda delle attività di calcolo](/it/basic/admin-panel/computed-outbox#trace-how-a-value-propagated).
+
+I batch lenti indicano spesso un indice mancante. Nella scheda **Calcoli**, fai clic su **Review index plan** accanto all’anomalia, poi su **Analyze current plan**. Teable simula l’indice suggerito e confronta il costo stimato del piano e lo spazio di archiviazione necessario, senza creare nulla. Le attività non legate a un campo (**Table-level work**) non possono essere analizzate. Se il risultato è **Plan supports this index**, seleziona la conferma dei rischi e fai clic su **Confirm and queue task**: l’indice viene creato in modo concorrente in background. Se il risultato è **Index creation is blocked**, la finestra ne indica il motivo, ad esempio una riduzione dei costi inferiore al 20%, un indice equivalente già presente, HypoPG non installato nel database o la creazione manuale degli indici non abilitata. Se il piano risulta scaduto, aggiorna le anomalie e ripeti l’analisi.
+
+<Info>Un nuovo indice velocizza solo i calcoli successivi. Non riesegue le attività già in dead letter: recuperale in [Gestire le attività anomale](/it/basic/admin-panel/computed-outbox#handle-anomalous-tasks). Una volta creato l’indice, **Recent index effects** confronta la durata media dei batch prima e dopo.</Info>
 
 ## Valutare l’impatto delle modifiche {#assess-change-impact}
 

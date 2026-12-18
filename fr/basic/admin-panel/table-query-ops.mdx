@@ -1,6 +1,6 @@
 ---
 title: "Configurer la recherche et les index des Tables"
-description: "Diagnostiquez les requêtes lentes, configurez la recherche et les index, et évaluez les calculs déclenchés par les modifications de champs ou d’enregistrements dans les opérations sur les tables."
+description: "Diagnostiquez les requêtes lentes et les retards des champs calculés, configurez la recherche et les index, et évaluez les calculs déclenchés par les modifications de champs ou d’enregistrements dans les opérations sur les tables."
 sidebarTitle: "Opérations de requêtes de Table"
 ---
 
@@ -98,6 +98,21 @@ L’onglet **Historique** comporte trois parties :
 L’historique ne charge que les entrées les plus récentes. S’il y en a davantage, une ligne au-dessus de la liste en donne le total.
 
 <Info>Tant qu’une tâche est en file d’attente ou en cours sur une Table, les boutons de maintenance de l’index de recherche et de création d’index restent désactivés. Attendez la fin de la tâche. Une tâche de recherche en file d’attente ou en échec peut être annulée avec **Annuler la tâche non démarrée** dans l’onglet **Recherche** ; une tâche en cours doit aller à son terme.</Info>
+
+## Diagnostiquer les champs calculés qui tardent à se mettre à jour
+
+Lorsque des champs formule, recherche ou agrégation ne se mettent plus à jour depuis longtemps, commencez par **Computed work needing attention** au-dessus de la liste des Tables. Elle regroupe par Table et par champ les tâches de calcul en anomalie. L’attente est comptée à partir de la modification des données source ; les nouvelles tentatives ou remises en file ne la réinitialisent pas.
+
+| Niveau | Déclencheur |
+| --- | --- |
+| **Critical** | Tâche en lettre morte, délais dépassés à répétition, aucune progression pendant 5 minutes, données source en attente depuis plus de 5 minutes, ou 3 lots consécutifs de plus de 15 secondes chacun |
+| **Warning** | Données source en attente depuis plus de 2 minutes, ou tâche volumineuse ou récurrente portant sur toute la Table |
+
+Cliquez sur **Open table** pour ouvrir l’onglet **Calculs** de la Table, qui affiche pour chaque anomalie l’attente, la durée moyenne des lots et la progression. Dépliez **Détails techniques** et cliquez sur **Open task lineage** pour voir la lignée complète de cette exécution dans la [file des tâches calculées](/fr/basic/admin-panel/computed-outbox#trace-how-a-value-propagated).
+
+Des lots lents signalent souvent un index manquant. Dans l’onglet **Calculs**, cliquez sur **Review index plan** à côté de l’anomalie, puis sur **Analyze current plan**. Teable simule l’index suggéré et compare le coût estimé du plan et l’espace de stockage nécessaire, sans rien créer. Les tâches non liées à un champ (**Table-level work**) ne peuvent pas être analysées. Si le résultat est **Plan supports this index**, cochez la confirmation des risques et cliquez sur **Confirm and queue task** : l’index est alors créé en parallèle en arrière-plan. Si le résultat est **Index creation is blocked**, la boîte de dialogue en donne la raison, par exemple une baisse de coût inférieure à 20 %, un index équivalent déjà présent, HypoPG non installé sur la base, ou la création manuelle d’index non activée. Si le plan est signalé comme périmé, actualisez les anomalies puis relancez l’analyse.
+
+<Info>Un nouvel index accélère seulement les calculs suivants. Il ne rejoue pas les tâches déjà en lettre morte : reprenez-les dans [Gérer les tâches anormales](/fr/basic/admin-panel/computed-outbox#handle-anomalous-tasks). Une fois l’index créé, **Recent index effects** compare la durée moyenne des lots avant et après.</Info>
 
 ## Évaluer l’impact des modifications {#assess-change-impact}
 

@@ -10,7 +10,7 @@ sidebarTitle: "Boîte d’envoi des calculs"
 
 Chemin : Administration système → Opérations sur les tables → Mises à jour calculées
 
-Ouvrez **Mises à jour calculées** lorsque les formules, recherches ou autres valeurs calculées cessent de se mettre à jour ou deviennent lentes. Commencez par **Vue d’ensemble** pour vérifier l’accumulation dans l’instance, puis suivez les envois dans **File BullMQ**. Utilisez **Anomalies** pour reprendre les calculs échoués et **Pauses** pour suspendre ou reprendre un espace.
+Ouvrez **Mises à jour calculées** lorsque les formules, recherches ou autres valeurs calculées cessent de se mettre à jour ou deviennent lentes. Commencez par **Vue d’ensemble** pour vérifier l’accumulation dans l’instance, puis suivez les envois dans **File BullMQ**. Utilisez **Anomalies** pour reprendre les calculs échoués et **Pauses** pour suspendre ou reprendre un Espace ou un champ.
 
 ## Lire l’état de santé
 
@@ -36,7 +36,7 @@ Une ligne échouée représente l’historique d’une tentative de livraison, e
 
 Une tuile d’état peut également compter des entrées dont les données de tâche n’existent plus dans Redis, généralement laissées après une éviction ou une perte de données. La liste ne peut pas les afficher ; la page explique donc l’écart sous la table. Teable supprime lui-même ces éléments résiduels de l’état échoué ; **Effacer l’historique des échecs** les supprime immédiatement.
 
-## Suivre la propagation d’une valeur
+## Suivre la propagation d’une valeur {#trace-how-a-value-propagated}
 
 Lorsqu’une valeur calculée semble incorrecte ou est arrivée tardivement, ouvrez **Traçabilité calculée** pour voir toute la chaîne à l’origine de celle-ci. Cliquez sur une ligne de la file d’attente, ou sur **Traçabilité** à côté d’un ID de tâche dans le détail d’une anomalie.
 
@@ -51,7 +51,7 @@ Lorsqu’une valeur calculée semble incorrecte ou est arrivée tardivement, ouv
 
 Les arêtes distinguent aussi la portée : **via link** suit les enregistrements liés, **conditional** sélectionne les cibles selon une condition, **whole table** concerne tous les enregistrements de la table cible et **depends** représente les dépendances des définitions de champs. En cas de lenteur, examinez d’abord les recalculs complets et les longs chemins entre tables.
 
-## Gérer les tâches anormales
+## Gérer les tâches anormales {#handle-anomalous-tasks}
 
 <Info>Le nombre **Échouée** et **Maintenance des anomalies** indiquent différents types de problèmes ; leurs nombres peuvent donc différer.</Info>
 
@@ -90,6 +90,17 @@ Une suspension empêche uniquement les workers de prendre en charge de nouvelles
 Une suspension expire toujours d’elle-même, et deux heures est la durée maximale que vous pouvez définir. Si l’incident dure plus longtemps, cliquez sur **Prolonger** dans la ligne de la suspension, choisissez la durée supplémentaire et confirmez. La nouvelle reprise automatique est calculée à partir de la confirmation, toujours dans la limite de deux heures, de sorte que l’Espace n’est pas libéré entre-temps.
 
 La liste affiche chaque suspension active avec son créateur, sa raison et sa date de reprise automatique, ainsi que le nombre de tâches en attente retenues par les suspensions actives, afin que vous puissiez évaluer l’arriéré qui sera libéré lors de la reprise. Pour lever une suspension plus tôt, cliquez sur **Reprendre** dans sa ligne et confirmez.
+
+### Suspendre ou annuler les calculs d’un seul champ
+
+Lorsque le problème vient d’un seul champ calculé, cliquez sur **Gérer un champ**, saisissez l’ID du champ, puis choisissez une action :
+
+| Action | Effet |
+| --- | --- |
+| **Mettre en pause la prise en charge des tâches du champ** | Aucune nouvelle tâche de calcul de ce champ n’est prise en charge pendant la durée choisie. Le travail déjà commencé se poursuit. La pause se lève automatiquement à l’échéance, et vous pouvez la prolonger avec **Prolonger** dans la liste. |
+| **Annuler les tâches du champ** | Met en attente les tâches concernées de ce champ à une limite de transaction. Les écritures déjà validées sont conservées. La mise en attente n’expire pas : levez-la avec **Reprendre** dans la liste. Si les tâches ne peuvent pas être isolées en toute sécurité, l’annulation échoue. |
+
+Les pauses et mises en attente de champ apparaissent dans la même liste que les suspensions d’Espace. La colonne **Statut** distingue **Prise en charge en pause** de **En attente d’une reprise manuelle**. Une fois la pause ou la mise en attente levée, les tâches continuent d’attendre si une autre suspension s’applique encore, par exemple celle de l’Espace du champ.
 
 ## Ajuster la concurrence
 

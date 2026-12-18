@@ -1,6 +1,6 @@
 ---
 title: "Configurar búsquedas e índices de Tablas"
-description: "Diagnostica consultas lentas, configura búsquedas e índices y evalúa el impacto de los cambios en registros o campos en las operaciones de tablas de la administración del sistema."
+description: "Diagnostica consultas lentas y retrasos en los campos calculados, configura búsquedas e índices y evalúa el impacto de los cambios en registros o campos en las operaciones de tablas de la administración del sistema."
 sidebarTitle: "Operaciones de consulta de Tablas"
 ---
 
@@ -98,6 +98,21 @@ La pestaña **Historial** tiene tres partes:
 El historial solo carga las entradas más recientes. Si hay más, una línea sobre la lista indica el total.
 
 <Info>Mientras una Tabla tenga una tarea en cola o en ejecución, los botones para mantener el índice de búsqueda y crear índices permanecen deshabilitados. Espera a que termine la tarea. Las tareas de búsqueda en cola o fallidas se pueden cancelar con **Cancelar tarea sin iniciar** en la pestaña **Búsqueda**; las que están en ejecución tienen que terminar.</Info>
+
+## Diagnosticar campos calculados que tardan en actualizarse
+
+Cuando los campos de fórmula, búsqueda o resumen llevan mucho tiempo sin actualizarse, empieza por **Computed work needing attention**, encima de la lista de Tablas. Agrupa por Tabla y campo las tareas de cálculo con anomalías. La espera se cuenta desde que cambiaron los datos de origen, y los reintentos o nuevas puestas en cola no la reinician.
+
+| Nivel | Se activa con |
+| --- | --- |
+| **Critical** | Una tarea en mensajes fallidos definitivos, tiempos de espera agotados repetidos, 5 minutos sin progreso, datos de origen esperando más de 5 minutos, o 3 lotes seguidos de más de 15 segundos cada uno |
+| **Warning** | Datos de origen esperando más de 2 minutos, o una tarea grande o recurrente sobre toda la Tabla |
+
+Haz clic en **Open table** para abrir la pestaña **Cálculos** de la Tabla, con la espera, el tiempo medio por lote y el progreso de cada anomalía. Despliega **Detalles técnicos** y haz clic en **Open task lineage** para ver el linaje completo de esa ejecución en la [cola de tareas calculadas](/es/basic/admin-panel/computed-outbox#trace-how-a-value-propagated).
+
+Los lotes lentos suelen indicar que falta un índice. En la pestaña **Cálculos**, haz clic en **Review index plan** junto a la anomalía y luego en **Analyze current plan**. Teable simula el índice sugerido y compara el coste estimado del plan y el almacenamiento que ocuparía, sin crear nada. El trabajo que no corresponde a un campo (**Table-level work**) no se puede analizar. Si el resultado es **Plan supports this index**, marca la confirmación de riesgos y haz clic en **Confirm and queue task**; el índice se crea en segundo plano de forma concurrente. Si el resultado es **Index creation is blocked**, el diálogo indica el motivo, por ejemplo una reducción de coste inferior al 20 %, un índice equivalente ya existente, HypoPG sin instalar en la base de datos o la creación manual de índices sin habilitar. Si el plan aparece como caducado, actualiza las anomalías y vuelve a analizar.
+
+<Info>Un índice nuevo solo acelera los cálculos posteriores. No vuelve a ejecutar las tareas que ya están en mensajes fallidos definitivos; recupéralas en [Gestionar tareas anómalas](/es/basic/admin-panel/computed-outbox#handle-anomalous-tasks). Cuando el índice está creado, **Recent index effects** compara el tiempo medio por lote antes y después.</Info>
 
 ## Evaluar el impacto de los cambios
 
