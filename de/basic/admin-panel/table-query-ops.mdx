@@ -1,6 +1,6 @@
 ---
 title: "Tabellensuche und Indizes verwalten"
-description: "Untersuchen Sie langsame Abfragen, konfigurieren Sie Suche und Indizes und bewerten Sie die Berechnungsauswirkungen von Datensatz- oder Feldänderungen im Tabellenbetrieb der Systemverwaltung."
+description: "Untersuchen Sie langsame Abfragen und verzögerte Aktualisierungen berechneter Felder, konfigurieren Sie Suche und Indizes und bewerten Sie die Berechnungsauswirkungen von Datensatz- oder Feldänderungen im Tabellenbetrieb der Systemverwaltung."
 sidebarTitle: "Tabellenabfrage-Operationen"
 ---
 
@@ -100,6 +100,21 @@ Der Tab **Verlauf** besteht aus drei Teilen:
 Der Verlauf lädt nur die neuesten Einträge. Gibt es mehr, nennt eine Zeile über der Liste die Gesamtzahl.
 
 <Info>Solange für eine Tabelle eine Aufgabe eingereiht ist oder läuft, bleiben die Schaltflächen zum Pflegen des Suchindex und zum Erstellen von Indizes deaktiviert. Warten Sie das Ende der Aufgabe ab. Eingereihte oder fehlgeschlagene Suchaufgaben können Sie im Tab **Suche** mit **Nicht gestartete Aufgabe abbrechen** abbrechen; laufende Aufgaben müssen erst abgeschlossen sein.</Info>
+
+## Verzögerte Aktualisierungen berechneter Felder untersuchen
+
+Wenn Formel-, Lookup- oder Rollup-Felder lange nicht aktualisiert werden, beginnen Sie mit **Computed work needing attention** oberhalb der Tabellenliste. Dort stehen auffällige Berechnungsaufgaben nach Tabelle und Feld. Die Wartezeit zählt ab der Änderung der Quelldaten; Wiederholungen oder erneutes Einreihen setzen sie nicht zurück.
+
+| Stufe | Auslöser |
+| --- | --- |
+| **Critical** | Aufgabe im Dead Letter, wiederholte Zeitüberschreitungen, 5 Minuten ohne Fortschritt, Quelldaten warten länger als 5 Minuten, oder 3 aufeinanderfolgende Batches mit jeweils über 15 Sekunden |
+| **Warning** | Quelldaten warten länger als 2 Minuten, oder eine große bzw. wiederkehrende Aufgabe über die ganze Tabelle |
+
+Klicken Sie auf **Open table**, um den Tab **Berechnungen** der Tabelle zu öffnen. Er zeigt für jede Auffälligkeit Wartezeit, durchschnittliche Batchdauer und Fortschritt. Klappen Sie **Technische Details** auf und klicken Sie auf **Open task lineage**, um die vollständige Herkunft dieses Laufs in der [Warteschlange für berechnete Aufgaben](/de/basic/admin-panel/computed-outbox#trace-how-a-value-propagated) zu sehen.
+
+Langsame Batches deuten meist auf einen fehlenden Index hin. Klicken Sie im Tab **Berechnungen** neben der Auffälligkeit auf **Review index plan** und dann auf **Analyze current plan**. Teable simuliert den vorgeschlagenen Index und vergleicht die geschätzten Plankosten und den Speicherbedarf, ohne etwas anzulegen. Aufgaben ohne Feldbezug (**Table-level work**) lassen sich nicht analysieren. Lautet das Ergebnis **Plan supports this index**, bestätigen Sie den Risikohinweis und klicken auf **Confirm and queue task**; der Index wird dann nebenläufig im Hintergrund erstellt. Lautet es **Index creation is blocked**, nennt der Dialog den Grund, etwa eine Kostensenkung unter 20 %, einen bereits vorhandenen gleichwertigen Index, fehlendes HypoPG in der Datenbank oder nicht aktivierte manuelle Indexerstellung. Ist der Plan veraltet, aktualisieren Sie die Auffälligkeiten und analysieren Sie erneut.
+
+<Info>Ein neuer Index beschleunigt nur spätere Berechnungen. Aufgaben im Dead Letter werden nicht erneut ausgeführt; stellen Sie diese unter [Anomale Aufgaben behandeln](/de/basic/admin-panel/computed-outbox#handle-anomalous-tasks) wieder her. Nach dem Aufbau vergleicht **Recent index effects** die durchschnittliche Batchdauer vorher und nachher.</Info>
 
 ## Auswirkungen einer Änderung bewerten
 

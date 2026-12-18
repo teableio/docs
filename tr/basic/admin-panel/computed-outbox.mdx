@@ -10,7 +10,7 @@ sidebarTitle: "Hesaplama giden kutusu"
 
 Yol: Sistem Yönetimi → Tablo işlemleri → Hesaplanan güncellemeler
 
-Formül, arama veya diğer hesaplanan değerler güncellenmiyorsa ya da yavaşsa **Hesaplanan güncellemeler** bölümünü açın. Önce **Genel bakış** ile örnekteki birikimi kontrol edin, ardından **BullMQ kuyruğu** bölümünde teslimatları izleyin. Başarısız hesaplamaları kurtarmak için **Anormallikler**, bir alanı duraklatmak veya sürdürmek için **Duraklatmalar** kullanılır.
+Formül, arama veya diğer hesaplanan değerler güncellenmiyorsa ya da yavaşsa **Hesaplanan güncellemeler** bölümünü açın. Önce **Genel bakış** ile örnekteki birikimi kontrol edin, ardından **BullMQ kuyruğu** bölümünde teslimatları izleyin. Başarısız hesaplamaları kurtarmak için **Anormallikler**, bir alanı (space) veya tek bir alanı (field) duraklatmak ya da sürdürmek için **Duraklatmalar** kullanılır.
 
 ## Sistem Durumunu Okuma
 
@@ -36,7 +36,7 @@ Başarısız bir satır, takılı kalmış bir görevi değil tek bir teslimat d
 
 Bir durum kutucuğu, genellikle tahliye veya veri kaybından sonra kalan ve iş verileri artık Redis'te bulunmayan girdileri de sayabilir. Liste bunları gösteremediğinden sayfa, Tablonun altında farkı açıklar. Teable bu kalıntıları başarısız durumundan kendiliğinden temizler; **Başarısız geçmişini temizle** ise bunları hemen kaldırır.
 
-## Bir Değerin Nasıl Yayıldığını İzleme
+## Bir Değerin Nasıl Yayıldığını İzleme {#trace-how-a-value-propagated}
 
 Hesaplanan bir değer yanlış göründüğünde veya geç ulaştığında arkasındaki zincirin tamamını görmek için **Hesaplama kökenini** açın. Herhangi bir kuyruk satırına ya da anomali ayrıntılarındaki bir görev kimliğinin yanında bulunan **Köken** seçeneğine tıklayın.
 
@@ -51,7 +51,7 @@ Hesaplanan bir değer yanlış göründüğünde veya geç ulaştığında arkas
 
 Grafik kenarları etki kapsamını da ayırır: **via link** bağlantılı kayıtları izler, **conditional** hedefleri koşulla seçer, **whole table** hedef tablonun tüm kayıtlarını kapsar ve **depends** alan tanımı bağımlılıklarını gösterir. Yavaş güncellemelerde önce tam tablo yeniden hesaplamasını ve uzun tablolar arası yolları inceleyin.
 
-## Anormal Görevleri Yönetme
+## Anormal Görevleri Yönetme {#handle-anomalous-tasks}
 
 <Info>**Başarısız** sayısı ve **Anomali yönetimi** farklı sorun türlerini gösterdiğinden sayıları farklı olabilir.</Info>
 
@@ -90,6 +90,17 @@ Duraklatma, yalnızca worker'ların ilgili Alan için yeni hesaplama görevleri 
 Duraklatma her zaman kendiliğinden sona erer ve ayarlayabileceğiniz en uzun süre iki saattir. Olay daha uzun sürerse duraklatmanın satırındaki **Uzat**’a tıklayın, ne kadar daha duraklı kalacağını seçin ve onaylayın. Yeni otomatik devam zamanı onayladığınız andan itibaren hesaplanır ve yine en fazla iki saat olur; böylece Alan arada serbest bırakılmaz.
 
 Liste; etkin duraklatmaların tamamını, bunları kimin oluşturduğunu, nedenini ve otomatik olarak ne zaman devam edeceğini gösterir. Ayrıca etkin duraklatmaların kaç bekleyen görevi tuttuğunu da belirtir; böylece devam etmenin serbest bırakacağı birikimi değerlendirebilirsiniz. Duraklatmayı erken kaldırmak için satırındaki **Devam et**'e tıklayıp onaylayın.
+
+### Tek Bir Alanın (field) Hesaplamalarını Duraklatma veya İptal Etme
+
+Sorun tek bir hesaplanan alandan (field) kaynaklanıyorsa **Alan görevlerini yönet** düğmesine tıklayın, alan kimliğini girin ve bir işlem seçin:
+
+| İşlem | Etki |
+| --- | --- |
+| **Alan için görev alımını duraklat** | Seçilen süre boyunca bu alanın yeni hesaplama görevleri alınmaz. Başlamış işler devam eder. Duraklatma süre dolunca kendiliğinden kalkar; listede **Uzat** ile uzatabilirsiniz. |
+| **Alan görevlerini iptal et** | Bu alanın uygun görevlerini bir işlem sınırında bekletir. Kaydedilmiş yazmalar korunur. Bekletmenin süresi dolmaz; kaldırmak için listede **Sürdür** düğmesine tıklayın. Görevler güvenle ayrılamazsa iptal başarısız olur. |
+
+Alan (field) duraklatmaları ve bekletmeleri, alan (space) duraklatmalarıyla aynı listede görünür. **Durum** sütunu **Görev alımı duraklatıldı** ile **Elle sürdürülene kadar beklemede** durumlarını ayırır. Kaldırıldıktan sonra, örneğin alanın (field) bağlı olduğu alan (space) için başka bir duraklatma hâlâ geçerliyse görevler beklemeye devam eder.
 
 ## Eş Zamanlılığı Ayarlama
 

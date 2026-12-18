@@ -1,6 +1,6 @@
 ---
 title: "Tablo aramasını ve dizinleri yönetme"
-description: "Tablo işlemlerinde yavaş sorguları tanılayın, arama ve dizinleri yapılandırın, kayıt veya alan değişikliklerinin hesaplamalara etkisini değerlendirin."
+description: "Tablo işlemlerinde yavaş sorguları ve hesaplanan alanlardaki gecikmeleri tanılayın, arama ve dizinleri yapılandırın, kayıt veya alan değişikliklerinin hesaplamalara etkisini değerlendirin."
 sidebarTitle: "Tablo Sorgusu İşlemleri"
 ---
 
@@ -100,6 +100,21 @@ Sonuç şunlardan biridir: **Plan destekli dizin fırsatları bulundu**, **Mevcu
 Geçmiş yalnızca en yeni kayıtları yükler. Daha fazlası varsa listenin üstündeki satır toplam sayıyı verir.
 
 <Info>Bir Tabloda kuyruğa alınmış veya çalışan bir görev varken, arama dizini bakımı ve dizin oluşturma düğmeleri devre dışı kalır. Görevin bitmesini bekleyin. Kuyruktaki veya başarısız olan arama görevlerini **Arama** sekmesinde **Başlamamış görevi iptal et**'e tıklayarak iptal edebilirsiniz; çalışan görevlerin tamamlanmasını beklemeniz gerekir.</Info>
+
+## Hesaplanan alanların geç güncellenmesini inceleme
+
+Formül, arama veya toplama alanları uzun süredir güncellenmiyorsa Tablo listesinin üstündeki **Computed work needing attention** bölümünden başlayın. Anormal hesaplama görevleri Tablo ve alana göre listelenir. Bekleme süresi kaynak verinin değiştiği andan itibaren sayılır; yeniden denemeler veya kuyruğa yeniden eklemeler bu süreyi sıfırlamaz.
+
+| Düzey | Tetikleyen durum |
+| --- | --- |
+| **Critical** | Ölü mektup kuyruğundaki görev, tekrarlanan zaman aşımları, 5 dakika boyunca ilerleme olmaması, kaynak verinin 5 dakikadan uzun beklemesi veya her biri 15 saniyeyi aşan art arda 3 toplu iş |
+| **Warning** | Kaynak verinin 2 dakikadan uzun beklemesi veya büyük ya da tekrarlayan tüm Tablo görevi |
+
+Tablonun **Hesaplamalar** sekmesini açmak için **Open table** düğmesine tıklayın; her anomali için bekleme süresi, ortalama toplu iş süresi ve ilerleme görünür. **Teknik ayrıntılar** bölümünü genişletip **Open task lineage** düğmesine tıklayarak bu çalıştırmanın tüm kökenini [hesaplama görev kuyruğunda](/tr/basic/admin-panel/computed-outbox#trace-how-a-value-propagated) görebilirsiniz.
+
+Yavaş toplu işler genellikle eksik bir dizine işaret eder. **Hesaplamalar** sekmesinde anomalinin yanındaki **Review index plan** düğmesine, ardından **Analyze current plan** düğmesine tıklayın. Teable önerilen dizini simüle eder, tahmini plan maliyetini ve gereken depolama alanını karşılaştırır; hiçbir şey oluşturmaz. Bir alana bağlı olmayan görevler (**Table-level work**) analiz edilemez. Sonuç **Plan supports this index** ise risk onayını işaretleyip **Confirm and queue task** düğmesine tıklayın; dizin arka planda eş zamanlı olarak oluşturulur. Sonuç **Index creation is blocked** ise iletişim kutusu nedenini gösterir; örneğin maliyetteki düşüşün %20'nin altında kalması, eşdeğer bir dizinin zaten bulunması, veritabanında HypoPG'nin kurulu olmaması veya elle dizin oluşturmanın etkin olmaması. Plan güncelliğini yitirdiyse anomalileri yenileyip yeniden analiz edin.
+
+<Info>Yeni bir dizin yalnızca sonraki hesaplamaları hızlandırır. Ölü mektup kuyruğundaki görevleri yeniden çalıştırmaz; bunları [Anormal Görevleri Yönetme](/tr/basic/admin-panel/computed-outbox#handle-anomalous-tasks) bölümünden kurtarın. Dizin oluşturulduktan sonra **Recent index effects**, öncesi ve sonrasındaki ortalama toplu iş süresini karşılaştırır.</Info>
 
 ## Değişiklik etkisini değerlendirme
 

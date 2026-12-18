@@ -1,6 +1,6 @@
 ---
 title: "Computed field queue: diagnose stalled calculations"
-description: "Check the queue when formula or lookup values stop updating. Find jobs, trace value propagation and manage recovery, pauses and concurrency by space."
+description: "Check the queue when formula or lookup values stop updating. Find jobs, trace value propagation and manage recovery, space or field pauses, and concurrency."
 sidebarTitle: "Computed outbox"
 ---
 
@@ -10,7 +10,7 @@ sidebarTitle: "Computed outbox"
 
 Path: System Admin → Table operations → Computed updates
 
-Open **Computed updates** when formula, lookup or other computed values stop updating or take longer than expected. Start with **Overview** to check the instance backlog, then follow deliveries in **BullMQ queue**. Use **Anomalies** to recover failed calculations and **Pauses** to pause or resume a space.
+Open **Computed updates** when formula, lookup or other computed values stop updating or take longer than expected. Start with **Overview** to check the instance backlog, then follow deliveries in **BullMQ queue**. Use **Anomalies** to recover failed calculations and **Pauses** to pause or resume a space or a field.
 
 ## Read the Health Status
 
@@ -90,6 +90,17 @@ A pause only stops workers from claiming new computed tasks for that space. Task
 A pause always expires on its own, and two hours is the longest you can set. If the incident outlasts it, click **Extend** on the pause row, choose how much longer to keep it paused, and confirm. The new auto-resume time is counted from the moment you confirm, again up to two hours, so the space is never released in between.
 
 The list shows every active pause with who created it, why, and when it auto-resumes, along with how many pending tasks the active pauses are holding, so you can judge the backlog a resume will release. To lift one early, click **Resume** on its row and confirm.
+
+### Pause or Cancel One Field's Computations
+
+When the problem comes from a single computed field, click **Manage a field**, enter the field ID, and choose an action:
+
+| Action | Effect |
+| --- | --- |
+| **Pause field claims** | Stops claiming further computation tasks for this field for the duration you choose. Work that has already started keeps running. The pause lifts on its own when it expires, and you can click **Extend** in the list. |
+| **Cancel field work** | Holds this field's eligible tasks at a transaction boundary. Writes already committed are kept. A hold never expires; click **Resume** in the list to lift it. If the tasks cannot be isolated safely, the cancellation fails. |
+
+Field pauses and holds appear in the same list as space pauses. The **Status** column tells **Claims paused** apart from **Held until resumed**. After you lift a field pause or hold, tasks keep waiting if another pause still applies, such as one on the field's space.
 
 ## Adjust Concurrency
 

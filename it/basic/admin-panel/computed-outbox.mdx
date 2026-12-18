@@ -8,7 +8,7 @@ sidebarTitle: "Outbox dei calcoli"
 
 Percorso: Amministrazione di sistema → Operazioni sulle tabelle → Aggiornamenti calcolati
 
-Apri **Aggiornamenti calcolati** quando formule, lookup o altri valori calcolati smettono di aggiornarsi o diventano lenti. Inizia da **Panoramica** per verificare l’arretrato dell’istanza, poi segui le consegne in **Coda BullMQ**. Usa **Anomalie** per recuperare i calcoli falliti e **Pause** per sospendere o riprendere uno spazio.
+Apri **Aggiornamenti calcolati** quando formule, lookup o altri valori calcolati smettono di aggiornarsi o diventano lenti. Inizia da **Panoramica** per verificare l’arretrato dell’istanza, poi segui le consegne in **Coda BullMQ**. Usa **Anomalie** per recuperare i calcoli falliti e **Pause** per sospendere o riprendere uno Spazio o un campo.
 
 ## Consultare lo stato di integrità
 
@@ -34,7 +34,7 @@ Una riga non riuscita rappresenta la cronologia di un tentativo di consegna, non
 
 Un riquadro di stato può anche conteggiare voci i cui dati di processo non esistono più in Redis, in genere residui lasciati dopo un'espulsione o una perdita di dati. L'elenco non può mostrarle, quindi la pagina spiega la discrepanza sotto la Tabella. Teable elimina autonomamente questi residui dallo stato di errore; **Cancella cronologia degli errori** li rimuove immediatamente.
 
-## Tracciare la propagazione di un valore
+## Tracciare la propagazione di un valore {#trace-how-a-value-propagated}
 
 Quando un valore calcolato appare errato o arriva in ritardo, apri **Discendenza dei calcoli** per vedere l'intera catena che lo ha prodotto. Fai clic su una riga della coda oppure su **Discendenza** accanto all'ID di un'attività nei dettagli dell'anomalia.
 
@@ -49,7 +49,7 @@ Quando un valore calcolato appare errato o arriva in ritardo, apri **Discendenza
 
 Gli archi distinguono anche l’ambito: **via link** segue i record collegati, **conditional** seleziona le destinazioni in base a condizioni, **whole table** coinvolge tutti i record della tabella di destinazione e **depends** rappresenta le dipendenze nelle definizioni dei campi. In caso di lentezza, controlla prima i ricalcoli completi e i percorsi lunghi tra tabelle.
 
-## Gestire le attività anomale
+## Gestire le attività anomale {#handle-anomalous-tasks}
 
 <Info>Il conteggio **Non riuscite** e la **Manutenzione anomalie** mostrano tipi di problemi differenti, pertanto i numeri possono non coincidere.</Info>
 
@@ -88,6 +88,17 @@ Una pausa impedisce soltanto ai worker di acquisire nuove attività di calcolo p
 Una pausa scade sempre automaticamente e la durata massima impostabile è di due ore. Se l'incidente dura più a lungo, fai clic su **Estendi** nella riga della pausa, scegli per quanto tempo prolungarla e conferma. La nuova ripresa automatica viene calcolata dal momento della conferma, sempre entro un massimo di due ore, quindi lo Spazio non viene rilasciato nel frattempo.
 
 L'elenco mostra ogni pausa attiva, chi l'ha creata, il motivo e quando avverrà la ripresa automatica, oltre al numero di attività in sospeso trattenute dalle pause attive, così puoi valutare l'arretrato che verrà rilasciato alla ripresa. Per terminarne una in anticipo, fai clic su **Riprendi** nella relativa riga e conferma.
+
+### Sospendere o annullare i calcoli di un singolo campo
+
+Quando il problema riguarda un solo campo calcolato, fai clic su **Gestisci un campo**, inserisci l’ID del campo e scegli un’azione:
+
+| Azione | Effetto |
+| --- | --- |
+| **Metti in pausa la presa in carico delle attività del campo** | Per la durata scelta non vengono prese in carico altre attività di calcolo di questo campo. Il lavoro già iniziato continua. La pausa termina da sola alla scadenza e puoi prolungarla con **Estendi** nell’elenco. |
+| **Annulla le attività del campo** | Mette in attesa le attività idonee di questo campo a un confine di transazione. Le scritture già confermate restano. L’attesa non scade: fai clic su **Riprendi** nell’elenco per toglierla. Se le attività non possono essere isolate in sicurezza, l’annullamento non riesce. |
+
+Pause e attese dei campi compaiono nello stesso elenco delle pause degli Spazi. La colonna **Stato** distingue **Presa in carico in pausa** da **In attesa di ripresa manuale**. Dopo averle tolte, le attività restano in attesa se si applica ancora un’altra pausa, ad esempio quella dello Spazio del campo.
 
 ## Regolare la concorrenza
 

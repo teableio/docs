@@ -10,7 +10,7 @@ sidebarTitle: "Berechnete Outbox"
 
 Pfad: Systemverwaltung → Tabellenbetrieb → Berechnete Updates
 
-Öffnen Sie **Berechnete Updates**, wenn Formel-, Lookup- oder andere berechnete Werte nicht mehr oder nur langsam aktualisiert werden. Prüfen Sie zunächst unter **Übersicht** den Rückstau der Instanz und verfolgen Sie Zustellungen unter **BullMQ-Warteschlange**. Verwenden Sie **Anomalien** zur Wiederherstellung fehlgeschlagener Berechnungen und **Pausen** zum Pausieren oder Fortsetzen eines Spaces.
+Öffnen Sie **Berechnete Updates**, wenn Formel-, Lookup- oder andere berechnete Werte nicht mehr oder nur langsam aktualisiert werden. Prüfen Sie zunächst unter **Übersicht** den Rückstau der Instanz und verfolgen Sie Zustellungen unter **BullMQ-Warteschlange**. Verwenden Sie **Anomalien** zur Wiederherstellung fehlgeschlagener Berechnungen und **Pausen** zum Pausieren oder Fortsetzen eines Felds oder eines Spaces.
 
 ## Den Zustandsstatus lesen
 
@@ -36,7 +36,7 @@ Eine fehlgeschlagene Zeile ist der Verlauf eines Zustellversuchs, keine festgefa
 
 Eine Zustandskachel kann auch Einträge zählen, deren Auftragsdaten nicht mehr in Redis vorhanden sind, meist Überbleibsel nach einer Auslagerung oder einem Datenverlust. Die Liste kann sie nicht anzeigen, daher erklärt die Seite die Lücke unter der Tabelle. Teable entfernt solche Überbleibsel selbstständig aus dem fehlgeschlagenen Zustand; **Fehlgeschlagenen Verlauf löschen** entfernt sie sofort.
 
-## Nachverfolgen, wie sich ein Wert ausbreitet
+## Nachverfolgen, wie sich ein Wert ausbreitet {#trace-how-a-value-propagated}
 
 Wenn ein berechneter Wert falsch aussieht oder verspätet eingetroffen ist, öffnen Sie **Berechnete Herkunft**, um die gesamte Kette dahinter zu sehen. Klicken Sie auf eine beliebige Zeile der Warteschlange oder auf **Herkunft** neben einer Aufgaben-ID in den Anomaliedetails.
 
@@ -51,7 +51,7 @@ Wenn ein berechneter Wert falsch aussieht oder verspätet eingetroffen ist, öff
 
 Die Kanten zeigen auch den Wirkungsbereich: **via link** folgt verknüpften Datensätzen, **conditional** wählt Zieldatensätze nach Bedingungen, **whole table** betrifft alle Datensätze der Zieltabelle und **depends** zeigt Abhängigkeiten der Felddefinitionen. Prüfen Sie bei langsamen Aktualisierungen zuerst vollständige Neuberechnungen und lange tabellenübergreifende Pfade.
 
-## Anomale Aufgaben behandeln
+## Anomale Aufgaben behandeln {#handle-anomalous-tasks}
 
 <Info>Die Anzahl **Fehlgeschlagen** und die **Anomaliewartung** zeigen unterschiedliche Arten von Problemen, daher können ihre Zahlen voneinander abweichen.</Info>
 
@@ -90,6 +90,17 @@ Eine Pause hindert Worker nur daran, neue berechnete Aufgaben für diesen Space 
 Eine Pause läuft immer selbstständig ab, und zwei Stunden sind die längste einstellbare Dauer. Wenn der Vorfall länger anhält, klicken Sie in der Zeile der Pause auf **Verlängern**, wählen Sie die zusätzliche Dauer und bestätigen Sie. Die neue automatische Fortsetzung wird ab dem Zeitpunkt der Bestätigung berechnet, ebenfalls bis maximal zwei Stunden, sodass der Space zwischendurch nicht freigegeben wird.
 
 Die Liste zeigt jede aktive Pause mit Ersteller, Grund und Zeitpunkt der automatischen Fortsetzung sowie die Anzahl ausstehender Aufgaben, die die aktiven Pausen zurückhalten, damit Sie den Rückstau beurteilen können, der bei einer Fortsetzung freigegeben wird. Um eine Pause frühzeitig aufzuheben, klicken Sie in ihrer Zeile auf **Fortsetzen** und bestätigen Sie.
+
+### Berechnungen eines einzelnen Felds pausieren oder abbrechen
+
+Wenn das Problem von einem einzelnen berechneten Feld ausgeht, klicken Sie auf **Feld verwalten**, geben Sie die Feld-ID ein und wählen Sie eine Aktion:
+
+| Aktion | Wirkung |
+| --- | --- |
+| **Aufgabenübernahme für das Feld pausieren** | Für die gewählte Dauer werden keine weiteren Berechnungsaufgaben dieses Felds übernommen. Bereits begonnene Arbeit läuft weiter. Die Pause endet automatisch und lässt sich in der Liste mit **Verlängern** verlängern. |
+| **Berechnungsaufgaben für das Feld abbrechen** | Hält die betroffenen Aufgaben dieses Felds an einer Transaktionsgrenze zurück. Bereits übernommene Schreibvorgänge bleiben erhalten. Das Zurückhalten läuft nicht ab; heben Sie es in der Liste mit **Fortsetzen** auf. Lassen sich die Aufgaben nicht sicher isolieren, schlägt der Abbruch fehl. |
+
+Feldpausen und zurückgehaltene Felder erscheinen in derselben Liste wie Space-Pausen. Die Spalte **Status** unterscheidet **Aufgabenübernahme pausiert** von **Bis zur manuellen Fortsetzung zurückgehalten**. Nach dem Aufheben warten die Aufgaben weiter, solange eine andere Pause gilt, etwa für den Space des Felds.
 
 ## Gleichzeitigkeit anpassen
 

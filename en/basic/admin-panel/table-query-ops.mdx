@@ -1,6 +1,6 @@
 ---
 title: "Table search and indexes: diagnose slow queries"
-description: "Diagnose slow queries, configure search and indexes, and assess the calculation impact of record or field changes in System Admin's table operations."
+description: "Diagnose slow queries and delayed computed-field updates, configure search and indexes, and assess the calculation impact of record or field changes in System Admin's table operations."
 sidebarTitle: "Table Query Ops"
 ---
 
@@ -100,6 +100,21 @@ The **History** tab holds three parts:
 History loads only the most recent entries; when there are more, a line above the list gives the total.
 
 <Info>While a table has a queued or running task, the buttons for maintaining the search index and creating indexes stay disabled. Wait for the task to finish. To cancel a queued or failed search task, choose **Cancel unstarted task** on the **Search** tab; a running task has to finish.</Info>
+
+## Diagnose slow computed-field updates
+
+When formula, lookup or rollup fields have not updated for a long time, start with **Computed work needing attention** above the table list. It lists anomalous computed work by table and field. The wait is counted from when the source data changed, and retries or re-queueing do not reset it.
+
+| Level | Triggered by |
+| --- | --- |
+| **Critical** | A task in dead letter, repeated timeouts, no progress for 5 minutes, source data waiting more than 5 minutes, or 3 consecutive batches that each take over 15 seconds |
+| **Warning** | Source data waiting more than 2 minutes, or a large or recurring full-table task |
+
+Click **Open table** to open the table's **Computed** tab, which shows each anomaly's wait time, average batch time and progress. Expand **Technical details** and click **Open task lineage** to see the full lineage of that run in the [computed task queue](/en/basic/admin-panel/computed-outbox#trace-how-a-value-propagated).
+
+Slow batches usually point to a missing index. On the **Computed** tab, click **Review index plan** next to the anomaly, then **Analyze current plan**. Teable simulates the suggested index and compares the estimated plan cost and the storage it would take, without creating anything. Table-level work that is not tied to a field (**Table-level work**) cannot be analyzed. When the result is **Plan supports this index**, check the risk acknowledgment and click **Confirm and queue task**; the index is then built concurrently in the background. When the result is **Index creation is blocked**, the dialog gives the reason, for example a cost reduction under 20%, an equivalent index that already exists, HypoPG not installed on the database, or manual index creation not enabled on the instance. If the plan is reported as stale, refresh the anomalies and analyze again.
+
+<Info>A new index only speeds up later computations. It does not replay tasks already in dead letter; recover those under [Handle Anomalous Tasks](/en/basic/admin-panel/computed-outbox#handle-anomalous-tasks). Once the index is built, **Recent index effects** compares the average batch time before and after.</Info>
 
 ## Assess change impact
 
