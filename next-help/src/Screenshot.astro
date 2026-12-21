@@ -1,0 +1,9 @@
+---
+import { readFileSync } from "node:fs";
+import { imageSize } from "image-size";
+const { src, alt } = Astro.props;
+const { width, height } = imageSize(readFileSync("public" + src));
+---
+<a class="screenshot" href={src} target="_blank" rel="noopener">
+  <img {src} {alt} {width} {height} loading="lazy" decoding="async" />
+</a>

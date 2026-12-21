@@ -1,6 +1,6 @@
 # Teable Next 中文功能文档写作规范
 
-审阅稿 · 适用于 `zh/basic/next/`、对应的中文导航与配图。
+Next 文档的主分支是 `codex/teable-next-user-guide`。推送到这个分支会更新 [Next 帮助站](https://next-help.teable.ai/)。中文页面在 `zh/basic/next/`，导航使用 `docs.json` 中文版的 Teable Next 标签页。[本地构建和预览](../README.md#teable-next-help)可在发布前检查效果。
 
 ## 写给谁
 

@@ -2,6 +2,23 @@
 
 Before adding or rewriting a page, read the [Help page SEO and analytics guide](.github/SEO_AND_ANALYTICS.md), which covers titles, descriptions, locales, internal links, tracking, and release checks.
 
+### Teable Next Help
+
+Use [`codex/teable-next-user-guide`](https://github.com/teableio/docs/tree/codex/teable-next-user-guide) as the base branch for Next documentation changes. The Cloudflare Pages project `teable-next-help` publishes [next-help.teable.ai](https://next-help.teable.ai/) from that branch. The existing Help Center continues to use `main`.
+
+Edit the Chinese guides in [zh/basic/next](zh/basic/next) and their **Teable Next** tab in [docs.json](docs.json). The build uses those pages and their referenced screenshots. The English draft is outside this site's navigation. See the [writing guide](.github/TEABLE_NEXT_GUIDE.zh-CN.md).
+
+For a local preview, use the Node version in `next-help/.node-version` and install Wrangler 4 on your PATH. Rebuild after changing an article.
+
+```sh
+cd next-help
+npm ci
+npm run build
+npm run preview
+```
+
+Pages uses `next-help` as its root directory, runs `npm run build` and serves `dist`. Check the overview, article links and search in the Pages preview. Publishing a change to Next does not require merging the branch into `main`.
+
 ### Development
 
 Install the [Mintlify CLI](https://www.npmjs.com/package/mintlify) to preview the documentation changes locally. To install, use the following command

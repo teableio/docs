@@ -1,0 +1,14 @@
+---
+import { fas } from "@fortawesome/free-solid-svg-icons";
+const { title, icon } = Astro.props;
+const symbol = Object.values(fas).find(({ iconName }) => iconName === icon);
+if (!symbol) throw new Error("Unknown guide icon " + icon);
+const [width, height, , , path] = symbol.icon;
+---
+<div class="guide-card">
+  <strong><svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`} fill="currentColor">
+    <metadata>Font Awesome Free by Fonticons, Inc. https://fontawesome.com • CC BY 4.0 https://creativecommons.org/licenses/by/4.0/</metadata>
+    <path d={path} />
+  </svg>{title}</strong>
+  <div><slot /></div>
+</div>
