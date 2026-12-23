@@ -48,7 +48,7 @@ Tablo listesi ve Tablo ayrıntısı, arama yönteminin yanında Tablonun dizin d
 
 Durumun altında iki satır görünebilir. **Yapılandırılan: pg_bigm / pg_trgm**, kaydedilen sağlayıcının kullanılan arama yönteminden farklı olduğunu; **Dizinli arama çalışma zamanında kapatılmış** ise dizin hazır olsa da çalışma zamanının kapalı olduğunu ve aramanın hâlâ `ILIKE` ile yürüdüğünü gösterir.
 
-Sayfanın üstündeki bir bildirim, yapılandırılmış arama dizini devrede olmayan Tablolar olduğunu söylüyorsa bu Tablolardaki aramalar `ILIKE` taramasına geri döner. Bildirim görev işleyicisinin de kapalı olduğunu belirtiyorsa arka uçta `V2_TABLE_QUERY_OPS_TASK_WORKER_ENABLED` değerini `true` yapıp yeniden başlatın; dizinler ancak bu şekilde otomatik olarak yeniden oluşturulabilir. Dizini Tablo ayrıntısının **Arama** sekmesinde **Arama dizinini geri yükle**'ye tıklayarak elle de geri yükleyebilirsiniz; bu işlem görev işleyicisi gerektirmez. Sebep dizinli arama çalışma zamanı anahtarının kapalı olmasıysa anahtarı arka uçta açmanız gerekir; yalnızca dizini geri yüklemek yeterli olmaz.
+Sayfanın üstündeki bir bildirim, yapılandırılmış arama dizini devrede olmayan Tablolar olduğunu söylüyorsa bu Tablolardaki aramalar `ILIKE` taramasına geri döner. Bildirim otomatik onarımın kapalı olduğunu da belirtiyorsa bu dizinler otomatik olarak yeniden oluşturulmaz. Tablo ayrıntısının **Arama** sekmesinde **Arama dizinini geri yükle**'ye tıklayarak elle geri yükleyin. Sebep dizinli arama çalışma zamanı anahtarının kapalı olmasıysa anahtarı arka uçta açmanız gerekir; yalnızca dizini geri yüklemek yeterli olmaz.
 
 <Info>Dizinin yayımlanmış olması her aramanın dizine düşeceği anlamına gelmez: çok kısa bir arama terimi veya kapsam dışındaki bir Alan yine `ILIKE` taramasına geri döner. Bu sayfa dizinin durumunu gösterir, son isteklerin dizine düştüğünü kanıtlamaz.</Info>
 
@@ -83,11 +83,15 @@ Altındaki **Bekleyen işlemler**, sistemin dizin önerilerini tutar ve her biri
 
 <Info>Bu sayfa dizin silmez. Yönetilmeyen ve sistem dizinleri kısıtları koruyor ya da başka iş yüklerine hizmet ediyor olabilir, bu yüzden onlara dokunulmaz.</Info>
 
+### Tüm dizinleri denetleme
+
+Tüm örnekte hangi dizinlerin bulunduğunu ve ne kadar yer kapladığını görmek ya da geçersiz, eksik ve yinelenen dizinleri bulmak için Tablo listesinin sağ üstündeki **Dizin envanteri** seçeneğine tıklayın. Bir Tablonun ayrıntılarından açtığınızda yalnızca o Tablo gösterilir. Denetim salt okunurdur ve dizinleri değiştirmez. **Sıfır tarama**, yalnızca istatistikler son sıfırlandığından beri kullanım kaydedilmediği anlamına gelir; tek başına bir dizinin kullanılmadığını göstermez.
+
 ## Belirli sorguları tanılama
 
 Bir Tablo yavaş olarak bildirildiğinde ve bunu karşılayan bir öneri yoksa **Tanılama** sekmesini açıp **Sorguları analiz et** seçeneğini kullanın. Analiz yalnızca kayıtlı sorgu biçimlerini ve mevcut plan kanıtlarını okur; hiçbir şey oluşturmaz.
 
-Sonuç şunlardan biridir: **Plan destekli dizin fırsatları bulundu**, **Mevcut planlarla doğrulanmış bir dizin fırsatı yok** veya **Yetersiz kanıt**. Yetersiz kanıt, sıralı tarama yapıldığı anlamına gelmez; tek başına yavaş bir gözlem, erişim yolunun sorumlu olduğunu göstermez. Altta, etkilenen her sorgu gerçek trafikten mi yoksa kayıtlı bir Görünüm yapılandırmasından mı geldiğiyle ve önerilen dizin öncesi ile sonrası tahmini plan maliyetiyle (milisaniye değil, plan maliyeti) listelenir.
+Sonuç şunlardan biridir: **Plan destekli dizin fırsatları bulundu**, **Mevcut planlarla doğrulanmış bir dizin fırsatı yok** veya **Yetersiz kanıt**. Yetersiz kanıt, sıralı tarama yapıldığı anlamına gelmez; tek başına yavaş bir gözlem, erişim yolunun sorumlu olduğunu göstermez. **Dizin önerileri**, aday dizinleri önceliğe göre sıralar; puan ne kadar yüksekse incelemeye o kadar önce değer. Oluşturulmaya hazır bir önerinin yanındaki **Dizin oluşturmayı gözden geçir** seçeneğine tıklayın. Altta, etkilenen her sorgu kaynağıyla (örneğin gerçek trafik, kayıtlı bir Görünüm, uygulama veya gösterge paneli) ve önerilen dizin öncesi ile sonrası tahmini plan maliyetiyle (milisaniye değil, plan maliyeti) listelenir.
 
 ## Sonuçları izleme
 

@@ -46,7 +46,7 @@ L'elenco delle Tabelle e il dettaglio mostrano lo stato dell'indice accanto al m
 
 Sotto lo stato possono comparire due righe. **Configurato: pg_bigm / pg_trgm** indica che il provider salvato è diverso dal metodo di ricerca in uso, mentre **La ricerca indicizzata è disattivata a runtime** indica che l'indice è pronto ma il runtime è spento e la ricerca resta su `ILIKE`.
 
-Quando un avviso in cima alla pagina segnala Tabelle con un indice di ricerca configurato ma non attivo, la ricerca su quelle Tabelle ripiega su `ILIKE`. Se l'avviso indica anche che il worker delle attività è spento, imposta `V2_TABLE_QUERY_OPS_TASK_WORKER_ENABLED` su `true` nel backend e riavvia, così gli indici potranno essere ricostruiti automaticamente. In alternativa, puoi ripristinarli manualmente con **Ripristina indice di ricerca** nella scheda **Ricerca** dei dettagli della Tabella, senza bisogno del worker delle attività. Se invece la causa è l'interruttore di runtime della ricerca indicizzata spento, devi attivarlo nel backend: il solo ripristino dell'indice non basta.
+Quando un avviso in cima alla pagina segnala Tabelle con un indice di ricerca configurato ma non attivo, la ricerca su quelle Tabelle ripiega su `ILIKE`. Se l'avviso indica anche che la riparazione automatica è disattivata, questi indici non vengono ricostruiti automaticamente. Ripristinali manualmente con **Ripristina indice di ricerca** nella scheda **Ricerca** dei dettagli della Tabella. Se invece la causa è l'interruttore di runtime della ricerca indicizzata spento, devi attivarlo nel backend: il solo ripristino dell'indice non basta.
 
 <Info>Un indice pubblicato non significa che ogni ricerca lo utilizzi: un termine troppo corto o un Campo fuori copertura ripiega comunque su `ILIKE`. Questa pagina riporta lo stato dell'indice, non la prova che le richieste recenti lo abbiano usato.</Info>
 
@@ -81,11 +81,15 @@ Sotto, le **Azioni in attesa** raccolgono i suggerimenti di indice del sistema e
 
 <Info>Questa pagina non elimina indici. Gli indici non gestiti e quelli di sistema possono proteggere vincoli o servire altri carichi di lavoro, quindi non vengono toccati.</Info>
 
+### Controllare tutti gli indici
+
+Per vedere quali indici esistono nell'intera istanza e quanto spazio occupano, o per individuare indici non validi, mancanti o duplicati, fai clic su **Inventario indici** in alto a destra nell'elenco delle Tabelle. Se lo apri dai dettagli di una Tabella, mostra soltanto quella. Il controllo è in sola lettura e non modifica mai gli indici. **Zero scansioni** indica solo che non è stato registrato alcun utilizzo dall'ultimo azzeramento delle statistiche: da solo non basta per considerare inutilizzato un indice.
+
 ## Diagnosticare query specifiche
 
 Quando una Tabella viene segnalata come lenta e nessun suggerimento la riguarda, apri la scheda **Diagnosi** e scegli **Analizza query**. L'analisi legge soltanto le forme di query salvate e le prove del piano disponibili, e non crea nulla.
 
-La conclusione è **Trovate opportunità di indice supportate dal piano**, **Nessuna opportunità di indice confermata dai piani disponibili** oppure **Evidenza insufficiente**. Un'evidenza insufficiente non significa che si sia verificata una scansione sequenziale: una singola osservazione lenta non dimostra che il percorso di accesso sia la causa. Sotto viene elencata ogni query interessata, con l'indicazione se proviene dal traffico reale o da una configurazione di Vista salvata, e il costo di piano stimato prima e dopo l'indice proposto (costo di piano, non millisecondi).
+La conclusione è **Trovate opportunità di indice supportate dal piano**, **Nessuna opportunità di indice confermata dai piani disponibili** oppure **Evidenza insufficiente**. Un'evidenza insufficiente non significa che si sia verificata una scansione sequenziale: una singola osservazione lenta non dimostra che il percorso di accesso sia la causa. **Indici consigliati** ordina gli indici candidati per priorità: più alto è il punteggio, prima conviene esaminarli. Quando un suggerimento è pronto per la creazione, fai clic su **Rivedi la creazione dell’indice** accanto. Sotto viene elencata ogni query interessata con la relativa origine, ad esempio traffico reale, una Vista salvata, un'app o una dashboard, e il costo di piano stimato prima e dopo l'indice proposto (costo di piano, non millisecondi).
 
 ## Seguire i risultati
 

@@ -48,7 +48,7 @@ Tabellenliste und Detailansicht zeigen neben der Suchmethode den Indexzustand de
 
 Unter dem Zustand können zwei Zeilen erscheinen: **Konfiguriert: pg_bigm / pg_trgm** bedeutet, dass der gespeicherte Anbieter von der aktuell verwendeten Suchmethode abweicht, und **Die indizierte Suche ist zur Laufzeit ausgeschaltet** bedeutet, dass der Index bereit ist, die Laufzeit aber aus ist und die Suche weiterhin `ILIKE` verwendet.
 
-Meldet ein Hinweis oben auf der Seite Tabellen, deren konfigurierter Suchindex nicht greift, fällt die Suche in diesen Tabellen auf `ILIKE` zurück. Meldet er außerdem, dass der Task-Worker ausgeschaltet ist, setzen Sie im Backend `V2_TABLE_QUERY_OPS_TASK_WORKER_ENABLED` auf `true` und starten Sie neu, damit die Indizes automatisch neu aufgebaut werden können. Alternativ stellen Sie den Index manuell wieder her, indem Sie im Tab **Suche** der Tabellendetails **Suchindex wiederherstellen** wählen; dafür ist kein Task-Worker nötig. Liegt die Ursache dagegen im ausgeschalteten Laufzeitschalter für indizierte Suche, müssen Sie diesen im Backend einschalten; ein Wiederherstellen des Index allein reicht dann nicht.
+Meldet ein Hinweis oben auf der Seite Tabellen, deren konfigurierter Suchindex nicht greift, fällt die Suche in diesen Tabellen auf `ILIKE` zurück. Meldet er außerdem, dass die automatische Reparatur deaktiviert ist, werden diese Indizes nicht automatisch neu aufgebaut. Stellen Sie sie manuell wieder her, indem Sie im Tab **Suche** der Tabellendetails **Suchindex wiederherstellen** wählen. Liegt die Ursache dagegen im ausgeschalteten Laufzeitschalter für indizierte Suche, müssen Sie diesen im Backend einschalten; ein Wiederherstellen des Index allein reicht dann nicht.
 
 <Info>Ein veröffentlichter Index bedeutet nicht, dass jede Suche ihn trifft: Ein zu kurzer Suchbegriff oder ein Feld außerhalb der Abdeckung fällt weiterhin auf `ILIKE` zurück. Diese Seite zeigt den Zustand des Index, nicht den Nachweis, dass ihn kürzlich Anfragen getroffen haben.</Info>
 
@@ -83,11 +83,15 @@ Darunter enthält der Bereich **Ausstehende Aktionen** die Indexempfehlungen des
 
 <Info>Diese Seite löscht keine Indizes. Nicht verwaltete und System-Indizes können Constraints schützen oder andere Abfragen bedienen und bleiben deshalb unangetastet.</Info>
 
+### Alle Indizes prüfen
+
+Um zu sehen, welche Indizes es in der gesamten Instanz gibt und wie viel Speicher sie belegen, oder um ungültige, fehlende und doppelte Indizes zu finden, klicken Sie oben rechts in der Tabellenliste auf **Indexbestand**. Aus den Details einer Tabelle geöffnet, zeigt er nur diese Tabelle. Die Prüfung liest nur und ändert keine Indizes. **Keine Scans** bedeutet lediglich, dass seit dem letzten Zurücksetzen der Statistik keine Nutzung erfasst wurde. Stufen Sie einen Index nicht allein deshalb als ungenutzt ein.
+
 ## Einzelne Abfragen diagnostizieren
 
 Wenn eine Tabelle als langsam gemeldet wird und keine Empfehlung dazu vorliegt, öffnen Sie den Tab **Diagnose** und wählen **Abfragen analysieren**. Die Analyse liest nur gespeicherte Abfrageformen und vorhandene Nachweise aus dem Ausführungsplan und erstellt nichts.
 
-Das Ergebnis lautet **Durch Pläne belegte Indexmöglichkeiten gefunden**, **Keine durch die verfügbaren Pläne bestätigte Indexmöglichkeit** oder **Unzureichender Nachweis**. Unzureichende Nachweise bedeuten nicht, dass ein sequenzieller Scan stattgefunden hat: Eine langsame Beobachtung allein belegt nicht, dass der Zugriffspfad die Ursache ist. Darunter steht jede betroffene Abfrage mit der Angabe, ob sie aus echtem Verkehr oder einer gespeicherten Ansichtskonfiguration stammt, sowie die geschätzten Plankosten vor und nach dem vorgeschlagenen Index (Plankosten, keine Millisekunden).
+Das Ergebnis lautet **Durch Pläne belegte Indexmöglichkeiten gefunden**, **Keine durch die verfügbaren Pläne bestätigte Indexmöglichkeit** oder **Unzureichender Nachweis**. Unzureichende Nachweise bedeuten nicht, dass ein sequenzieller Scan stattgefunden hat: Eine langsame Beobachtung allein belegt nicht, dass der Zugriffspfad die Ursache ist. **Indexempfehlungen** ordnet mögliche Indizes nach Priorität: Je höher der Wert, desto eher lohnt sich die Prüfung. Kann eine Empfehlung umgesetzt werden, klicken Sie daneben auf **Indexerstellung prüfen**. Darunter steht jede betroffene Abfrage mit ihrer Quelle, etwa echter Verkehr, eine gespeicherte Ansicht, eine App oder ein Dashboard, sowie die geschätzten Plankosten vor und nach dem vorgeschlagenen Index (Plankosten, keine Millisekunden).
 
 ## Ergebnisse verfolgen
 
