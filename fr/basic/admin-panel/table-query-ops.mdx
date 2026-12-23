@@ -46,7 +46,7 @@ La liste des Tables et le détail affichent l’état de l’index à côté de 
 
 Deux lignes peuvent apparaître sous l’état. **Configuré : pg_bigm / pg_trgm** signale que le fournisseur enregistré diffère de la méthode de recherche utilisée, et **La recherche indexée est désactivée à l’exécution** signale que l’index est prêt mais que l’exécution est coupée, la recherche restant en `ILIKE`.
 
-Lorsqu’une notification en haut de la page signale des Tables dont l’index de recherche configuré n’est pas en service, la recherche sur ces Tables retombe sur `ILIKE`. Si elle indique aussi que le worker de tâches est désactivé, définissez `V2_TABLE_QUERY_OPS_TASK_WORKER_ENABLED` sur `true` côté backend, puis redémarrez pour que les index puissent être reconstruits automatiquement. Vous pouvez aussi restaurer l’index manuellement en choisissant **Restaurer l’index de recherche** dans l’onglet **Recherche** des détails de la Table ; cette opération ne nécessite pas le worker de tâches. Si la cause est un commutateur d’exécution de la recherche indexée désactivé, activez-le côté backend : restaurer l’index ne suffit pas.
+Lorsqu’une notification en haut de la page signale des Tables dont l’index de recherche configuré n’est pas en service, la recherche sur ces Tables retombe sur `ILIKE`. Si elle indique aussi que la réparation automatique est désactivée, ces index ne sont pas reconstruits automatiquement. Restaurez-les manuellement en choisissant **Restaurer l’index de recherche** dans l’onglet **Recherche** des détails de la Table. Si la cause est un commutateur d’exécution de la recherche indexée désactivé, activez-le côté backend : restaurer l’index ne suffit pas.
 
 <Info>Un index publié ne garantit pas que chaque recherche l’utilise : un terme trop court ou un Champ hors couverture retombe sur `ILIKE`. Cette page indique l’état de l’index, elle ne prouve pas que des requêtes récentes l’ont utilisé.</Info>
 
@@ -81,11 +81,15 @@ En dessous, les **Actions en attente** regroupent les recommandations d’index 
 
 <Info>Cette page ne supprime pas d’index. Les index non gérés et les index système peuvent protéger des contraintes ou servir d’autres charges de travail ; ils ne sont pas touchés.</Info>
 
+### Vérifier tous les index
+
+Pour savoir quels index existent dans toute l’instance et quel espace ils occupent, ou pour repérer les index non valides, manquants ou en double, cliquez sur **Inventaire des index** en haut à droite de la liste des Tables. Ouvert depuis les détails d’une Table, il n’affiche que celle-ci. L’inspection se fait en lecture seule et ne modifie jamais les index. **Aucun parcours** signifie seulement qu’aucune utilisation n’a été enregistrée depuis la dernière réinitialisation des statistiques ; ce seul critère ne permet pas de conclure qu’un index est inutile.
+
 ## Diagnostiquer des requêtes précises
 
 Lorsqu’une Table est signalée comme lente sans recommandation associée, ouvrez l’onglet **Diagnostic** et choisissez **Analyser les requêtes**. L’analyse lit uniquement les formes de requêtes enregistrées et les éléments de plan disponibles ; elle ne crée rien.
 
-La conclusion est **Possibilités d’index étayées par les plans trouvées**, **Aucune possibilité d’index confirmée par les plans disponibles** ou **Preuves insuffisantes**. Des éléments insuffisants ne signifient pas qu’un balayage séquentiel a eu lieu : une observation lente ne prouve pas à elle seule que le chemin d’accès est en cause. En dessous figure chaque requête concernée, avec l’origine (trafic réel ou configuration de Vue enregistrée) et le coût de plan estimé avant et après l’index proposé (coût de plan, pas des millisecondes).
+La conclusion est **Possibilités d’index étayées par les plans trouvées**, **Aucune possibilité d’index confirmée par les plans disponibles** ou **Preuves insuffisantes**. Des éléments insuffisants ne signifient pas qu’un balayage séquentiel a eu lieu : une observation lente ne prouve pas à elle seule que le chemin d’accès est en cause. **Index recommandés** classe les index candidats par priorité : plus le score est élevé, plus il est utile de les examiner tôt. Lorsqu’une recommandation est prête à être créée, cliquez sur **Examiner la création de l’index** à côté d’elle. En dessous figure chaque requête concernée, avec son origine, par exemple le trafic réel, une Vue enregistrée, une application ou un tableau de bord, et le coût de plan estimé avant et après l’index proposé (coût de plan, pas des millisecondes).
 
 ## Suivre les résultats
 

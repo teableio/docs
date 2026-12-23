@@ -46,7 +46,7 @@ La lista de Tablas y el detalle muestran el estado del índice junto al método 
 
 Bajo el estado pueden aparecer dos líneas. **Configurado: pg_bigm / pg_trgm** indica que el proveedor guardado no coincide con el método de búsqueda en uso, y **La búsqueda indexada está desactivada en tiempo de ejecución** indica que el índice está listo pero la ejecución está apagada, así que la búsqueda sigue usando `ILIKE`.
 
-Cuando un aviso en la parte superior de la página informa de Tablas cuyo índice de búsqueda configurado no está en servicio, la búsqueda en esas Tablas recurre a `ILIKE`. Si además indica que el worker de tareas está desactivado, define `V2_TABLE_QUERY_OPS_TASK_WORKER_ENABLED` como `true` en el backend y reinicia para que los índices puedan reconstruirse automáticamente. También puedes restaurar el índice manualmente con **Restaurar índice de búsqueda** en la pestaña **Búsqueda** de los detalles de la Tabla; esta operación no necesita el worker de tareas. Si la causa es que el interruptor de ejecución de la búsqueda indexada está desactivado, tienes que activarlo en el backend: restaurar el índice no basta.
+Cuando un aviso en la parte superior de la página informa de Tablas cuyo índice de búsqueda configurado no está en servicio, la búsqueda en esas Tablas recurre a `ILIKE`. Si además indica que la reparación automática está desactivada, esos índices no se reconstruyen automáticamente. Restáuralos manualmente con **Restaurar índice de búsqueda** en la pestaña **Búsqueda** de los detalles de la Tabla. Si la causa es que el interruptor de ejecución de la búsqueda indexada está desactivado, tienes que activarlo en el backend: restaurar el índice no basta.
 
 <Info>Que un índice esté publicado no significa que todas las búsquedas lo usen: un término demasiado corto o un Campo fuera de la cobertura siguen recurriendo a `ILIKE`. Esta página refleja el estado del índice, no demuestra que las solicitudes recientes lo hayan usado.</Info>
 
@@ -81,11 +81,15 @@ Debajo, **Acciones pendientes** reúne las recomendaciones de índice del sistem
 
 <Info>Esta página no elimina índices. Los índices no gestionados y los del sistema pueden proteger restricciones o servir a otras cargas de trabajo, así que no se tocan.</Info>
 
+### Revisar todos los índices
+
+Para ver qué índices hay en toda la instancia y cuánto espacio ocupan, o para localizar índices no válidos, ausentes o duplicados, haz clic en **Inventario de índices**, arriba a la derecha de la lista de Tablas. Si lo abres desde los detalles de una Tabla, solo muestra esa Tabla. La inspección es de solo lectura y nunca modifica los índices. **Cero recorridos** solo significa que no se ha registrado ningún uso desde el último restablecimiento de las estadísticas; no basta para dar un índice por no utilizado.
+
 ## Diagnosticar consultas concretas
 
 Cuando alguien informa de una Tabla lenta y ninguna recomendación la cubre, abre la pestaña **Diagnóstico** y elige **Analizar consultas**. El análisis solo lee las formas de consulta guardadas y las pruebas de plan disponibles; no crea nada.
 
-La conclusión es **Se encontraron oportunidades de índice respaldadas por el plan**, **Los planes disponibles no confirman ninguna oportunidad de índice** o **Evidencia insuficiente**. Que las pruebas sean insuficientes no significa que se produjera un escaneo secuencial: una observación lenta por sí sola no demuestra que la ruta de acceso sea la causa. Debajo se enumera cada consulta afectada, si procede del tráfico real o de una configuración de Vista guardada, y el coste de plan estimado antes y después del índice propuesto (coste de plan, no milisegundos).
+La conclusión es **Se encontraron oportunidades de índice respaldadas por el plan**, **Los planes disponibles no confirman ninguna oportunidad de índice** o **Evidencia insuficiente**. Que las pruebas sean insuficientes no significa que se produjera un escaneo secuencial: una observación lenta por sí sola no demuestra que la ruta de acceso sea la causa. **Índices recomendados** ordena los índices candidatos por prioridad: cuanto mayor es la puntuación, antes conviene revisarlos. Cuando una recomendación esté lista para crearse, haz clic en **Revisar la creación del índice** junto a ella. Debajo se enumera cada consulta afectada con su origen, como tráfico real, una Vista guardada, una aplicación o un panel, y el coste de plan estimado antes y después del índice propuesto (coste de plan, no milisegundos).
 
 ## Seguir los resultados
 
