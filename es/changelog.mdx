@@ -4,6 +4,31 @@ description: "Sigue las últimas versiones de Teable, sus nuevas funciones, mejo
 rss: true
 ---
 
+<Update label="28 de diciembre de 2026" rss={{ date: "2026-12-28" }} id="28-de-diciembre-de-2026">
+
+## Optimizaciones del repositorio de aplicaciones y los registros de auditoría {#2026-12-28-application-repository-and-audit-log-improvements}
+
+### Nuevas funciones {#2026-12-28-feature-updates}
+
+- **Nuevo aviso de capacidad del repositorio de aplicaciones**: Al guardar una versión, App Builder emitirá un aviso si el uso de espacio del repositorio de aplicaciones supera el 80%. AI puede ayudarte a estimar el espacio necesario para conservar solo la versión más reciente e identificar los archivos que ocupan más espacio. Si eliminar las versiones antiguas sigue sin liberar suficiente espacio, AI puede sugerir trasladar los archivos grandes a un campo de adjuntos de una tabla de datos y solo los trasladará después de obtener tu consentimiento.
+
+### Correcciones y mejoras {#2026-12-28-bug-fixes-improvements}
+
+- **Corrección del error al escribir desde una aplicación en tablas de datos antiguas**: Los usuarios de aplicaciones que hayan iniciado sesión ahora pueden crear y actualizar registros con normalidad en tablas de datos antiguas. Este problema también se ha corregido al usar «Vista previa como usuario» en App Builder. El registro de auditoría y el historial de registros seguirán atribuyendo los cambios al usuario de la aplicación correspondiente.
+- **Conservación del progreso de las respuestas de conversación**: Si cambias a otra conversación mientras Base Chat o App Builder genera una respuesta, al regresar podrás seguir viendo el contenido nuevo; la parte ya generada no se borrará ni se reproducirá desde el principio.
+- **Corrección de anomalías al usar un esquema personalizado de PostgreSQL**: Cuando una instancia autoalojada almacena los metadatos en un esquema distinto del predeterminado, ahora es posible crear tablas, leer y escribir registros y usar la papelera con normalidad. Añade ese esquema al search_path de la conexión a la base de datos; sigue sin ser suficiente establecer únicamente el parámetro schema en la URL de conexión.
+- **Carga más rápida de los registros de auditoría del panel de administración**: Se han reducido los tiempos de espera agotados al abrir, filtrar o pasar de página para consultar registros recientes. Las distintas entradas de registro generadas por una misma operación también pueden agruparse con mayor precisión.
+- **Corrección del fallo de inicio de instancias autoalojadas en algunas zonas horarias**: Cuando la sesión de PostgreSQL utiliza una zona horaria con desplazamiento negativo respecto de UTC (como America/New_York), el sistema ahora puede leer correctamente las marcas de tiempo con zona horaria.
+- **Corrección de problemas con los campos de enlace de tablas de datos antiguas**: Se ha corregido un problema que podía provocar fallos al crear o duplicar campos de enlace en algunas tablas antiguas. La lectura o actualización de registros vinculados desde cualquiera de los dos lados del enlace también es más fiable.
+- **Mejora de la recuperación tras un fallo de migración de BYODB**: Después de un fallo de migración, reiniciar el servicio no volverá a crear en la base de datos de destino las tablas vacías que se hayan eliminado, y el espacio original seguirá permitiendo la lectura y escritura con normalidad.
+- **Ajuste del mecanismo de deshacer y rehacer en instancias autoalojadas**: Tras actualizar al motor V2, ya no se podrán deshacer ni rehacer las operaciones registradas por el motor V1 antes de la actualización. Las nuevas operaciones realizadas después de la actualización serán gestionadas por el motor V2.
+- **Mejora de la comprobación del estado del sandbox**: Se ha optimizado la determinación del estado tras una salida anómala del sandbox. Los usuarios que desplieguen OpenSandbox por su cuenta deben usar la versión 1.3.0 o una posterior.
+- **Corrección de los resultados de cálculo de varias fórmulas**: Se han corregido problemas en el redondeo, los logaritmos, el recuento de tipos mixtos, la comparación de fechas, la interpretación de texto monetario y la interpretación de fechas con formato. SEARCH ahora no distingue entre mayúsculas y minúsculas, COUNTALL admite varios argumentos y la posición del primer carácter en MID es 1. Revisa las fórmulas MID que antes empezaban a contar desde 0. Al actualizar una instancia autoalojada, los resultados existentes no se recalculan automáticamente; modificar la expresión de la fórmula puede activar el recálculo de toda la columna.
+- **Actualización de los ejemplos de fórmulas y las descripciones de los argumentos**: Se han corregido los ejemplos de la ayuda integrada en el producto y de la «Guía rápida de fórmulas» del centro de ayuda, y se ha añadido la sintaxis para cuando funciones de arrays como ARRAY_UNIQUE y ARRAY_FLATTEN reciben varios argumentos.
+- **Corrección del problema que impedía editar después de un fallo de instalación de dependencias para la vista previa**: Aunque el entorno de vista previa no haya podido instalar las dependencias, aún puedes modificar la configuración y seguir editando en App Builder, sin necesidad de restaurar manualmente el espacio de trabajo.
+
+</Update>
+
 <Update label="24 de diciembre de 2026" rss={{ date: "2026-12-24" }} id="24-de-diciembre-de-2026">
 
 ## Generación de imágenes y optimización de la experiencia con tablas {#2026-12-24-image-generation-and-table-experience-improvements}

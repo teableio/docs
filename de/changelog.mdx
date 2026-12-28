@@ -4,6 +4,31 @@ description: "Verfolgen Sie die neuesten Teable-Versionen, Funktionen, Verbesser
 rss: true
 ---
 
+<Update label="28. Dezember 2026" rss={{ date: "2026-12-28" }} id="28-dezember-2026">
+
+## Optimierungen für das App-Repository und das Audit-Log {#2026-12-28-application-repository-and-audit-log-improvements}
+
+### Neue Funktionen {#2026-12-28-feature-updates}
+
+- **Neue Warnung zur Kapazität des App-Repositorys**: Wenn beim Speichern einer Version mehr als 80 % des Speicherplatzes im App-Repository belegt sind, gibt App Builder eine Warnung aus. AI kann dir helfen, den Speicherplatz zu schätzen, der benötigt wird, wenn nur die neueste Version aufbewahrt wird, und die Dateien mit dem höchsten Speicherbedarf zu finden. Falls das Bereinigen alter Versionen weiterhin nicht genügend Speicherplatz freigibt, kann AI vorschlagen, große Dateien in ein Anhangsfeld einer Datentabelle zu verschieben. Die Dateien werden erst nach deiner Zustimmung verschoben.
+
+### Fehlerbehebungen und Verbesserungen {#2026-12-28-bug-fixes-improvements}
+
+- **Fehler beim Schreiben von Apps in ältere Datentabellen behoben**: Angemeldete App-Nutzer können jetzt in älteren Datentabellen wie gewohnt Datensätze erstellen und aktualisieren. Dieses Problem wurde auch bei der Verwendung von „Als Nutzer in der Vorschau anzeigen“ in App Builder behoben. Im Audit-Log und im Datensatzverlauf werden Änderungen weiterhin dem jeweiligen App-Nutzer zugeordnet.
+- **Fortschritt bei Gesprächsantworten bleibt erhalten**: Wenn du während der Generierung einer Antwort in Base Chat oder App Builder zu einem anderen Gespräch wechselst, kannst du nach deiner Rückkehr die neuen Inhalte weiterverfolgen. Der bereits generierte Teil wird weder gelöscht noch von Anfang an erneut abgespielt.
+- **Fehler bei Verwendung eines benutzerdefinierten PostgreSQL-Schemas behoben**: Wenn selbst gehostete Instanzen Metadaten in einem anderen als dem Standardschema speichern, können jetzt Tabellen wie gewohnt erstellt, Datensätze gelesen und geschrieben sowie der Papierkorb verwendet werden. Bitte füge das Schema zum search_path der Datenbankverbindung hinzu; es reicht weiterhin nicht aus, nur den Parameter schema in der Verbindungs-URL festzulegen.
+- **Laden des Audit-Logs im Administrationsbereich beschleunigt**: Beim Öffnen, Filtern oder Blättern durch aktuelle Logs treten seltener Zeitüberschreitungen auf. Mehrere Logs, die durch denselben Vorgang entstehen, können außerdem genauer zu einer Gruppe zusammengefasst werden.
+- **Startfehler selbst gehosteter Instanzen in bestimmten Zeitzonen behoben**: Wenn eine PostgreSQL-Sitzung eine Zeitzone mit negativem UTC-Offset verwendet (z. B. America/New_York), kann das System jetzt Zeitstempel mit Zeitzone korrekt lesen.
+- **Problem mit Verknüpfungsfeldern in älteren Datentabellen behoben**: Ein Problem wurde behoben, durch das das Erstellen oder Kopieren von Verknüpfungsfeldern in einigen älteren Tabellen fehlschlagen konnte. Auch das Lesen oder Aktualisieren verknüpfter Datensätze von beiden Seiten der Verknüpfung aus ist zuverlässiger.
+- **Wiederherstellung nach fehlgeschlagener BYODB-Migration verbessert**: Nach einer fehlgeschlagenen Migration werden beim Neustart des Dienstes bereits bereinigte leere Tabellen in der Zieldatenbank nicht erneut erstellt. Der ursprüngliche Space kann weiterhin wie gewohnt gelesen und beschrieben werden.
+- **Mechanismus zum Rückgängigmachen und Wiederholen in selbst gehosteten Instanzen angepasst**: Nach dem Upgrade auf die V2-Engine können Vorgänge, die vor dem Upgrade von der V1-Engine aufgezeichnet wurden, nicht mehr rückgängig gemacht oder wiederholt werden. Neue Vorgänge nach dem Upgrade werden von der V2-Engine verarbeitet.
+- **Prüfung des Sandbox-Status verbessert**: Die Statusbestimmung nach einem unerwarteten Beenden der Sandbox wurde optimiert. Nutzer, die OpenSandbox selbst bereitstellen, werden gebeten, Version 1.3.0 oder höher zu verwenden.
+- **Berechnungsergebnisse mehrerer Formeln korrigiert**: Probleme beim Runden, bei Logarithmen, beim Zählen gemischter Typen, beim Datumsvergleich, beim Parsen von Währungstext und beim Parsen formatierter Datumsangaben wurden behoben. SEARCH unterscheidet jetzt nicht mehr zwischen Groß- und Kleinschreibung, COUNTALL unterstützt mehrere Argumente und die Position des ersten Zeichens bei MID ist 1. Bitte überprüfe MID-Formeln, die zuvor bei 0 zu zählen begannen. Beim Upgrade selbst gehosteter Instanzen werden vorhandene Ergebnisse nicht automatisch neu berechnet. Eine Änderung des Formelausdrucks kann eine Neuberechnung der gesamten Spalte auslösen.
+- **Formelbeispiele und Parameterbeschreibungen aktualisiert**: Die Beispiele in der produktspezifischen Hilfe und in der „Formel-Kurzübersicht“ des Hilfe-Centers wurden korrigiert. Außerdem wurde ergänzt, wie Array-Funktionen wie ARRAY_UNIQUE und ARRAY_FLATTEN mit mehreren Argumenten geschrieben werden.
+- **Problem behoben, durch das nach fehlgeschlagener Installation von Vorschau-Abhängigkeiten keine Bearbeitung möglich war**: Auch wenn die Installation der Abhängigkeiten in der Vorschauumgebung fehlgeschlagen ist, kannst du die Konfiguration weiterhin in App Builder ändern und die Bearbeitung fortsetzen, ohne den Arbeitsbereich manuell wiederherstellen zu müssen.
+
+</Update>
+
 <Update label="24. Dezember 2026" rss={{ date: "2026-12-24" }} id="24-dezember-2026">
 
 ## Bildgenerierung und Optimierung der Tabellenbedienung {#2026-12-24-image-generation-and-table-experience-improvements}

@@ -4,6 +4,32 @@ description: "Suivez les dernières versions de Teable, les nouvelles fonctionna
 rss: true
 ---
 
+<Update label="28 décembre 2026" rss={{ date: "2026-12-28" }} id="28-décembre-2026">
+<span id="28-decembre-2026" />
+
+## Optimisation du dépôt d’applications et des journaux d’audit {#2026-12-28-application-repository-and-audit-log-improvements}
+
+### Nouvelles fonctionnalités {#2026-12-28-feature-updates}
+
+- **Ajout d’une alerte sur la capacité du dépôt d’applications** : lors de l’enregistrement d’une version, App Builder émet une alerte si l’espace utilisé dans le dépôt d’applications dépasse 80 %. AI peut vous aider à estimer l’espace nécessaire pour ne conserver que la dernière version et à identifier les fichiers qui occupent le plus d’espace. Si la suppression des anciennes versions ne libère toujours pas suffisamment d’espace, AI peut suggérer de déplacer les fichiers volumineux vers un champ de pièces jointes d’une table de données et ne les déplacera qu’après avoir obtenu votre accord.
+
+### Corrections et améliorations {#2026-12-28-bug-fixes-improvements}
+
+- **Correction d’une erreur lors de l’écriture d’une application dans une table de données ancienne version** : les utilisateurs connectés de l’application peuvent désormais créer et mettre à jour normalement des enregistrements dans les tables de données anciennes versions. Ce problème a également été corrigé lors de l’utilisation de « Prévisualiser en tant qu’utilisateur » dans App Builder. Les journaux d’audit et l’historique des enregistrements continuent d’attribuer les modifications à l’utilisateur de l’application correspondant.
+- **Conservation de la progression des réponses dans les conversations** : si vous passez à une autre conversation pendant que Base Chat ou App Builder génère une réponse, vous pouvez continuer à consulter le nouveau contenu à votre retour ; la partie déjà générée n’est ni effacée ni rejouée depuis le début.
+- **Correction des anomalies lors de l’utilisation d’un schéma PostgreSQL personnalisé** : lorsqu’une instance auto-hébergée stocke ses métadonnées dans un schéma autre que celui par défaut, il est désormais possible de créer des tables, de lire et d’écrire des enregistrements et d’utiliser la corbeille normalement. Veuillez ajouter ce schéma au search_path de la connexion à la base de données ; définir uniquement le paramètre schema dans l’URL de connexion reste insuffisant.
+- **Accélération du chargement des journaux d’audit dans l’interface d’administration** : les délais d’expiration sont moins fréquents lors de l’ouverture, du filtrage ou de la navigation entre les pages des journaux récents. Les différentes entrées de journal produites par une même opération peuvent également être regroupées avec plus de précision.
+- **Correction de l’échec de démarrage des instances auto-hébergées dans certains fuseaux horaires** : lorsque la session PostgreSQL utilise un fuseau horaire à décalage négatif par rapport à UTC (comme America/New_York), le système peut désormais lire correctement les horodatages avec fuseau horaire.
+- **Correction d’un problème de champs de liaison dans les tables de données anciennes versions** : correction d’un problème susceptible de provoquer l’échec de la création ou de la duplication de champs de liaison dans certaines anciennes tables. La lecture et la mise à jour des enregistrements liés depuis l’un ou l’autre côté de la liaison sont également plus fiables.
+- **Amélioration de la récupération après l’échec d’une migration BYODB** : après l’échec d’une migration, le redémarrage du service ne recrée pas dans la base de données cible les tables vides qui ont été supprimées, et l’espace d’origine reste accessible normalement en lecture et en écriture.
+- **Modification du mécanisme d’annulation et de rétablissement des instances auto-hébergées** : après la mise à niveau vers le moteur V2, les opérations enregistrées par le moteur V1 avant la mise à niveau ne pourront plus être annulées ni rétablies. Les nouvelles opérations effectuées après la mise à niveau sont traitées par le moteur V2.
+- **Amélioration de la vérification de l’état du bac à sable** : optimisation de la détermination de l’état après un arrêt anormal du bac à sable. Les utilisateurs qui déploient eux-mêmes OpenSandbox doivent utiliser la version 1.3.0 ou une version ultérieure.
+- **Correction des résultats de calcul de plusieurs formules** : correction de problèmes liés aux arrondis, aux logarithmes, au comptage de types mixtes, à la comparaison de dates, à l’analyse de textes monétaires et à l’analyse de dates formatées. SEARCH ne distingue désormais plus les majuscules des minuscules, COUNTALL prend en charge plusieurs arguments et la position du premier caractère pour MID est 1. Veuillez vérifier les formules MID qui commençaient auparavant à 0. Lors de la mise à niveau d’une instance auto-hébergée, les résultats existants ne sont pas recalculés automatiquement ; la modification de l’expression d’une formule peut déclencher le recalcul de toute la colonne.
+- **Mise à jour des exemples de formules et des descriptions des paramètres** : correction des exemples dans l’aide intégrée au produit et dans l’« Aide-mémoire des formules » du centre d’aide, et ajout de la syntaxe à utiliser lorsque des fonctions de tableau telles que ARRAY_UNIQUE et ARRAY_FLATTEN reçoivent plusieurs arguments.
+- **Correction de l’impossibilité de modifier après l’échec de l’installation des dépendances de prévisualisation** : même si l’environnement de prévisualisation n’a pas réussi à installer les dépendances, vous pouvez toujours modifier la configuration et poursuivre vos modifications dans App Builder, sans devoir restaurer manuellement l’espace de travail.
+
+</Update>
+
 <Update label="24 décembre 2026" rss={{ date: "2026-12-24" }} id="24-décembre-2026">
 <span id="24-decembre-2026" />
 

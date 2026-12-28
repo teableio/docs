@@ -4,6 +4,32 @@ description: "Teable’ın en son sürümlerini, yeni özelliklerini, iyileştir
 rss: true
 ---
 
+<Update label="28 Aralık 2026" rss={{ date: "2026-12-28" }} id="28-aralık-2026">
+<span id="28-aralik-2026" />
+
+## Uygulama deposu ve denetim günlüğü iyileştirmeleri {#2026-12-28-application-repository-and-audit-log-improvements}
+
+### Yeni özellikler {#2026-12-28-feature-updates}
+
+- **Uygulama deposu kapasitesi uyarısı eklendi**: Bir sürüm kaydedilirken uygulama deposunun alan kullanım oranı %80'i aşarsa App Builder bir uyarı verir. AI, yalnızca en son sürümü tutmak için gereken alanı tahmin etmenize ve en fazla alan kaplayan dosyaları bulmanıza yardımcı olabilir. Eski sürümleri temizlemek hâlâ yeterli alan açmazsa AI, büyük dosyaları veri tablolarının ek alanlarına taşımayı önerebilir ve bunları yalnızca onayınızı aldıktan sonra taşır.
+
+### Düzeltmeler ve iyileştirmeler {#2026-12-28-bug-fixes-improvements}
+
+- **Uygulamaların eski sürüm veri tablolarına yazarken verdiği hata düzeltildi**: Oturum açmış uygulama kullanıcıları artık eski sürüm veri tablolarında normal şekilde kayıt oluşturabilir ve güncelleyebilir. App Builder içinde «Kullanıcı olarak önizle» kullanıldığında da bu sorun giderildi. Denetim günlükleri ve kayıt geçmişi, değişiklikleri ilgili uygulama kullanıcılarına atfetmeye devam eder.
+- **Sohbet yanıtının ilerlemesi korunuyor**: Base Chat veya App Builder bir yanıt oluştururken başka bir sohbete geçerseniz geri döndüğünüzde yeni içeriği görüntülemeye devam edebilirsiniz; oluşturulmuş bölüm silinmez veya baştan oynatılmaz.
+- **Özel PostgreSQL şeması kullanıldığındaki sorun düzeltildi**: Kendi sunucunuzda barındırdığınız örnek meta verileri varsayılan olmayan bir şemada sakladığında artık normal şekilde tablo oluşturabilir, kayıtları okuyup yazabilir ve geri dönüşüm kutusunu kullanabilirsiniz. Lütfen bu şemayı veritabanı bağlantısının search_path değerine ekleyin; yalnızca bağlantı URL'sinde schema parametresini ayarlamak hâlâ yeterli değildir.
+- **Yönetim tarafındaki denetim günlüklerinin yüklenmesi hızlandırıldı**: Son günlükler açılırken, filtrelenirken veya sayfalar arasında gezinilerek görüntülenirken yaşanan zaman aşımları azaltıldı. Aynı işlemden kaynaklanan birden fazla günlük kaydı da artık daha doğru şekilde gruplandırılabiliyor.
+- **Kendi sunucunuzda barındırdığınız örneklerin bazı saat dilimlerinde başlatılamaması sorunu düzeltildi**: PostgreSQL oturumu UTC'ye göre negatif ofsetli bir saat dilimi (örneğin America/New_York) kullandığında sistem artık saat dilimi içeren zaman damgalarını doğru okuyabiliyor.
+- **Eski sürüm veri tablolarındaki ilişki alanı sorunu düzeltildi**: Bazı eski tablolarda ilişki alanı oluşturulurken veya kopyalanırken işlemin başarısız olabilmesine yol açan sorun giderildi. İlişkinin her iki tarafından ilişkili kayıtları okumak veya güncellemek de daha güvenilir hâle geldi.
+- **BYODB geçişi başarısız olduktan sonraki kurtarma iyileştirildi**: Geçiş başarısız olduktan sonra hizmetin yeniden başlatılması, temizlenmiş boş tabloları hedef veritabanında yeniden oluşturmaz ve özgün alanda normal şekilde okuma ve yazma yapılabilir.
+- **Kendi sunucunuzda barındırdığınız örneklerin geri alma ve yineleme mekanizması düzenlendi**: V2 motoruna yükseltildikten sonra, yükseltmeden önce V1 motoru tarafından kaydedilmiş işlemler artık geri alınamaz veya yinelenemez. Yükseltme sonrasındaki yeni işlemler V2 motoru tarafından işlenir.
+- **Sandbox durum kontrolü iyileştirildi**: Sandbox'ın beklenmedik şekilde kapanmasından sonra durumunun belirlenmesi optimize edildi. OpenSandbox'ı kendileri dağıtan kullanıcılar lütfen 1.3.0 veya daha yeni bir sürüm kullanın.
+- **Birden fazla formülün hesaplama sonuçları düzeltildi**: Yuvarlama, logaritma, karma türlerin sayımı, tarih karşılaştırması, para birimi metninin ayrıştırılması ve biçimlendirilmiş tarihlerin ayrıştırılmasıyla ilgili sorunlar giderildi. SEARCH artık büyük/küçük harfe duyarlı değildir, COUNTALL birden fazla parametreyi destekler ve MID için ilk karakterin konumu 1'dir. Lütfen daha önce 0'dan başlayan MID formüllerini kontrol edin. Kendi sunucunuzda barındırdığınız örnekler yükseltilirken mevcut sonuçlar otomatik olarak yeniden hesaplanmaz; formül ifadesini değiştirmek tüm sütunun yeniden hesaplanmasını tetikleyebilir.
+- **Formül örnekleri ve parametre açıklamaları güncellendi**: Ürün içi yardım ve yardım merkezindeki «Formül Başvuru Tablosu» örnekleri düzeltildi; ARRAY_UNIQUE, ARRAY_FLATTEN gibi dizi fonksiyonlarının birden fazla parametre aldığı durumlardaki kullanım biçimleri eklendi.
+- **Önizleme bağımlılıklarının kurulumu başarısız olduktan sonra düzenleme yapılamaması sorunu düzeltildi**: Önizleme ortamı bağımlılıkları yükleyemese bile çalışma alanını manuel olarak kurtarmanıza gerek kalmadan App Builder içinde yapılandırmayı değiştirebilir ve düzenlemeye devam edebilirsiniz.
+
+</Update>
+
 <Update label="24 Aralık 2026" rss={{ date: "2026-12-24" }} id="24-aralık-2026">
 <span id="24-aralik-2026" />
 
