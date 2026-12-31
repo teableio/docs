@@ -4,6 +4,23 @@ description: "Suivez les dernières versions de Teable, les nouvelles fonctionna
 rss: true
 ---
 
+<Update label="31 décembre 2026" rss={{ date: "2026-12-31" }} id="31-décembre-2026">
+<span id="31-decembre-2026" />
+
+## Optimisation de la recherche conditionnelle et des opérations sur les tables de données {#2026-12-31-conditional-lookup-and-data-table-operation-optimizations}
+
+### Corrections et améliorations {#2026-12-31-bug-fixes-improvements}
+
+- **Accélération de la recherche conditionnelle dans une même table** : dans les grandes tables, les calculs sont plus rapides lors du filtrage et du tri selon des conditions, puis de la récupération du premier enregistrement correspondant. Si le champ cible du premier enregistrement est vide, le résultat de la recherche reste vide.
+- **Réduction des calculs répétés des champs calculés** : lorsque les données changent, la recherche conditionnelle et l’agrégation conditionnelle s’efforcent de recalculer uniquement les enregistrements concernés. Les résultats des calculs sont également plus précis lorsque plusieurs personnes modifient simultanément les données, qu’une tâche est réessayée, que des données sont renseignées en masse ou qu’une table liée est mise à jour.
+- **Amélioration du traitement après une interruption de la suppression d’une table de données** : après l’interruption d’une opération de déplacement d’une table de données vers la corbeille, celle-ci peut être réessayée si le système confirme que la suppression n’a pas encore pris effet. Si le résultat est incertain, le système bloque une nouvelle suppression et demande une vérification manuelle. Une fois l’opération rétablie, la barre latérale et la corbeille affichent toutes deux l’état le plus récent de la table de données.
+- **Amélioration de la fiabilité de la suppression des champs et de la conversion de leur type** : si un conflit de calcul temporaire survient lors de la suppression d’un champ, le système attend puis réessaie. Lors de la suppression d’un champ ou de la conversion de son type, le système conserve les conditions de filtrage valides les plus récentes, même si quelqu’un modifie simultanément les autorisations des rôles, afin d’éviter qu’une interruption ne laisse qu’une partie des paramètres mise à jour.
+- **Correction d’une incohérence dans la vérification des autorisations sur les enregistrements** : lorsque des champs tels que date, case à cocher ou référence de recherche sont utilisés pour définir les conditions de filtrage d’un rôle, les mêmes règles déterminent quels enregistrements remplissent les conditions lors de leur lecture et de leur mise à jour.
+- **Correction de la validation des champs obligatoires des formulaires** : les champs obligatoires des formulaires ordinaires et partagés n’acceptent plus les options vides, les listes vides ni les textes composés uniquement de caractères d’espacement. La même validation est également effectuée lors d’une soumission via V2 表单 API. Le nombre 0 et la valeur booléenne false restent valides.
+- **Correction de la reconnexion immédiate après une déconnexion** : lorsque la connexion par mot de passe est désactivée et qu’une seule méthode de connexion tierce est configurée, l’utilisateur reste sur la page de connexion après s’être déconnecté volontairement. Lorsque la session expire, il est toujours automatiquement redirigé vers la page de connexion tierce.
+
+</Update>
+
 <Update label="28 décembre 2026" rss={{ date: "2026-12-28" }} id="28-décembre-2026">
 <span id="28-decembre-2026" />
 

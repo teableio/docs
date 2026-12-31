@@ -4,6 +4,22 @@ description: "Verfolgen Sie die neuesten Teable-Versionen, Funktionen, Verbesser
 rss: true
 ---
 
+<Update label="31. Dezember 2026" rss={{ date: "2026-12-31" }} id="31-dezember-2026">
+
+## Optimierung der bedingten Suche und der Datentabellenoperationen {#2026-12-31-conditional-lookup-and-data-table-operation-optimizations}
+
+### Fehlerbehebungen und Verbesserungen {#2026-12-31-bug-fixes-improvements}
+
+- **Bedingte Suche in derselben Tabelle beschleunigen**: In großen Tabellen erfolgt die Berechnung schneller, wenn nach Bedingungen gefiltert und sortiert und der erste übereinstimmende Datensatz abgerufen wird. Wenn das Zielfeld des ersten Datensatzes leer ist, bleibt auch das Suchergebnis leer.
+- **Wiederholte Berechnungen berechneter Felder reduzieren**: Wenn sich Daten ändern, werden bei der bedingten Suche und der bedingten Aggregation nach Möglichkeit nur die betroffenen Datensätze neu berechnet. Auch wenn mehrere Personen gleichzeitig bearbeiten, Aufgaben erneut versucht, Daten in Stapeln nachgetragen oder verknüpfte Tabellen aktualisiert werden, sind die Berechnungsergebnisse genauer.
+- **Umgang mit Unterbrechungen beim Löschen von Datentabellen verbessern**: Wenn das Verschieben einer Datentabelle in den Papierkorb unterbrochen wird und das System bestätigt, dass die Löschung noch nicht wirksam geworden ist, kann der Vorgang erneut versucht werden. Ist das Ergebnis unklar, verhindert das System eine erneute Löschung und fordert zur manuellen Überprüfung auf. Nach der Wiederherstellung des Vorgangs zeigen die Seitenleiste und der Papierkorb synchron den aktuellen Status der Datentabelle an.
+- **Zuverlässigkeit beim Löschen von Feldern und bei der Umwandlung von Feldtypen erhöhen**: Tritt beim Löschen eines Feldes ein vorübergehender Berechnungskonflikt auf, wartet das System und versucht es erneut. Beim Löschen eines Feldes oder beim Umwandeln eines Feldtyps kann das System auch dann die neuesten gültigen Filterbedingungen beibehalten, wenn gleichzeitig jemand Rollenberechtigungen ändert. Dadurch wird vermieden, dass nach einer Unterbrechung nur ein Teil der Einstellungen aktualisiert wird.
+- **Inkonsistente Prüfung von Datensatzberechtigungen beheben**: Wenn Rollenfilterbedingungen mit Feldern wie Datum, Kontrollkästchen oder Suchreferenz eingerichtet werden, wird beim Lesen und Aktualisieren von Datensätzen nach denselben Regeln geprüft, welche Datensätze die Bedingungen erfüllen.
+- **Validierung von Pflichtfeldern in Formularen korrigieren**: Pflichtfelder in normalen und freigegebenen Formularen akzeptieren keine leeren Optionen, leeren Listen oder Texte mehr, die nur Leerzeichen enthalten. Dieselbe Validierung wird auch bei der Übermittlung über die V2 Form API ausgeführt. Die Zahl 0 und der boolesche Wert false sind weiterhin gültig.
+- **Problem mit der sofortigen erneuten Anmeldung nach dem Abmelden beheben**: Wenn die Passwortanmeldung deaktiviert ist und nur eine Anmeldemethode eines Drittanbieters konfiguriert ist, bleibt man nach einer aktiven Abmeldung auf der Anmeldeseite. Wenn die Sitzung abläuft, erfolgt weiterhin eine automatische Weiterleitung zur Anmeldeseite des Drittanbieters.
+
+</Update>
+
 <Update label="28. Dezember 2026" rss={{ date: "2026-12-28" }} id="28-dezember-2026">
 
 ## Optimierungen für das App-Repository und das Audit-Log {#2026-12-28-application-repository-and-audit-log-improvements}

@@ -4,6 +4,22 @@ description: "Segui le ultime versioni di Teable, con nuove funzionalità, migli
 rss: true
 ---
 
+<Update label="31 dicembre 2026" rss={{ date: "2026-12-31" }} id="31-dicembre-2026">
+
+## Ottimizzazione delle ricerche condizionali e delle operazioni sulle tabelle dati {#2026-12-31-conditional-lookup-and-data-table-operation-optimizations}
+
+### Correzioni e miglioramenti {#2026-12-31-bug-fixes-improvements}
+
+- **Velocizzazione delle ricerche condizionali nella stessa tabella**: nelle tabelle di grandi dimensioni, il calcolo è più veloce quando si filtrano e ordinano i record in base a condizioni e si recupera il primo record corrispondente. Se il campo di destinazione del primo record è vuoto, anche il risultato della ricerca rimane vuoto.
+- **Riduzione dei ricalcoli ripetuti dei campi calcolati**: quando i dati cambiano, le ricerche condizionali e le aggregazioni condizionali cercano di ricalcolare solo i record interessati. I risultati dei calcoli sono inoltre più accurati quando più persone modificano contemporaneamente i dati, si riprovano attività, si compilano dati in blocco o si aggiornano tabelle collegate.
+- **Miglioramento della gestione delle interruzioni durante l'eliminazione delle tabelle dati**: se l'operazione di spostamento di una tabella dati nel cestino viene interrotta, è possibile riprovare qualora il sistema confermi che l'eliminazione non è ancora stata applicata. Se il risultato non è chiaro, il sistema impedisce di ripetere l'eliminazione e richiede una verifica manuale. Dopo la ripresa dell'operazione, la barra laterale e il cestino mostrano in modo sincronizzato lo stato più recente della tabella dati.
+- **Maggiore affidabilità nell'eliminazione dei campi e nella conversione del tipo di campo**: se durante l'eliminazione di un campo si verifica un conflitto di calcolo temporaneo, il sistema attende e riprova. Quando si elimina un campo o se ne converte il tipo, il sistema conserva le condizioni di filtro valide più recenti anche se qualcuno modifica contemporaneamente le autorizzazioni dei ruoli, evitando che, dopo un'interruzione, venga aggiornata solo una parte delle impostazioni.
+- **Correzione delle incoerenze nella verifica delle autorizzazioni sui record**: quando si impostano le condizioni di filtro dei ruoli usando campi come data, casella di controllo o riferimenti di ricerca, la lettura e l'aggiornamento dei record applicano le stesse regole per determinare quali record soddisfano le condizioni.
+- **Correzione della convalida dei campi obbligatori nei moduli**: i campi obbligatori dei moduli normali e condivisi non accettano più opzioni vuote, elenchi vuoti o testo contenente solo caratteri di spaziatura. La stessa convalida viene eseguita anche quando l'invio avviene tramite V2 表单 API. Il numero 0 e il valore booleano false rimangono validi.
+- **Correzione del problema di accesso immediato dopo la disconnessione**: quando l'accesso tramite password è disabilitato ed è configurato un solo metodo di accesso di terze parti, dopo la disconnessione volontaria si rimane nella pagina di accesso. Alla scadenza della sessione, si viene comunque reindirizzati automaticamente alla pagina di accesso di terze parti.
+
+</Update>
+
 <Update label="28 dicembre 2026" rss={{ date: "2026-12-28" }} id="28-dicembre-2026">
 
 ## Ottimizzazioni del repository delle applicazioni e dei registri di audit {#2026-12-28-application-repository-and-audit-log-improvements}

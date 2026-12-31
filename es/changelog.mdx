@@ -4,6 +4,22 @@ description: "Sigue las últimas versiones de Teable, sus nuevas funciones, mejo
 rss: true
 ---
 
+<Update label="31 de diciembre de 2026" rss={{ date: "2026-12-31" }} id="31-de-diciembre-de-2026">
+
+## Optimización de la búsqueda condicional y las operaciones con tablas de datos {#2026-12-31-conditional-lookup-and-data-table-operation-optimizations}
+
+### Correcciones y mejoras {#2026-12-31-bug-fixes-improvements}
+
+- **Aceleración de la búsqueda condicional en la misma tabla**: al filtrar y ordenar por condiciones y obtener el primer registro coincidente en una tabla grande, el cálculo es más rápido. Si el campo de destino del primer registro está vacío, el resultado de la búsqueda seguirá estando vacío.
+- **Reducción de los cálculos repetidos en los campos calculados**: cuando cambian los datos, la búsqueda condicional y la agregación condicional intentan recalcular únicamente los registros afectados. Los resultados de los cálculos también son más precisos cuando varias personas editan simultáneamente, se reintentan tareas, se rellenan datos en lote o se actualizan tablas vinculadas.
+- **Mejora del tratamiento de las interrupciones durante la eliminación de tablas de datos**: si se interrumpe la operación de mover una tabla de datos a la papelera y el sistema confirma que la eliminación aún no se ha aplicado, se puede volver a intentar. Si el resultado es incierto, el sistema impedirá que se repita la eliminación y solicitará una comprobación manual. Una vez recuperada la operación, la barra lateral y la papelera mostrarán de forma sincronizada el estado más reciente de la tabla de datos.
+- **Mayor fiabilidad de la eliminación de campos y la conversión de tipos**: si se produce un conflicto de cálculo transitorio al eliminar un campo, el sistema esperará y volverá a intentarlo. Al eliminar un campo o convertir su tipo, el sistema conservará las condiciones de filtrado válidas más recientes incluso si alguien modifica simultáneamente los permisos de los roles, para evitar que solo se actualice una parte de la configuración tras una interrupción.
+- **Corrección de las inconsistencias en la evaluación de los permisos de registro**: al configurar condiciones de filtrado de roles mediante campos como fecha, casilla de verificación o referencia de búsqueda, se aplicarán las mismas reglas al leer y actualizar registros para determinar cuáles cumplen las condiciones.
+- **Corrección de la validación de campos obligatorios en formularios**: los campos obligatorios de los formularios normales y compartidos ya no aceptan opciones vacías, listas vacías ni texto que solo contenga espacios en blanco. La misma validación también se realiza al enviar mediante la V2 API de formularios. El número 0 y el valor booleano false siguen siendo válidos.
+- **Corrección del inicio de sesión inmediato tras cerrar sesión**: cuando el inicio de sesión con contraseña está desactivado y solo hay configurado un método de inicio de sesión de terceros, al cerrar sesión voluntariamente se permanecerá en la página de inicio de sesión. Cuando la sesión caduque, se seguirá redirigiendo automáticamente a la página de inicio de sesión de terceros.
+
+</Update>
+
 <Update label="28 de diciembre de 2026" rss={{ date: "2026-12-28" }} id="28-de-diciembre-de-2026">
 
 ## Optimizaciones del repositorio de aplicaciones y los registros de auditoría {#2026-12-28-application-repository-and-audit-log-improvements}

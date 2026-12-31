@@ -4,6 +4,22 @@ description: "Follow the latest Teable releases, new features, improvements, and
 rss: true
 ---
 
+<Update label="Dec 31, 2026" rss={{ date: "2026-12-31" }} id="dec-31-2026">
+
+## Conditional Lookup and Data Table Operation Optimizations {#2026-12-31-conditional-lookup-and-data-table-operation-optimizations}
+
+### Bug Fixes & Improvements {#2026-12-31-bug-fixes-improvements}
+
+- **Faster conditional lookups within the same table**: Calculations are faster when filtering and sorting a large table by conditions and retrieving the first matching record. If the target field in the first record is empty, the lookup result remains empty.
+- **Reduce repeated calculations for computed fields**: When data changes, conditional lookups and conditional rollups will recalculate only the affected records whenever possible. Calculation results are also more accurate when multiple people edit simultaneously, tasks are retried, data is backfilled in bulk, or linked tables are updated.
+- **Improved handling of interrupted data table deletion**: If the operation to move a data table to the trash is interrupted and the system confirms that the deletion has not yet taken effect, you can retry. If the outcome is unclear, the system will prevent repeated deletion and prompt for manual verification. Once the operation is restored, the sidebar and trash will both display the data table's latest status.
+- **Improved reliability of field deletion and type conversion**: If a temporary calculation conflict occurs when deleting a field, the system will wait and retry. When deleting a field or converting its type, the system can retain the latest valid filter conditions even if someone modifies role permissions at the same time, preventing only some settings from being updated after an interruption.
+- **Fixed inconsistent record permission checks**: When role filter conditions are set using fields such as dates, checkboxes, or lookup references, the same rules are used to determine which records meet the conditions when reading and updating records.
+- **Fixed validation of required form fields**: Required fields in regular and shared forms no longer accept empty options, empty lists, or text containing only whitespace characters. The same validation is also performed when submitting through the V2 Form API. The number 0 and the Boolean value false remain valid.
+- **Fixed immediate re-login after logout**: When password login is disabled and only one third-party login method is configured, users remain on the login page after logging out voluntarily. When a session expires, users are still automatically redirected to the third-party login page.
+
+</Update>
+
 <Update label="Dec 28, 2026" rss={{ date: "2026-12-28" }} id="dec-28-2026">
 
 ## Application Repository and Audit Log Improvements {#2026-12-28-application-repository-and-audit-log-improvements}

@@ -4,6 +4,23 @@ description: "Teable’ın en son sürümlerini, yeni özelliklerini, iyileştir
 rss: true
 ---
 
+<Update label="31 Aralık 2026" rss={{ date: "2026-12-31" }} id="31-aralık-2026">
+<span id="31-aralik-2026" />
+
+## Koşullu arama ve veri tablosu işlemlerinde iyileştirmeler {#2026-12-31-conditional-lookup-and-data-table-operation-optimizations}
+
+### Düzeltmeler ve iyileştirmeler {#2026-12-31-bug-fixes-improvements}
+
+- **Aynı tabloda koşullu aramayı hızlandırma**: Büyük tablolarda koşullara göre filtreleme yapılıp sıralandıktan sonra eşleşen ilk kayıt alınırken hesaplama daha hızlı yapılır. İlk kaydın hedef alanı boşsa arama sonucu da boş kalır.
+- **Hesaplama alanlarında tekrarlanan hesaplamaları azaltma**: Veriler değiştiğinde, koşullu arama ve koşullu özetleme mümkün olduğunca yalnızca etkilenen kayıtları yeniden hesaplar. Birden fazla kişi aynı anda düzenleme yaptığında, görevler yeniden denendiğinde, toplu olarak geriye dönük veri doldurulduğunda veya ilişkili tablo güncellendiğinde de hesaplama sonuçları daha doğru olur.
+- **Veri tablosu silme işlemi kesintiye uğradıktan sonraki işleyişi iyileştirme**: Veri tablosunu çöp kutusuna taşıma işlemi kesintiye uğradıktan sonra, sistem silme işleminin henüz gerçekleşmediğini doğrularsa işlem yeniden denenebilir. Sonuç belirsizse sistem yinelenen silme işlemlerini engeller ve manuel kontrol yapılması için uyarır. İşlem geri yüklendikten sonra, kenar çubuğu ve çöp kutusu veri tablosunun en güncel durumunu eşzamanlı olarak gösterir.
+- **Alan silme ve tür dönüştürme işlemlerinin güvenilirliğini artırma**: Alan silinirken geçici bir hesaplama çakışmasıyla karşılaşılırsa sistem bekler ve yeniden dener. Alan silinirken veya alanın türü dönüştürülürken, birisi aynı anda rol izinlerini değiştirse bile sistem en güncel geçerli filtre koşullarını koruyarak kesinti sonrasında ayarların yalnızca bir kısmının güncellenmesini önler.
+- **Kayıt izinlerinin değerlendirilmesindeki tutarsızlığı düzeltme**: Rol filtre koşulları tarih, onay kutusu veya arama başvurusu gibi alanlar kullanılarak ayarlandığında, kayıtlar okunurken ve güncellenirken hangi kayıtların koşulları karşıladığı aynı kurallara göre değerlendirilir.
+- **Formlardaki zorunlu alan doğrulamasını düzeltme**: Normal formlardaki ve paylaşılan formlardaki zorunlu alanlar artık boş seçenekleri, boş listeleri veya yalnızca boşluk karakterlerinden oluşan metinleri kabul etmez. V2 form API üzerinden gönderim yapıldığında da aynı doğrulama uygulanır. 0 sayısı ve false boole değeri geçerliliğini korur.
+- **Çıkış yaptıktan hemen sonra yeniden giriş yapılması sorununu düzeltme**: Parola ile giriş devre dışı bırakıldığında ve yalnızca bir üçüncü taraf giriş yöntemi yapılandırıldığında, kullanıcı kendi isteğiyle çıkış yaptıktan sonra giriş sayfasında kalır. Oturumun süresi dolduğunda ise kullanıcı yine otomatik olarak üçüncü taraf giriş sayfasına yönlendirilir.
+
+</Update>
+
 <Update label="28 Aralık 2026" rss={{ date: "2026-12-28" }} id="28-aralık-2026">
 <span id="28-aralik-2026" />
 
