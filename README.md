@@ -96,6 +96,22 @@ Use explicit `<img>` for docs screenshots:
 - Changelog images keep their historical display. Add useful alt text when
   context exists. Do not add `docs-screenshot` blindly.
 
+### API reference (OpenAPI)
+
+`openapi.public.json` is the public OpenAPI 3 spec of the Teable REST API: only
+the operations an access token can call on app.teable.ai, with bearer auth and
+`https://app.teable.ai/api` as the server. It is served at
+https://help.teable.ai/openapi.public.json for agents and API clients, and the
+API Reference group of every language is generated from it (`/swagger.json`
+redirects to it).
+
+Do not edit it by hand. To regenerate it from a teable-ee checkout of `develop`:
+
+1. Start the backend once with `pnpm dev:backend`, with
+   `NEXT_BUILD_ENV_EDITION=CLOUD` (the edition of app.teable.ai). Outside
+   production, startup writes `enterprise/backend-ee/dist/openapi.public.json`.
+2. Stop the backend, copy that file to the root of this repo, and open a PR.
+
 ### Publishing Changes
 
 Changelog entries must be ordered by release date, newest first, in every
