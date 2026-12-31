@@ -1,0 +1,98 @@
+---
+title: "Sign in an AI agent: OAuth, device code or access token"
+description: "Choose how an AI agent signs in to Teable: browser OAuth through MCP or the CLI, a device code for remote machines, or a personal access token for CI."
+sidebarTitle: "Agent Sign-in"
+---
+
+An AI agent signs in to Teable in one of three ways. With each, the agent acts as the person who signed in and can do at most what that person can do; the scopes granted at sign-in can limit it further.
+
+| Where the agent runs | Use |
+| --- | --- |
+| Where the person can approve in their own browser: Claude Code, Codex or Cursor on their computer, or a chat app such as Claude or ChatGPT | [OAuth in the browser](#oauth-in-the-browser), through MCP or `teable auth login` |
+| Where the person's browser cannot reach it: an SSH session, a container, a cloud IDE, a remote sandbox | [Device code](#device-code), with `teable auth login --device-code` |
+| Where nobody is present to approve: CI, scheduled jobs, servers, MCP clients without a browser | [Personal access token](#personal-access-token) |
+
+OAuth and device code need a person to approve once in the browser; the agent then refreshes its token by itself. A personal access token needs no approval at run time, but someone has to create it, store it safely and replace it when it expires.
+
+## OAuth in the browser
+
+OAuth uses the Authorization Code flow with PKCE: the agent never sees the person's password, and there is no client secret to store.
+
+### Through MCP
+
+Teable's hosted MCP server is `https://mcp.teable.ai/mcp`. Add it to the client, for example in Claude Code:
+
+```bash
+claude mcp add --transport http teable https://mcp.teable.ai/mcp
+```
+
+The first time the client connects, Teable answers that sign-in is needed. The client registers itself with Teable, opens the browser at Teable's consent page, and stores the token after the person approves. There is no OAuth app to create and no key to paste. Setup for each client is on the **MCP** page under **Settings** → **Developer tools**, described in [Connect through MCP](/en/basic/ai/teable-skill#connect-through-mcp); the clients connected to the account are listed there too, and **Remove** revokes one.
+
+The server offers three endpoints with different tool sets. They all sign in the same way:
+
+| Endpoint | Tools | For |
+| --- | --- | --- |
+| `https://mcp.teable.ai/mcp` | Tools for projects, tables, fields and records, plus `search-api`, `call-api-read` and `call-api-write`, which reach the rest of the Teable API | Clients you add by hand, such as Claude Code, Codex, Cursor and ChatGPT developer mode |
+| `https://mcp.teable.ai/mcp/strict` | One tool per operation, including table, field and view changes, and no generic API caller | Directories that require every operation to be its own tool, such as the OpenAI plugin |
+| `https://mcp.teable.ai/mcp/readonly` | Read tools only; no tool changes data | Clients that cannot ask the person before a write |
+
+On self-hosted Teable Enterprise Edition the endpoint is your Teable URL followed by `/mcp`, `/mcp/strict` or `/mcp/readonly`. Community Edition does not include the MCP server; use the CLI or the REST API there.
+
+### Through the CLI
+
+```bash
+teable auth login
+```
+
+The CLI starts a temporary callback server on `127.0.0.1`, opens the consent page in the browser, prints its URL, and waits up to 2 minutes for the approval. It saves the tokens to `~/.teable/cli/config.json` and refreshes the access token before it expires; when the refresh token itself expires, run `teable auth login` again.
+
+- Self-hosted Teable: `teable auth login --endpoint https://teable.example.com`.
+- Fewer permissions: `--scopes` takes a comma-separated list of [scopes](/en/api-doc/oauth#available-scopes). A command that needs a scope the login lacks fails with `restricted_resource`.
+- One login per project directory: `--path .` saves the login in `./.teable/cli/config.json`. Keep that file out of version control.
+
+`teable auth status` shows the endpoint, the scopes and when the tokens expire. `teable auth logout` removes the saved login from this machine.
+
+## Device code
+
+Use a device code when the agent runs on a machine the person's browser cannot reach. The browser login above would wait for a callback to `127.0.0.1` that never arrives.
+
+```bash
+teable auth login --device-code
+```
+
+The CLI prints a link, `https://app.teable.ai/oauth/device` on Teable Cloud, and a one-time code such as `BCDF-GHJK`. The person opens the link on any device, signs in, enters the code and approves. The CLI checks every few seconds and finishes once the code is approved. A code expires after 15 minutes by default; run the command again for a new one.
+
+- Treat the code like a password: anyone who enters it in their own browser gives the agent their access.
+- The built-in Teable CLI app supports device codes. A custom OAuth app passed with `--client-id` must have **Enable device flow** turned on; see [OAuth App](/en/api-doc/oauth).
+- MCP clients do not sign in with device codes. On a machine without a browser, give an MCP client a personal access token.
+
+## Personal access token
+
+Use a personal access token where nobody is present to approve a sign-in. Create one under **Settings** → **Developer tools** → **Personal access tokens**, as described in [Create and use personal access tokens](/en/api-doc/token). The **Build** preset fits an AI agent: it can build tables, change fields, and set up automations and apps, but cannot manage members or spaces. Limit **Access** to the projects the agent needs.
+
+The CLI reads a token from, in this order:
+
+1. The `--token` flag of a command.
+2. The `TEABLE_TOKEN` or `TEABLE_PAT` environment variable.
+3. A saved OAuth login.
+4. A token saved with `teable auth --token <token>`, which writes it to `~/.teable/cli/config.json`.
+
+In CI, store the token as a secret and pass it in the `TEABLE_TOKEN` environment variable, so it is not written to a config file.
+
+An MCP client sends the token in the `Authorization` header. In Claude Code:
+
+```bash
+claude mcp add --transport http teable https://mcp.teable.ai/mcp --header "Authorization: Bearer YOUR_TOKEN"
+```
+
+MCP lists only the tools the token's permissions allow, and checks every call against them; every tool needs a token with **Full access**.
+
+## When sign-in fails
+
+| Message or code | What to do |
+| --- | --- |
+| `Authorization is required before using CLI` | No login and no token were found: run `teable auth login`, or set a token. |
+| [`unauthorized`](/en/api-doc/error-code#unauthorized) | The token is invalid, expired or revoked: sign in again, or create a new token. |
+| [`restricted_resource`](/en/api-doc/error-code#restricted-resource) | The account or token lacks a permission or a scope: check `teable auth status` and the role in the project. |
+| `vcs.missing_history_scope` | The login lacks the record history permission. For a CLI login, run `teable auth login` again with the same `--endpoint` and `--path`. For a personal access token, create one whose permissions include reading record history. |
+| `This app has not enabled the device authorization flow` | The OAuth app passed with `--client-id` does not allow device codes: turn on **Enable device flow** for it, or use the built-in CLI app. |
